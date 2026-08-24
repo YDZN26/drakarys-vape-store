@@ -25,16 +25,40 @@
        HERO BANNER
        ════════════════════════════════════════════════════════════════════════ -->
   <section class="hero-section">
-    <a (click)="goToCatalog()" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.viewCatalogAriaLabel' | translate">
-      <picture>
-        <source media="(min-width: 768px)" srcset="assets/images/hero-banner-desktop.png">
-        <img src="assets/images/hero-banner-mobile.png" [attr.alt]="'home.hero.bannerAlt' | translate" class="hero-banner-img">
-      </picture>
-      <span class="hero-banner-cta">
-        {{ 'common.viewMore' | translate }}
-        <ion-icon name="arrow-forward-outline"></ion-icon>
-      </span>
-    </a>
+    <swiper-container
+      slides-per-view="1"
+      loop="true"
+      autoplay-delay="5000"
+      autoplay-disable-on-interaction="false"
+      pagination="true"
+      class="hero-swiper"
+    >
+      <swiper-slide>
+        <a (click)="goToCatalog()" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.viewCatalogAriaLabel' | translate">
+          <picture>
+            <source media="(min-width: 768px)" srcset="assets/images/hero-banner-desktop.png">
+            <img src="assets/images/hero-banner-mobile.png" [attr.alt]="'home.hero.bannerAlt' | translate" class="hero-banner-img">
+          </picture>
+          <span class="hero-banner-cta">
+            {{ 'common.viewMore' | translate }}
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </span>
+        </a>
+      </swiper-slide>
+
+      <swiper-slide>
+        <a (click)="goToCatalog('Life Pod Eco II')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco2AriaLabel' | translate">
+          <picture>
+            <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-2-banner-desktop.png">
+            <img src="assets/images/life-pod-eco-2-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco2BannerAlt' | translate" class="hero-banner-img">
+          </picture>
+          <span class="hero-banner-cta">
+            {{ 'common.viewMore' | translate }}
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </span>
+        </a>
+      </swiper-slide>
+    </swiper-container>
   </section>
 
   <!-- ════════════════════════════════════════════════════════════════════════

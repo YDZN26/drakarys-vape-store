@@ -69,8 +69,8 @@ export class HomePage implements OnInit {
     this.router.navigate(['/catalog'], { queryParams: { categoryId } });
   }
 
-  goToCatalog(): void {
-    this.router.navigate(['/catalog']);
+  goToCatalog(searchTerm?: string): void {
+    this.router.navigate(['/catalog'], searchTerm ? { queryParams: { search: searchTerm } } : {});
   }
 
   goToCart(): void {

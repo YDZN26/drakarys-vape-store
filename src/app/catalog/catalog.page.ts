@@ -56,6 +56,9 @@ export class CatalogPage implements OnInit, OnDestroy {
         if (params['categoryId']) {
           this.catalogState.setFilters({ categoryId: Number(params['categoryId']) });
         }
+        if (params['search']) {
+          this.catalogState.setSearch(params['search']);
+        }
       })
     );
   }

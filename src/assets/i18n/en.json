@@ -86,7 +86,9 @@
   "home": {
     "hero": {
       "viewCatalogAriaLabel": "View full catalog",
-      "bannerAlt": "Drakarys Vape Store"
+      "bannerAlt": "Drakarys Vape Store",
+      "lifePodEco2AriaLabel": "View Life Pod Eco II in catalog",
+      "lifePodEco2BannerAlt": "Life Pod Eco II"
     },
     "catalogSection": {
       "title": "Our Products",
