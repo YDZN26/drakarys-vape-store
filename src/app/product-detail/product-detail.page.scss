@@ -76,6 +76,10 @@ ion-content.detail-content {
     &.placeholder-logo {
       opacity: 0.2;
     }
+
+    &.product-image-unavailable {
+      filter: grayscale(100%);
+    }
   }
 }
 
@@ -141,11 +145,6 @@ ion-content.detail-content {
   &.success {
     background: rgba(var(--ion-color-success-rgb), 0.15);
     color: var(--ion-color-success-tint);
-  }
-
-  &.warning {
-    background: rgba(var(--ion-color-warning-rgb), 0.15);
-    color: var(--ion-color-warning);
   }
 
   &.danger {

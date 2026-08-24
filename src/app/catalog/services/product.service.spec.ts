@@ -208,6 +208,17 @@ describe('ProductService', () => {
     }
   });
 
+  it('getProducts always applies "disponible" as the primary sort key, before any other sort', async () => {
+    const { supabaseClient, builder } = createMockClient({ data: [], error: null });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    await firstValueFrom(scopedService.getProducts({}, SortOption.PriceLowToHigh, 0));
+
+    const [firstCallArgs, secondCallArgs] = builder.order.calls.allArgs();
+    expect(firstCallArgs).toEqual(['disponible', { ascending: false }]);
+    expect(secondCallArgs).toEqual(['precio', { ascending: true }]);
+  });
+
   it('getProducts filters out inactive products client-side', async () => {
     const { supabaseClient } = createMockClient({
       data: [makeRow({ producto_id: 1, estado: true }), makeRow({ producto_id: 2, estado: false })],

@@ -23,6 +23,7 @@
             [src]="mainImage"
             [alt]="p.name"
             [class.placeholder-logo]="!p.imageUrl"
+            [class.product-image-unavailable]="stockStatus === 'out_of_stock'"
           />
         </div>
 
@@ -34,7 +35,6 @@
           <span
             class="stock-pill"
             [class.success]="stockBadgeColor === 'success'"
-            [class.warning]="stockBadgeColor === 'warning'"
             [class.danger]="stockBadgeColor === 'danger'"
           >
             {{ stockBadgeLabel }}

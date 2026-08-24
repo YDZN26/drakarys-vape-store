@@ -147,6 +147,8 @@ export class ProductService {
   }
 
   private applySort(query: any, sort: SortOption): any {
+    query = query.order('disponible', { ascending: false });
+
     switch (sort) {
       case SortOption.PriceLowToHigh:
         return query.order('precio', { ascending: true });

@@ -37,6 +37,10 @@
     display: block;
     padding: 8px;
     box-sizing: border-box;
+
+    &.product-image-unavailable {
+      filter: grayscale(100%);
+    }
   }
 }
 

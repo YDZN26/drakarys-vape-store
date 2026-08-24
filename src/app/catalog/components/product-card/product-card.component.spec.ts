@@ -47,10 +47,10 @@ describe('ProductCardComponent', () => {
     expect(component.stockBadgeColor).toBe('success');
   });
 
-  it('shows LowStock when stock is at or below the threshold', () => {
+  it('shows LowStock with the same badge color as Available', () => {
     component.product = { ...MOCK_PRODUCT, stock: 4 };
     expect(component.stockStatus).toBe(StockStatus.LowStock);
-    expect(component.stockBadgeColor).toBe('warning');
+    expect(component.stockBadgeColor).toBe('success');
   });
 
   it('shows OutOfStock when stock is 0', () => {

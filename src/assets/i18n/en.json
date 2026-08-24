@@ -71,9 +71,9 @@
     "noImageAlt": "No image available",
     "viewDetails": "View Details",
     "stockBadge": {
-      "inStock": "In Stock",
-      "lowStock": "Low Stock",
-      "outOfStock": "Out of Stock"
+      "inStock": "Available",
+      "lowStock": "Available",
+      "outOfStock": "Unavailable"
     },
     "addedToCartToast": "{{productName}} added to cart"
   },

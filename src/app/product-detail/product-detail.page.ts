@@ -68,11 +68,7 @@ export class ProductDetailPage implements OnInit {
   }
 
   get stockBadgeColor(): string {
-    switch (this.stockStatus) {
-      case StockStatus.OutOfStock: return 'danger';
-      case StockStatus.LowStock:   return 'warning';
-      default:                     return 'success';
-    }
+    return this.stockStatus === StockStatus.OutOfStock ? 'danger' : 'success';
   }
 
   get stockBadgeLabel(): string {

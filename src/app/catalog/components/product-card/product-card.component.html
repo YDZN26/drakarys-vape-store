@@ -1,7 +1,11 @@
 <ion-card class="product-card">
   <div class="card-image-wrapper">
     <ng-container *ngIf="product.imageUrl; else placeholder">
-      <img [src]="product.imageUrl" [alt]="product.name" />
+      <img
+        [src]="product.imageUrl"
+        [alt]="product.name"
+        [class.product-image-unavailable]="stockStatus === 'out_of_stock'"
+      />
     </ng-container>
     <ng-template #placeholder>
       <div class="img-placeholder">
