@@ -88,7 +88,9 @@
       "viewCatalogAriaLabel": "Ver catálogo completo",
       "bannerAlt": "Drakarys Vape Store",
       "lifePodEco2AriaLabel": "Ver Life Pod Eco II en el catálogo",
-      "lifePodEco2BannerAlt": "Life Pod Eco II"
+      "lifePodEco2BannerAlt": "Life Pod Eco II",
+      "lifePodEco3AriaLabel": "Ver Life Pod Eco III en el catálogo",
+      "lifePodEco3BannerAlt": "Life Pod Eco III"
     },
     "catalogSection": {
       "title": "Nuestros Productos",

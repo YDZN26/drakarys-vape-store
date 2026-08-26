@@ -58,6 +58,19 @@
           </span>
         </a>
       </swiper-slide>
+
+      <swiper-slide>
+        <a (click)="goToCatalog('Life Pod Eco III')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco3AriaLabel' | translate">
+          <picture>
+            <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-3-banner-desktop.png">
+            <img src="assets/images/life-pod-eco-3-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco3BannerAlt' | translate" class="hero-banner-img">
+          </picture>
+          <span class="hero-banner-cta">
+            {{ 'common.viewMore' | translate }}
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+          </span>
+        </a>
+      </swiper-slide>
     </swiper-container>
   </section>
 
