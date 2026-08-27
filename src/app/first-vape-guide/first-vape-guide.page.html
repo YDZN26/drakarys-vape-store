@@ -1,14 +1,8 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="guide-toolbar">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home" class="guide-back-btn"></ion-back-button>
-    </ion-buttons>
-    <ion-title><span class="toolbar-brand">{{ 'guides.primerVape.toolbarTitle' | translate }}</span></ion-title>
-    <ion-buttons slot="end">
-      <app-language-toggle></app-language-toggle>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-header
+  [showBackButton]="true"
+  backHref="/home"
+  titleKey="guides.primerVape.toolbarTitle"
+></app-header>
 
 <ion-content [fullscreen]="true" class="guide-content">
   <article class="guide-article">

@@ -1,21 +1,10 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="catalog-toolbar">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/home" class="catalog-back-btn"></ion-back-button>
-    </ion-buttons>
-    <ion-title><span class="toolbar-brand">{{ 'catalog.title' | translate }}</span></ion-title>
-    <ion-buttons slot="end">
-      <app-language-toggle></app-language-toggle>
-      <ion-button (click)="goToCart()" class="catalog-icon-btn cart-btn">
-        <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
-        <ion-badge
-          *ngIf="(cartItemCount$ | async) as count"
-          class="cart-badge"
-        >{{ count }}</ion-badge>
-      </ion-button>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-header
+  [showBackButton]="true"
+  backHref="/home"
+  titleKey="catalog.title"
+  [showCatalogIcon]="false"
+  [showSearchIcon]="false"
+></app-header>
 
 <ion-content [fullscreen]="true" class="catalog-content">
   <app-store-closed-banner></app-store-closed-banner>

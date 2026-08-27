@@ -9,7 +9,6 @@ import { CatalogPage } from './catalog.page';
 import { CatalogStateService } from './services/catalog-state.service';
 
 import { CategoryListComponent } from './components/category-list/category-list.component';
-import { SearchBarComponent } from './components/search-bar/search-bar.component';
 import { FilterPanelComponent } from './components/filter-panel/filter-panel.component';
 import { ActiveFilterChipsComponent } from './components/active-filter-chips/active-filter-chips.component';
 import { SortSelectorComponent } from './components/sort-selector/sort-selector.component';
@@ -20,7 +19,6 @@ import { EmptyStateComponent } from './components/empty-state/empty-state.compon
   declarations: [
     CatalogPage,
     CategoryListComponent,
-    SearchBarComponent,
     FilterPanelComponent,
     ActiveFilterChipsComponent,
     SortSelectorComponent,

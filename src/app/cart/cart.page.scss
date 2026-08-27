@@ -2,26 +2,6 @@ ion-content.cart-content {
   --background: #0d0d14;
 }
 
-// ── Toolbar ──────────────────────────────────────────────────────────────────
-
-.cart-toolbar {
-  --background: rgba(13, 13, 20, 0.97);
-  --color: #ffffff;
-  --border-color: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(12px);
-
-  .toolbar-brand {
-    font-size: 1.0625rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: #ffffff;
-  }
-
-  .cart-back-btn {
-    --color: rgba(255, 255, 255, 0.8);
-  }
-}
-
 // ── Empty state ────────────────────────────────────────────────────────────────
 
 .empty-cart {

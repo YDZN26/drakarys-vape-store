@@ -8,7 +8,12 @@
     "brandName": "DRAKARYS",
     "salesVsFreebaseTitle": "Sales o Base Libre: ¿Cuál elegir para tu vape?",
     "vapeCollectionImgAlt": "Colección de dispositivos de vapeo",
-    "currencySymbol": "Bs."
+    "currencySymbol": "Bs.",
+    "goHome": "Ir al inicio",
+    "search": "Buscar",
+    "closeSearch": "Cerrar búsqueda",
+    "seeMoreResults": "Ver más resultados",
+    "noResults": "Sin resultados"
   },
   "catalog": {
     "title": "Catálogo",

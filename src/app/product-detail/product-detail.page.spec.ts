@@ -66,6 +66,10 @@ describe('ProductDetailPage', () => {
     fixture.detectChanges();
   }
 
+  afterEach(() => {
+    fixture?.destroy();
+  });
+
   it('creates the component', async () => {
     await configure(MOCK_PRODUCT);
     expect(component).toBeTruthy();

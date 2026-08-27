@@ -6,7 +6,6 @@ import { Product } from '../core/models/product.model';
 import { CategoryService } from '../catalog/services/category.service';
 import { ProductService } from '../catalog/services/product.service';
 import { SortOption } from '../core/models/sort-option.model';
-import { CartService } from '../core/cart/cart.service';
 import { environment } from '../../environments/environment';
 
 @Component({
@@ -20,12 +19,10 @@ export class HomePage implements OnInit {
   private selectedCategory$ = new BehaviorSubject<number | 'ALL'>('ALL');
   filteredProducts$!: Observable<Product[]>;
   categories$!: Observable<Category[]>;
-  readonly cartItemCount$: Observable<number> = this.cartService.totalItemCount$;
 
   constructor(
     private categoryService: CategoryService,
     private productService: ProductService,
-    private cartService: CartService,
     private router: Router
   ) {}
 
@@ -71,10 +68,6 @@ export class HomePage implements OnInit {
 
   goToCatalog(searchTerm?: string): void {
     this.router.navigate(['/catalog'], searchTerm ? { queryParams: { search: searchTerm } } : {});
-  }
-
-  goToCart(): void {
-    this.router.navigate(['/cart']);
   }
 
   goToProduct(productId: number): void {

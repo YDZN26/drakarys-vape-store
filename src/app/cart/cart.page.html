@@ -1,14 +1,9 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="cart-toolbar">
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/catalog" class="cart-back-btn"></ion-back-button>
-    </ion-buttons>
-    <ion-title><span class="toolbar-brand">{{ 'cart.title' | translate }}</span></ion-title>
-    <ion-buttons slot="end">
-      <app-language-toggle></app-language-toggle>
-    </ion-buttons>
-  </ion-toolbar>
-</ion-header>
+<app-header
+  [showBackButton]="true"
+  backHref="/catalog"
+  titleKey="cart.title"
+  [showCartIcon]="false"
+></app-header>
 
 <ion-content [fullscreen]="true" class="cart-content">
   <ng-container *ngIf="(items$ | async) as items">

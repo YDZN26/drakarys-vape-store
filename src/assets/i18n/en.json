@@ -8,7 +8,12 @@
     "brandName": "DRAKARYS",
     "salesVsFreebaseTitle": "Salt Nic or Freebase: Which One's Right for Your Vape?",
     "vapeCollectionImgAlt": "Collection of vaping devices",
-    "currencySymbol": "Bs."
+    "currencySymbol": "Bs.",
+    "goHome": "Go to home",
+    "search": "Search",
+    "closeSearch": "Close search",
+    "seeMoreResults": "See more results",
+    "noResults": "No results"
   },
   "catalog": {
     "title": "Catalog",

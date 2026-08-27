@@ -1,4 +1,4 @@
-<ion-card class="product-card">
+<ion-card class="product-card" (click)="tap()">
   <div class="card-image-wrapper">
     <ng-container *ngIf="product.imageUrl; else placeholder">
       <img
@@ -26,7 +26,6 @@
       color="primary"
       size="small"
       class="view-details-btn"
-      (click)="tap()"
     >
       {{ 'product.viewDetails' | translate }}
     </ion-button>
