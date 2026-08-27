@@ -191,6 +191,62 @@ describe('ProductService', () => {
     );
   });
 
+  it('getProducts includes "fruit" as an alternative when searching "fruta"', async () => {
+    const { supabaseClient, builder } = createMockClient({
+      data: [makeRow({ nombre: 'Black Sheep Cyber Tank 55000 Puffs (Passion Fruit)' })],
+      error: null,
+    });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    await firstValueFrom(scopedService.getProducts({ searchTerm: 'fruta' }, SortOption.Relevance, 0));
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'and(or(nombre.ilike."%fruta%",nombre.ilike."%fruit%"))'
+    );
+  });
+
+  it('getProducts includes "salt" as an alternative when searching "sal" (nicotine salt lines)', async () => {
+    const { supabaseClient, builder } = createMockClient({
+      data: [makeRow({ nombre: 'BTV 30ML SALT GRAPE 20MG' })],
+      error: null,
+    });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    await firstValueFrom(scopedService.getProducts({ searchTerm: 'sal' }, SortOption.Relevance, 0));
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'and(or(nombre.ilike."%sal%",nombre.ilike."%salt%"))'
+    );
+  });
+
+  it('getProducts includes "passion" as an alternative when searching "maracuya"', async () => {
+    const { supabaseClient, builder } = createMockClient({
+      data: [makeRow({ nombre: 'BTV 60ML PASSION FRUIT 03MG' })],
+      error: null,
+    });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    await firstValueFrom(scopedService.getProducts({ searchTerm: 'maracuya' }, SortOption.Relevance, 0));
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'and(or(nombre.ilike."%maracuya%",nombre.ilike."%passion%"))'
+    );
+  });
+
+  it('getProducts includes both "mint" and "menthol" as alternatives when searching "menta"', async () => {
+    const { supabaseClient, builder } = createMockClient({
+      data: [makeRow({ nombre: 'BTV 30ML SALT FRESH MINT 20MG' })],
+      error: null,
+    });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    await firstValueFrom(scopedService.getProducts({ searchTerm: 'menta' }, SortOption.Relevance, 0));
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'and(or(nombre.ilike."%menta%",nombre.ilike."%mint%",nombre.ilike."%menthol%"))'
+    );
+  });
+
   it('getProducts sorts price low to high', async () => {
     const { supabaseClient, builder } = createMockClient({
       data: [makeRow({ producto_id: 1, precio: 179 }), makeRow({ producto_id: 2, precio: 249 })],
