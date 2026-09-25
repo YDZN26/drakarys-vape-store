@@ -48,13 +48,21 @@ export class CatalogPage implements OnInit, OnDestroy {
         .subscribe(cats => (this.categories = cats))
     );
 
+    // Angular reuses this component instance across /catalog navigations that
+    // only change query params (e.g. header catalog icon -> hero banner search),
+    // so ngOnInit doesn't re-run. Every emission must fully sync state with the
+    // URL, including clearing filters the new URL no longer carries.
     this.subs.add(
       this.route.queryParams.subscribe(params => {
         if (params['categoryId']) {
           this.catalogState.setFilters({ categoryId: Number(params['categoryId']) });
+        } else {
+          this.catalogState.removeFilter('categoryId');
         }
         if (params['search']) {
           this.catalogState.setSearch(params['search']);
+        } else {
+          this.catalogState.clearSearch();
         }
       })
     );

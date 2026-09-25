@@ -86,6 +86,10 @@ export class CatalogStateService implements OnDestroy {
     this._search.next(term);
   }
 
+  clearSearch(): void {
+    this._search.next('');
+  }
+
   get currentFilters(): ProductFilters {
     return this._filters.value;
   }
