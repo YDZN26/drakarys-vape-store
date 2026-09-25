@@ -247,6 +247,54 @@ describe('ProductService', () => {
     );
   });
 
+  it('getProducts includes "ii" as an alternative when searching "eco 2", and finds "Life Pod Eco II"', async () => {
+    const { supabaseClient, builder } = createMockClient({
+      data: [makeRow({ nombre: 'Bateria Life Pod Eco II' })],
+      error: null,
+    });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    const products = await firstValueFrom(
+      scopedService.getProducts({ searchTerm: 'eco 2' }, SortOption.Relevance, 0)
+    );
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'and(nombre.ilike."%eco%",or(nombre.ilike."%2%",nombre.ilike."%ii%"))'
+    );
+    expect(products.length).toBe(1);
+    expect(products[0].name).toBe('Bateria Life Pod Eco II');
+  });
+
+  it('getProducts includes "2" as an alternative when searching "eco ii", and finds the same product', async () => {
+    const { supabaseClient, builder } = createMockClient({
+      data: [makeRow({ nombre: 'Bateria Life Pod Eco II' })],
+      error: null,
+    });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    const products = await firstValueFrom(
+      scopedService.getProducts({ searchTerm: 'eco ii' }, SortOption.Relevance, 0)
+    );
+
+    expect(builder.or).toHaveBeenCalledWith(
+      'and(nombre.ilike."%eco%",or(nombre.ilike."%ii%",nombre.ilike."%2%"))'
+    );
+    expect(products.length).toBe(1);
+    expect(products[0].name).toBe('Bateria Life Pod Eco II');
+  });
+
+  it('getProducts never lets the "2" token generate a roman-numeral alternative that matches "iii" (or any other numeral)', async () => {
+    const { supabaseClient, builder } = createMockClient({ data: [], error: null });
+    const scopedService = new ProductService({ client: supabaseClient } as any);
+
+    await firstValueFrom(scopedService.getProducts({ searchTerm: 'eco 2' }, SortOption.Relevance, 0));
+
+    const filterArg = builder.or.calls.mostRecent().args[0] as string;
+    expect(filterArg).not.toContain('iii');
+    expect(filterArg).not.toContain('iv');
+    expect(filterArg).not.toContain('%i%');
+  });
+
   it('getProducts sorts price low to high', async () => {
     const { supabaseClient, builder } = createMockClient({
       data: [makeRow({ producto_id: 1, precio: 179 }), makeRow({ producto_id: 2, precio: 249 })],

@@ -21,6 +21,28 @@ function expandNumericAbbreviation(word: string): string {
   return match ? String(Number(match[1]) * 1000) : word;
 }
 
+// Product names spell edition numbers as either arabic ("Eco 2") or roman
+// ("Eco II") digits depending on the listing, so each is searched as an
+// alternative for the other. Exact 1:1 map only (no "2" -> "iii" bleed).
+const ROMAN_NUMERAL_MAP: Record<string, string> = {
+  '1': 'i', '2': 'ii', '3': 'iii', '4': 'iv', '5': 'v',
+  '6': 'vi', '7': 'vii', '8': 'viii', '9': 'ix', '10': 'x',
+};
+const ARABIC_FROM_ROMAN: Record<string, string> = Object.keys(ROMAN_NUMERAL_MAP).reduce(
+  (acc, arabic) => {
+    acc[ROMAN_NUMERAL_MAP[arabic]] = arabic;
+    return acc;
+  },
+  {} as Record<string, string>
+);
+
+function getNumeralAlternatives(token: string): string[] {
+  const normalized = token.toLowerCase();
+  if (ROMAN_NUMERAL_MAP[normalized]) return [ROMAN_NUMERAL_MAP[normalized]];
+  if (ARABIC_FROM_ROMAN[normalized]) return [ARABIC_FROM_ROMAN[normalized]];
+  return [];
+}
+
 function normalizeForSynonymLookup(word: string): string {
   return word
     .toLowerCase()
@@ -48,7 +70,8 @@ function buildNameSearchFilter(searchTerm: string): string | null {
   const andGroups = words.map(rawWord => {
     const expanded = expandNumericAbbreviation(rawWord);
     const synonyms = FLAVOR_SYNONYMS[normalizeForSynonymLookup(expanded)] ?? [];
-    const alternatives = [expanded, ...synonyms];
+    const numeralAlternatives = getNumeralAlternatives(expanded);
+    const alternatives = [expanded, ...synonyms, ...numeralAlternatives];
 
     const conditions = alternatives.map(
       alt => `nombre.ilike.${escapePostgrestLiteral(`%${alt}%`)}`
