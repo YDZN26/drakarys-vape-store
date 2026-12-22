@@ -12,8 +12,9 @@ export class CategoryService {
     return from(
       this.supabaseService.client
         .from('categoria')
-        .select('categoria_id, nombre')
-        .order('categoria_id')
+        .select('categoria_id, nombre, orden')
+        // Same order the owner sets in the POS (Opciones → Categorías).
+        .order('orden', { ascending: true, nullsFirst: false })
     ).pipe(
       map(({ data, error }) => {
         if (error) throw error;
