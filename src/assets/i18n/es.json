@@ -131,7 +131,15 @@
     "facebookTitle": "Facebook",
     "whatsappTitle": "WhatsApp",
     "address": "Sucre, Bolivia",
-    "copyright": "© 2025 Drakarys Vape Store · Solo para mayores de 18 años"
+    "copyright": "© 2025 Drakarys Vape Store · Solo para mayores de 18 años",
+    "phoneLead": "Productos originales, verificables con código QR",
+    "warranty": "Garantía de 24 horas por fallas de fábrica.",
+    "writeWhatsApp": "Escribir al WhatsApp {{number}}",
+    "adultsOnly": "Venta solo a mayores de 18 años.",
+    "nicotine": "La nicotina es una sustancia adictiva.",
+    "originalTitle": "Productos originales",
+    "originalText": "Verificables con código QR. Garantía de 24 horas por fallas de fábrica.",
+    "adultsTitle": "Solo mayores de 18 años"
   },
   "ageGate": {
     "title": "¿Tienes 18 años o más?",
@@ -267,5 +275,12 @@
     "promotions": "Promociones",
     "guides": "Guías",
     "store": "La tienda"
+  },
+  "bottomNav": {
+    "label": "Principal",
+    "home": "Inicio",
+    "catalog": "Catálogo",
+    "cart": "Carrito",
+    "help": "Ayuda"
   }
 }

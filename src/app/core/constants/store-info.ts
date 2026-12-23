@@ -22,7 +22,8 @@ export const STORE_HOURS: StoreHours = {
   utcOffsetMinutes: -240,
 };
 
-export const STORE_ADDRESS = 'Shopping Center, Calle Junín #558, Ambiente 6, Sucre';
+export const STORE_STREET = 'Shopping Center, Calle Junín #558, Ambiente 6';
+export const STORE_ADDRESS = `${STORE_STREET}, Sucre`;
 export const STORE_CITY = 'Sucre, Bolivia';
 export const STORE_MAPS_URL = 'https://maps.app.goo.gl/3bfp2tCUpGZ9nkjq8';
 export const STORE_INSTAGRAM_URL = 'https://www.instagram.com/drakarysvapestor/';

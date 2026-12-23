@@ -1,0 +1,38 @@
+<ion-footer class="ion-no-border dk-bottom-nav">
+  <nav [attr.aria-label]="'bottomNav.label' | translate">
+    <a routerLink="/home" [attr.aria-current]="current() === 'home' ? 'page' : null">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"></path>
+      </svg>
+      {{ 'bottomNav.home' | translate }}
+    </a>
+    <a routerLink="/catalog" [attr.aria-current]="current() === 'catalog' ? 'page' : null">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"></path>
+      </svg>
+      {{ 'bottomNav.catalog' | translate }}
+    </a>
+    <a routerLink="/cart" [attr.aria-current]="current() === 'cart' ? 'page' : null">
+      <span class="dk-bottom-nav__icon">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.2"></path>
+          <circle cx="9" cy="19.5" r="1.2"></circle>
+          <circle cx="17" cy="19.5" r="1.2"></circle>
+        </svg>
+        @if (cartCount() > 0) {
+          <span class="dk-bottom-nav__badge" aria-hidden="true">{{ cartCount() }}</span>
+        }
+      </span>
+      {{ 'bottomNav.cart' | translate }}
+      @if (cartCount() > 0) {
+        <span class="dk-visually-hidden">({{ cartCount() }})</span>
+      }
+    </a>
+    <a routerLink="/store" [attr.aria-current]="current() === 'help' ? 'page' : null">
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"></path>
+      </svg>
+      {{ 'bottomNav.help' | translate }}
+    </a>
+  </nav>
+</ion-footer>

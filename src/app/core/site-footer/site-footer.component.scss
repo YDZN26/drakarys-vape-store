@@ -1,0 +1,108 @@
+:host {
+  display: block;
+  font-family: var(--dk-font);
+}
+
+.dk-footer {
+  margin-top: 40px;
+  background: var(--dk-ink);
+  color: var(--dk-on-dark-2);
+  font-size: 15px;
+  line-height: 1.45;
+
+  p {
+    margin: 0;
+  }
+}
+
+.dk-footer__link {
+  color: inherit;
+  text-decoration: underline;
+
+  &:hover {
+    color: var(--dk-on-dark);
+  }
+}
+
+// ── Phone ──────────────────────────────────────────────────────────────────
+
+.dk-footer__phone {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 26px 16px 8px;
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+.dk-footer__lead {
+  color: var(--dk-on-dark);
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.dk-footer__whatsapp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  border-radius: var(--dk-radius);
+  background: var(--dk-surface);
+  color: var(--dk-text);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--dk-card);
+    color: var(--dk-text);
+  }
+}
+
+.dk-footer__small {
+  font-size: 14px;
+}
+
+// ── Computer ───────────────────────────────────────────────────────────────
+
+.dk-footer__desktop {
+  display: none;
+
+  @media (min-width: 1024px) {
+    max-width: var(--dk-max-width);
+    margin: 0 auto;
+    padding: 36px var(--dk-gutter) 12px;
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 64px;
+    font-size: 16px;
+  }
+}
+
+.dk-footer__col {
+  flex: 1 1 260px;
+}
+
+.dk-footer__title {
+  margin-bottom: 6px !important;
+  color: var(--dk-on-dark);
+  font-weight: 600;
+}
+
+// ── Social links: one discreet line ───────────────────────────────────────
+
+.dk-footer__social {
+  display: flex;
+  gap: 8px;
+  max-width: var(--dk-max-width);
+  margin: 0 auto !important;
+  padding: 8px 16px 24px;
+  box-sizing: border-box;
+  font-size: 14px;
+
+  @media (min-width: 1024px) {
+    padding: 0 var(--dk-gutter) 28px;
+  }
+}

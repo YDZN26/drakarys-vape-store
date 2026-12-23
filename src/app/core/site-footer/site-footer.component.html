@@ -1,0 +1,36 @@
+<footer class="dk-footer">
+  <!-- Phone: stacked, as in Main (inicio celular) -->
+  <div class="dk-footer__phone">
+    <p class="dk-footer__lead">{{ 'footer.phoneLead' | translate }}</p>
+    <p>{{ 'footer.warranty' | translate }}</p>
+    <a class="dk-footer__link" [href]="mapsUrl" target="_blank" rel="noopener">{{ address }}</a>
+    <p>{{ hours() }}.</p>
+    <a class="dk-footer__whatsapp" [href]="whatsappUrl" target="_blank" rel="noopener">
+      {{ 'footer.writeWhatsApp' | translate: { number: whatsappDisplay } }}
+    </a>
+    <p class="dk-footer__small">{{ 'footer.adultsOnly' | translate }} {{ 'footer.nicotine' | translate }}</p>
+  </div>
+
+  <!-- Computer: three columns, as in InicioWeb -->
+  <div class="dk-footer__desktop">
+    <div class="dk-footer__col">
+      <p class="dk-footer__title">{{ 'footer.originalTitle' | translate }}</p>
+      <p>{{ 'footer.originalText' | translate }}</p>
+    </div>
+    <div class="dk-footer__col">
+      <p class="dk-footer__title">{{ city }}</p>
+      <p><a class="dk-footer__link" [href]="mapsUrl" target="_blank" rel="noopener">{{ street }}</a></p>
+      <p>{{ hours() }}. WhatsApp {{ whatsappDisplay }}.</p>
+    </div>
+    <div class="dk-footer__col">
+      <p class="dk-footer__title">{{ 'footer.adultsTitle' | translate }}</p>
+      <p>{{ 'footer.nicotine' | translate }}</p>
+    </div>
+  </div>
+
+  <p class="dk-footer__social">
+    <a class="dk-footer__link" [href]="instagramUrl" target="_blank" rel="noopener">Instagram</a>
+    <span aria-hidden="true">·</span>
+    <a class="dk-footer__link" [href]="facebookUrl" target="_blank" rel="noopener">Facebook</a>
+  </p>
+</footer>
