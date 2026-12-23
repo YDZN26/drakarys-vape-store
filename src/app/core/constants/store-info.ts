@@ -1,0 +1,51 @@
+import { environment } from '../../../environments/environment';
+
+/**
+ * Store data in one place (spec 09, section 9). The WhatsApp number lives only in
+ * the WHATSAPP_NUMBER environment variable; everything shown is derived from it.
+ */
+
+export interface StoreHours {
+  /** Days open, 0 = Sunday … 6 = Saturday. */
+  days: number[];
+  /** Opening and closing time in the store's local time, "HH:mm". */
+  opens: string;
+  closes: string;
+  /** Store time zone offset from UTC in minutes. Bolivia is UTC−4 all year. */
+  utcOffsetMinutes: number;
+}
+
+export const STORE_HOURS: StoreHours = {
+  days: [1, 2, 3, 4, 5, 6],
+  opens: '10:30',
+  closes: '21:00',
+  utcOffsetMinutes: -240,
+};
+
+export const STORE_ADDRESS = 'Shopping Center, Calle Junín #558, Ambiente 6, Sucre';
+export const STORE_CITY = 'Sucre, Bolivia';
+export const STORE_MAPS_URL = 'https://maps.app.goo.gl/3bfp2tCUpGZ9nkjq8';
+export const STORE_INSTAGRAM_URL = 'https://www.instagram.com/drakarysvapestor/';
+export const STORE_FACEBOOK_URL = 'https://www.facebook.com/DrakarysVapeNation?locale=es_LA';
+
+const BOLIVIA_COUNTRY_CODE = '591';
+
+/** Digits only, as used by wa.me (country code included). */
+export function whatsappDigits(raw: string = environment.whatsappNumber): string {
+  return (raw ?? '').replace(/\D/g, '');
+}
+
+/** "59174962405" → "7496 2405" (local number in groups of four). */
+export function whatsappDisplay(raw: string = environment.whatsappNumber): string {
+  const digits = whatsappDigits(raw);
+  const local = digits.startsWith(BOLIVIA_COUNTRY_CODE) && digits.length > 8
+    ? digits.slice(BOLIVIA_COUNTRY_CODE.length)
+    : digits;
+  return local.replace(/(\d{4})(?=\d)/g, '$1 ');
+}
+
+/** wa.me link, optionally with a pre-filled message. */
+export function whatsappUrl(message?: string, raw: string = environment.whatsappNumber): string {
+  const base = `https://wa.me/${whatsappDigits(raw)}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}

@@ -1,19 +1,18 @@
 import { Injectable } from '@angular/core';
 import { Observable, ReplaySubject, map } from 'rxjs';
+import { STORE_HOURS } from '../constants/store-info';
 import { StoreSettings } from '../models/store-settings.model';
 
-// Real store hours: Monday to Saturday, 10:30 to 21:00. Closed on Sundays.
 const STORE_SETTINGS: StoreSettings = {
   id: 1,
   holiday_mode: false,
-  days_open: [1, 2, 3, 4, 5, 6],
-  opens_at: '10:30',
-  closes_at: '21:00',
+  days_open: STORE_HOURS.days,
+  opens_at: STORE_HOURS.opens,
+  closes_at: STORE_HOURS.closes,
   closed_message: null,
 };
 
-/** Bolivia is UTC−4 all year (no daylight saving time). */
-const BOLIVIA_UTC_OFFSET_MS = -4 * 60 * 60 * 1000;
+const STORE_UTC_OFFSET_MS = STORE_HOURS.utcOffsetMinutes * 60 * 1000;
 
 function toMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number);
@@ -33,12 +32,12 @@ export class StoreHoursService {
       map(settings => {
         if (settings.holiday_mode) return false;
 
-        // Shift the current instant to Bolivia's wall clock and read it with UTC getters,
+        // Shift the current instant to the store's wall clock and read it with UTC getters,
         // so the result does not depend on the device's time zone.
-        const bolivia = new Date(Date.now() + BOLIVIA_UTC_OFFSET_MS);
-        if (!settings.days_open.includes(bolivia.getUTCDay())) return false;
+        const storeTime = new Date(Date.now() + STORE_UTC_OFFSET_MS);
+        if (!settings.days_open.includes(storeTime.getUTCDay())) return false;
 
-        const currentMinutes = bolivia.getUTCHours() * 60 + bolivia.getUTCMinutes();
+        const currentMinutes = storeTime.getUTCHours() * 60 + storeTime.getUTCMinutes();
         return currentMinutes >= toMinutes(settings.opens_at) && currentMinutes < toMinutes(settings.closes_at);
       })
     );
