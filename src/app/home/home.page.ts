@@ -6,7 +6,6 @@ import { Product } from '../core/models/product.model';
 import { CategoryService } from '../catalog/services/category.service';
 import { ProductService } from '../catalog/services/product.service';
 import { SortOption } from '../core/models/sort-option.model';
-import { environment } from '../../environments/environment';
 
 @Component({
   selector: 'app-home',
@@ -41,29 +40,10 @@ export class HomePage implements OnInit {
     );
   }
 
-  get whatsappUrl(): string {
-    return `https://wa.me/${environment.whatsappNumber}`;
-  }
-
-  get phoneHref(): string {
-    return `tel:+${environment.whatsappNumber}`;
-  }
-
-  get formattedPhone(): string {
-    const raw = environment.whatsappNumber;
-    const countryCode = raw.slice(0, 3);
-    const localGroups = raw.slice(3).match(/.{1,4}/g)?.join(' ') ?? raw.slice(3);
-    return `+${countryCode} ${localGroups}`;
-  }
-
   onCategoryChange(event: any): void {
     const val = event.detail.value as number | 'ALL';
     this.selectedCategory = val;
     this.selectedCategory$.next(val);
-  }
-
-  goToCategory(categoryId: number): void {
-    this.router.navigate(['/catalog'], { queryParams: { categoryId } });
   }
 
   goToCatalog(searchTerm?: string): void {

@@ -9,6 +9,8 @@ import { SearchBarComponent } from '../catalog/components/search-bar/search-bar.
 import { CategoryNamePipe } from './pipes/category-name.pipe';
 import { LanguageToggleComponent } from './language-toggle/language-toggle.component';
 import { HeaderComponent } from './header/header.component';
+import { SiteFooterComponent } from './site-footer/site-footer.component';
+import { BottomNavComponent } from './bottom-nav/bottom-nav.component';
 
 @NgModule({
   declarations: [
@@ -17,7 +19,7 @@ import { HeaderComponent } from './header/header.component';
     SearchBarComponent,
   ],
   // Standalone pieces shared with the module-based pages.
-  imports: [CommonModule, IonicModule, TranslateModule, CategoryNamePipe, LanguageToggleComponent, HeaderComponent],
+  imports: [CommonModule, IonicModule, TranslateModule, CategoryNamePipe, LanguageToggleComponent, HeaderComponent, SiteFooterComponent, BottomNavComponent],
   exports: [
     StoreClosedBannerComponent,
     ProductCardComponent,
@@ -25,6 +27,8 @@ import { HeaderComponent } from './header/header.component';
     CategoryNamePipe,
     LanguageToggleComponent,
     HeaderComponent,
+    SiteFooterComponent,
+    BottomNavComponent,
     TranslateModule,
   ],
 })

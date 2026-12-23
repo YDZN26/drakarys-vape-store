@@ -67,6 +67,11 @@
     color: var(--dk-text);
     outline: none;
 
+    // The whole field already shows the focus ring (:focus-within).
+    &:focus-visible {
+      box-shadow: none;
+    }
+
     &::placeholder {
       color: #555d70;
     }

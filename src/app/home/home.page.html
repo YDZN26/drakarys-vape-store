@@ -163,77 +163,8 @@
     </div>
   </section>
 
-  <!-- ════════════════════════════════════════════════════════════════════════
-       FOOTER
-       ════════════════════════════════════════════════════════════════════════ -->
-  <footer class="site-footer">
-    <div class="footer-inner">
-
-      <div class="footer-brand">
-        <img src="assets/icon/logo-head-master.png" [attr.alt]="'footer.logoAlt' | translate" class="footer-logo" />
-        <span class="footer-brand-name">{{ 'common.brandName' | translate }}</span>
-        <p class="footer-tagline">{{ 'footer.tagline' | translate }}</p>
-      </div>
-
-      <div class="footer-col">
-        <h4>{{ 'footer.productsTitle' | translate }}</h4>
-        <ul>
-          <li *ngFor="let category of categories$ | async">
-            <a (click)="goToCategory(category.id)">{{ category.name | categoryName: category.id }}</a>
-          </li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>{{ 'footer.contactTitle' | translate }}</h4>
-        <div class="footer-social">
-          <a
-            class="social-icon"
-            [attr.title]="'footer.instagramTitle' | translate"
-            href="https://www.instagram.com/drakarysvapestor/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ion-icon name="logo-instagram"></ion-icon>
-          </a>
-          <a
-            class="social-icon"
-            [attr.title]="'footer.facebookTitle' | translate"
-            href="https://www.facebook.com/DrakarysVapeNation?locale=es_LA"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ion-icon name="logo-facebook"></ion-icon>
-          </a>
-          <a
-            class="social-icon"
-            [attr.title]="'footer.whatsappTitle' | translate"
-            [href]="whatsappUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <ion-icon name="logo-whatsapp"></ion-icon>
-          </a>
-        </div>
-        <a
-          class="footer-contact"
-          href="https://maps.app.goo.gl/AQzpWVRusrSfbKQf7"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <ion-icon name="location-outline"></ion-icon>
-          {{ 'footer.address' | translate }}
-        </a>
-        <a class="footer-contact" [href]="phoneHref">
-          <ion-icon name="call-outline"></ion-icon>
-          {{ formattedPhone }}
-        </a>
-      </div>
-
-    </div>
-    <div class="footer-bottom">
-      <p>{{ 'footer.copyright' | translate }}</p>
-    </div>
-  </footer>
+  <app-site-footer></app-site-footer>
 
 </ion-content>
+
+<app-bottom-nav></app-bottom-nav>
