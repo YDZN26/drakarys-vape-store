@@ -1,0 +1,262 @@
+# Spec 09: Rediseño de la página web
+
+> Estado: **APROBADA por Daniel el 23 dic 2026**
+> Fecha: 23 dic 2026
+> Repo: `drakarys-vape-store` · Sitio: drakarysvapestore.com
+> Diseño: lienzo "Rediseño Drakarys Vape Store" (https://claude.ai/artifact/RWAMKGPNUi21qXcy8ktR8v)
+> Datos: "Informe: cambios en la app Drakarys" (23 dic 2026)
+> Reemplaza al borrador `08-kit-pricing.md`: los kits ya se resolvieron en la app con el sistema de promociones.
+
+## 1. Objetivo
+
+Los clientes entran a la página, no la entienden y se van. Al terminar esta spec, un cliente nuevo debe poder:
+
+1. Entender en el inicio qué vende la tienda y por dónde empezar.
+2. Ver **un modelo por tarjeta** y elegir el sabor o color adentro.
+3. Saber si le falta algo (batería, esencia) antes de pedir.
+4. Ver el precio correcto, con kit o promoción, igual que en la tienda.
+5. Enviar el pedido por WhatsApp sin que haya que preguntarle qué quiso decir.
+
+## 2. Reglas que no se rompen
+
+- Código, archivos y commits en inglés. Textos visibles en español, con versión en inglés (ver 4.9). Moneda: `Bs. 185` en los dos idiomas.
+- **Esta spec no cambia la base de datos.** La web solo lee. Si alguna fase necesitara SQL, se detiene, se explica y Daniel lo ejecuta.
+- La web nunca escribe en productos ni promociones: todo se administra desde la app.
+- La base se comparte con la app de ventas. Las pruebas no crean ni modifican datos reales.
+- `ngx-translate` se queda en v16. La página se levanta con `npm start` o con `ionic serve`: los dos generan el entorno desde `.env`.
+- Commit con visto bueno de Daniel. Push solo cuando él lo autoriza.
+- Ninguna clave secreta en el código ni en un chat.
+
+## 3. Punto de partida
+
+Datos leídos de la base el 23 dic 2026:
+
+| Dato | Cantidad |
+|---|---|
+| Productos activos | 670 |
+| Productos disponibles | 461 |
+| **Modelos** (agrupando variantes) | 230 |
+| Modelos disponibles | 194 |
+| Modelos disponibles con al menos una foto | **22** |
+| Productos destacados | 10, de 2 modelos |
+| Promociones vigentes | 2 kits, sin fecha de fin |
+
+El catálogo pasa de 461 tarjetas a 194, que es buena parte de la mejora. También muestra el mayor pendiente: **172 modelos disponibles no tienen ninguna foto**. El diseño lo contempla con una tarjeta de color y el nombre grande, pero las fotos venden más.
+
+**Diferencias con el informe:** ya hay 10 destacados (el informe decía 0) y el nombre del kit de Bs. 435 ya está corregido.
+
+## 4. Decisiones técnicas
+
+### 4.1 Agrupar por modelo
+- Si `nombre` termina en `)`, la variante es el contenido del último paréntesis y el modelo es lo anterior. Si no, el producto es un modelo sin variantes.
+- Se piden solo las columnas necesarias, una vez, y se agrupa en el navegador. Con 670 productos es viable.
+- **Límite:** Supabase devuelve por defecto hasta 1.000 filas por consulta. La lectura se hace por páginas desde el inicio, para que el catálogo no se corte en silencio al crecer.
+- Ningún modelo mezcla categorías. Cuatro modelos de sales tienen variantes con distinto precio (Hypnos 20mg y 35mg, Migo 35mg y 50mg): la tarjeta dice **"Desde Bs. X"** y el precio exacto aparece al elegir.
+
+### 4.2 Direcciones
+- Se mantiene la dirección actual del producto con su `producto_id`. Abre el modelo con esa variante elegida.
+- Así no se rompe ningún enlace compartido y se puede enviar por WhatsApp un sabor específico.
+
+### 4.3 Disponibilidad
+- El catálogo oculta los modelos sin ninguna variante disponible, salvo que se marque "Incluir agotados".
+- Dentro del producto, las variantes agotadas se ven marcadas y no se pueden agregar.
+- No se muestra la cantidad exacta en stock.
+
+### 4.4 Marca, duración y tipo de sabor
+La base no tiene estos campos. Se obtienen del nombre, en un solo archivo de configuración:
+- **Duración:** el número antes de `Puffs`.
+- **Marca:** lista de marcas conocidas. Si no coincide ninguna, el modelo aparece sin marca y no se inventa.
+- **Tipo de sabor** (frutal, helado, mentolado, chicle, bebida): palabras de la variante.
+
+Life Pod SK no lleva los puffs en el nombre: aparece en el catálogo, pero no en los filtros por duración.
+
+### 4.5 Precios y promociones
+Un único servicio calcula los precios para tarjetas, producto, promociones y carrito. Ninguna pantalla calcula por su cuenta.
+
+- **Precio rebajado:** `porcentaje` es `round(precio × (1 − valor/100), 2)`; `fijo` es `valor`. Si hay varios, vale el más barato.
+- **Kit:** se arma cuando el carrito cubre la cantidad de cada grupo. Se repite mientras alcancen los productos.
+- Un mismo producto no usa dos promociones. Entre kit y precio rebajado gana lo más barato para el cliente.
+- La base solo entrega las promociones vigentes. Se vuelven a leer al abrir el carrito y justo antes de enviar el pedido. Si una venció, se avisa y se actualiza el total.
+- Las horas de la base están en UTC. "Hasta el…" se muestra en hora de Bolivia (UTC−4).
+
+**Riesgo principal:** la app ya hace este cálculo en su propio código. Si la web calcula distinto, el cliente llega con un total y la tienda le cobra otro. La lógica se copia de la app, no se escribe de memoria, y se prueba con estos casos:
+
+| Carrito | Total esperado |
+|---|---|
+| 1 batería Eco II + 1 cartucho Eco II | Bs. 335 |
+| 1 batería Eco II + 2 cartuchos Eco II | Bs. 520 |
+| 2 baterías Eco II + 2 cartuchos Eco II | Bs. 670 |
+| 3 cartuchos Eco II | Bs. 555 |
+| 1 batería Eco III con adaptador + 1 cartucho Eco III | Bs. 435 |
+| 1 batería Eco III con adaptador + 1 cartucho Eco II | Bs. 420 (sin kit) |
+| 1 Kit Life Pod Eco III sellado | Bs. 405 |
+
+Los importes salen de los precios del 23 dic 2026. Daniel confirma los mismos casos en la app antes de cerrar la fase 2.
+
+### 4.6 Buscador
+- Lupa en el encabezado. Abre un panel sobre la página, sin cambiar de dirección.
+- Sugerencias al escribir: 5 en computadora y 4 en celular, agrupadas por modelo. "Ver los N resultados" abre la lista completa.
+- Se cierra con la X, con Escape, tocando fuera o con el botón atrás del celular. La página conserva su posición.
+- Sin resultados: "Producto no encontrado" y botón para preguntar por WhatsApp.
+- Mismas reglas que la app: todas las palabras deben coincidir, cada una al inicio de una palabra; el guion da igual; `15k` = `15000`.
+- Se conserva el diccionario español–inglés que la web ya tiene (uva = grape) y se tolera una letra repetida o faltante.
+- **Cuidado:** `ion-toolbar` recorta los paneles que salen de él. El panel va fuera de la barra.
+
+### 4.7 Pedido por WhatsApp
+```
+*Hola Drakarys, quiero hacer este pedido:*
+
+* 1 x Cartucho Life Pod Eco II, Blueberry Mint: Bs. 185
+* 1 x Batería Life Pod Eco II: Bs. 185
+
+*Descuento Life Pod Eco II Kit:* Bs. 35
+*Total:* Bs. 335
+
+*Nombre:* Carla
+*Entrega:* Recojo en la tienda
+```
+- El nombre del descuento es el de la promoción en la app.
+- **Nombre:** opcional. Si queda vacío, la línea no aparece y el pedido se envía igual.
+- **Entrega:** "Recojo en la tienda" (marcado al inicio) o "Entrega en moto". Con moto aparece "Zona o dirección", opcional, y el aviso de que el costo se confirma por WhatsApp. En el mensaje: `En moto, Zona Garcilazo`.
+- Del texto que escribe el cliente se quitan `*`, `_`, `~`, comillas invertidas y saltos de línea, para que no rompa el formato.
+- Nombre y dirección no se guardan en la base ni se envían a Google Analytics.
+- **El mensaje siempre llega en español y con el nombre exacto del producto en la app**, aunque el cliente navegue en inglés. Así el empleado lo encuentra sin adivinar.
+
+### 4.8 Mapa
+Mapa interactivo de Google insertado en "La tienda". Se carga solo cuando el cliente llega a esa parte, para no hacer lenta la página. El botón "Cómo llegar" funciona aunque el mapa no cargue.
+
+### 4.9 Español e inglés
+Botón **EN / ES** en el encabezado. La elección se recuerda en ese navegador. Se traduce todo lo que se ve: textos, categorías, tipos de producto, sabores, colores, guías y avisos.
+
+Los nombres de la base mezclan idiomas ("Strawberry" y "Fresa", "Blue" y "Azul"). No se cambian: se traducen **solo al mostrarlos**, con un glosario en un único archivo.
+
+| | Página en español | Página en inglés |
+|---|---|---|
+| Variante guardada en inglés: `Strawberry Kiwi` | Strawberry Kiwi, y debajo "Fresa y kiwi" | Strawberry Kiwi |
+| Variante guardada en español: `Fresa` | Fresa | Strawberry |
+| Color guardado en español: `Azul` | Azul | Blue |
+| Modelo: `Papelillo OCB Premium Slim` | Papelillo OCB Premium Slim | OCB Premium Slim Rolling Papers |
+| Modelo: `Batería Life Pod Eco II` | Batería Life Pod Eco II | Life Pod Eco II Battery |
+
+**Glosario inicial**, con palabras que hoy están en la base:
+- **Tipos de producto:** cartucho = cartridge, batería = battery, esencia = e-liquid, sal = nic salt, papelillo = rolling papers, filtro = filters, resistencia = coil, vidrio = glass, repuesto = replacement part, atomizador = atomizer, encendedor = lighter, pipa = pipe, bolsitas de nicotina = nicotine pouches, hojitas de nicotina = nicotine strips, tabaco = tobacco, algodón = cotton, recargable = refillable, saborizado = flavored.
+- **Sabores:** fresa = strawberry, sandía = watermelon, uva = grape, menta = mint, cereza = cherry, arándano = blueberry, manzana = apple, piña = pineapple, coco = coconut, limonada = lemonade, maracuyá = passion fruit, plátano = banana, durazno = peach, mora = blackberry, frambuesa = raspberry, limón = lemon, ácido = sour, helado = ice, chicle = bubblegum.
+- **Colores:** negro = black, blanco = white, rojo = red, azul = blue, verde = green, gris = grey, plomo = grey, plateado = silver, dorado = gold, rosado = pink, lila = lilac, celeste = light blue.
+- **Otros:** varios colores = assorted colors, varios modelos = assorted models, sin botón = no button, hoja blanca = white paper.
+
+**Reglas:**
+- Las marcas y nombres propios **no se traducen**, aunque tengan palabras del glosario: Black Sheep, Kings Crest, Moon, Life Pod, Love 66, Monster Drink, Miami Mint, Blue Razz. El glosario lleva una lista de excepciones, que se revisa primero.
+- En los modelos solo se traducen los tipos de producto, nunca palabra por palabra.
+- Si una palabra no está en el glosario, se muestra como está. No se inventa y no se usa un traductor automático.
+- El buscador encuentra en los dos idiomas sin importar cuál esté elegido. "Fresa" y "frutilla" encuentran lo mismo.
+- El diccionario de búsqueda que ya existe y este glosario se unen en un solo archivo, para no mantener dos.
+- Una prueba automática lista las palabras de la base que no están en el glosario, para completarlo.
+
+## 5. Fases
+
+Cada fase termina con algo que se puede ver y aprobar, **en español y en inglés**. No se empieza la siguiente sin visto bueno.
+
+### Fase 0: Preparación
+- Guardar esta spec y las maquetas en `docs/` del repo.
+- Crear la rama `redesign`. La página actual sigue funcionando sin cambios.
+- Revisar el código actual y entregar una lista de qué se reutiliza, qué se cambia y qué se elimina.
+
+**Listo cuando:** la lista está revisada y se ajustó la spec si algo no coincide.
+
+### Fase 1: Base visual y encabezado
+- Colores, letras, botones y tarjetas como piezas reutilizables.
+- Encabezado, menú de categorías por `orden`, barra inferior en celular y pie con dirección y horario.
+- Panel del buscador, con la búsqueda que ya existe.
+- Botón EN / ES en el encabezado.
+
+**Listo cuando:** el encabezado nuevo se ve en todas las páginas y el buscador abre y cierra sin mover la página.
+
+### Fase 2: Datos y precios
+- Agrupación por modelo, marca, duración y tipo de sabor.
+- Lectura de promociones y servicio único de precios.
+- Glosario español–inglés de productos, sabores y colores (4.9).
+- Pruebas automáticas con la tabla de 4.5.
+
+**Listo cuando:** todas las pruebas pasan y Daniel confirma los mismos totales en la app.
+
+### Fase 3: Catálogo
+- Una tarjeta por modelo, tarjeta sin foto, precio tachado cuando hay promoción.
+- Filtros por duración, marca, sabor, precio y promoción. Orden. Resultados de búsqueda.
+
+**Listo cuando:** cada categoría muestra la cantidad correcta de modelos y los filtros se combinan bien.
+
+### Fase 4: Producto
+- Selector de sabor o color, variantes agotadas, buscador de sabores.
+- Opción de agregar la batería con su explicación y el precio de kit.
+- Página de Life Pod con la comparación de los tres modelos.
+
+**Listo cuando:** se llega del catálogo al carrito con un kit y el precio es el correcto.
+
+### Fase 5: Carrito y WhatsApp
+- Carrito, carrito vacío, tienda cerrada, aviso de batería faltante y aviso de promoción vencida.
+- Nombre del cliente y forma de entrega.
+- Mensaje con formato de WhatsApp, siempre en español.
+
+**Listo cuando:** Daniel recibe un pedido de prueba en su WhatsApp y se lee bien.
+
+### Fase 6: Inicio, promociones y "Encuentra el tuyo"
+- Inicio con categorías, Life Pod, destacados reales y marcas.
+- Página de promociones. Sin ofertas con fecha, esa sección no aparece.
+- Guía de dos preguntas.
+
+**Listo cuando:** un destacado marcado en la app aparece en el inicio sin tocar código.
+
+### Fase 7: Páginas de información
+- La tienda con mapa, guías y artículos, control de edad y página no encontrada.
+
+**Listo cuando:** no queda ninguna pantalla con el diseño anterior.
+
+### Fase 8: Revisión y publicación
+- Capturas en 360, 390, 834 y 1440. Teclado, contraste, velocidad y enlaces antiguos.
+- Prueba con 2 o 3 clientes reales antes de publicar.
+- Publicación con autorización de Daniel. La versión anterior queda lista para volver atrás.
+
+**Listo cuando:** está en drakarysvapestore.com y se comprobó un pedido real.
+
+## 6. Fuera de esta spec
+
+- Editar portadas y guías desde la web, solo dueño y autorizados. Será la **Spec 10**: necesita tablas nuevas, permisos e ingreso con cuenta.
+- Cuentas de clientes, pago en línea y reservas de stock.
+- Reportes de promociones (etapa C de la app).
+
+## 7. Contenido que prepara Daniel
+
+No frena las fases 0 a 5.
+
+- [ ] Fotos de Rifbar MixPro y Kit Life Pod Eco III, los destacados.
+- [ ] Fotos de los modelos más vendidos: una por modelo alcanza para empezar.
+- [ ] Foto de blunts para Tabaquería.
+- [ ] Marcar como destacado un producto de otros 2 a 4 modelos.
+- [ ] Desactivar "Producto Prueba" y "producto prueba 2" al publicar. Mientras se usen para pruebas, la web los oculta por nombre.
+- [ ] Agregar los puffs al nombre de Life Pod SK, si corresponde.
+
+## 8. Decisiones tomadas (Daniel, 23 dic 2026)
+
+1. El mensaje de WhatsApp lleva el nombre del cliente y si recoge o quiere entrega.
+2. Se mantiene la versión en inglés. También se traducen sabores, colores y tipos de producto.
+3. Se publica todo junto al final. Cada fase se revisa antes en una dirección de prueba.
+
+## 9. Ajustes después de la fase 0
+
+Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, vale esta sección.
+
+1. **Enlaces compartidos.** El control de edad se muestra encima de la página pedida y no redirige al inicio. Al confirmar, el cliente queda en el producto que abrió. Se hace en la fase 1.
+2. **Datos de la tienda en un solo archivo:** dirección, WhatsApp, horario (lunes a sábado, 10:30 a 21:00) y Maps (`https://maps.app.goo.gl/3bfp2tCUpGZ9nkjq8`). Abierto o cerrado se calcula con la hora de Bolivia (UTC−4), no con la del dispositivo.
+3. **Direcciones nuevas, en inglés:** `/promotions`, `/guides`, `/store`, `/finder` y `/life-pod`. Los resultados de búsqueda siguen en `/catalog?search=`. Todas las direcciones actuales se conservan.
+4. **Contenido que la base no tiene** ("Qué incluye", batería compatible, líquido, repuestos relacionados, preguntas frecuentes): va en archivos de contenido por modelo, en español e inglés. Solo se carga lo que Daniel confirme. **Una sección sin contenido no aparece.** Nada se inventa.
+5. **Tabla de Life Pod:** precios, kits y cantidad de sabores salen de la base; la duración, del nombre. El costo por 1.000 puffs se calcula.
+6. **Muestras de color:** salen del glosario. Un color desconocido se muestra solo con su nombre.
+7. **Guías:** se publican las dos que existen. "Cómo elegir tu esencia" enlaza a la guía de sales y base libre. "Life Pod Eco III: qué cambia" no se publica hasta tener el texto.
+8. **Cantidad en el carrito:** se limita al stock, sin mostrar el número. Al llegar al límite: "No tenemos más unidades disponibles por ahora".
+9. **Contador del catálogo:** cuenta los modelos que cumplen los filtros, no los que están cargados en pantalla.
+10. **Carrito guardado:** clave nueva `drakarys_cart_v2`, solo con `productId` y `quantity`. Los carritos antiguos se convierten. Precio, stock y promociones se leen siempre de la base.
+11. **Privacidad:** el pedido se abre desde un botón, no desde un enlace con el texto adentro, para que Google Analytics no registre el nombre ni la dirección del cliente.
+12. **Destacados:** se leen todos y se agrupan por modelo. Se elimina el límite de 8 productos.
+13. **Angular:** se actualiza a 20.3.36 al inicio de la fase 1, en un commit aparte y con todas las pruebas. No se usa `npm audit fix`.
+14. **Repositorio público:** el informe de la app no se sube.
+15. **Idioma de los documentos:** la Spec 09 y sus planes quedan en español, como excepción a `CLAUDE.md`.

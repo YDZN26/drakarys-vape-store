@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Producto por color celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1330px; box-sizing: border-box; background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 16px; line-height: 1.4; display: flex; flex-direction: column">
+<dc-import name="EncabezadoMovil" back="CatalogoMovil.dc.html" hint-size="100%,68px"></dc-import>
+<main style="padding: 26px 16px 40px; display: flex; flex-direction: column; gap: 26px; flex: 1">
+<span style="background: #1B2447; color: #FFFFFF; border-radius: 10px; padding: 16px; height: 250px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Barlow Condensed', sans-serif; font-weight: 700"><span style="font-size: 44px; line-height: 0.95">Smok Nord 50W Kit</span><span style="font-size: 29px; line-height: 1; color: #F7D21E">Foto pendiente</span></span><div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 38px; line-height: 1">Smok Nord 50W Kit</h1><span style="font-size: 28px; font-weight: 700">Bs. 425</span><p style="margin: 0; color: #4A5165">Vape recargable. Lo llenas con la esencia que elijas.</p></div>
+<section style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 28px">Elige tu color</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{colors}}" as="c" hint-placeholder-count="9"><button type="button" onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="font: inherit; color: #10131F; text-align: left; border: 2px solid {{c.bd}}; background: {{c.bg}}; border-radius: 10px; padding: 10px; min-height: 60px; display: flex; align-items: center; gap: 10px; cursor: pointer"><span style="width: 24px; height: 24px; border-radius: 12px; border: 1px solid #8089A0; background: {{c.dot}}; flex: none; box-sizing: border-box"></span><span><span style="display: block; font-size: 15px; font-weight: 600; line-height: 1.15">{{c.name}}</span><span style="display: block; font-size: 14px; color: #4A5165">{{c.sub}}</span></span></button></sc-for></div></section><sc-if value="{{ok}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 15px">{{q}} × {{cur}}</span><div style="display: flex; gap: 10px"><div style="display: flex; align-items: center; border: 1px solid #8089A0; border-radius: 8px; height: 52px; flex: none"><button type="button" aria-label="Quitar uno" onClick="{{less}}" style="width: 44px; height: 50px; border: 0; background: transparent; font: inherit; font-size: 22px; color: #10131F; cursor: pointer">−</button><span style="width: 22px; text-align: center; font-weight: 700">{{q}}</span><button type="button" aria-label="Agregar uno" onClick="{{more}}" style="width: 44px; height: 50px; border: 0; background: transparent; font: inherit; font-size: 22px; color: #10131F; cursor: pointer">+</button></div><button type="button" style="background: #0327AA; color: #FFFFFF; text-decoration: none; font-weight: 600; height: 52px; padding: 0 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 0; font-family: inherit; font-size: inherit; cursor: pointer; flex: 1"><span>Agregar por Bs. {{total}}</span></button></div></div></sc-if>
+<sc-if value="{{out}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; gap: 10px"><span><b>{{cur}} está agotado.</b> Elige otro color o pregúntanos cuándo llega.</span><a href="https://wa.me/59174962405" style="background: #10131F; color: #FFFFFF; text-decoration: none; font-weight: 600; height: 52px; padding: 0 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 0; font-family: inherit; font-size: inherit; cursor: pointer">Preguntar por WhatsApp</a></div></sc-if><section style="background: #FFF6CC; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><strong style="font-weight: 700">Para usarlo necesitas esencia</strong><span>No viene con líquido. Si no sabes cuál le va, te ayudamos.</span><a href="ArticuloMovil.dc.html" style="font-weight: 600; padding: 8px 0">Cómo elegir tu esencia</a></section>
+<section style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 28px">Repuestos para este vape</h2>
+<a href="CatalogoMovil.dc.html" style="display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; border-bottom: 1px solid #D5DAE5; color: #10131F; text-decoration: none"><span style="font-weight: 600">Resistencia Smok LP2</span><b>Bs. 65</b></a></section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1330}}'>
+class Component extends DCLogic {
+state = { i: 0, q: 1 };
+renderVals() {
+const C = [['Blue',1,'#2456C9'],['Red',1,'#C4202B'],['7-Color Armor',1,'#7A5AC2'],['Blue Grey Cobra',1,'#6C829C'],['Cyan Pink Cobra',1,'#3FB6C6'],['Silver Carbon Fiber',1,'#A9AEB8'],['White Armor',1,'#F2F2F2'],['Black Armor',0,'#22252C'],['Black Carbon Fiber',0,'#22252C']];
+const { i, q } = this.state; const ok = !!C[i][1];
+return {
+colors: C.map((c, k) => ({ name: c[0], dot: c[2], sub: c[1] ? 'Disponible' : 'Agotado', on: k === i, bd: k === i ? '#0327AA' : '#D5DAE5', bg: c[1] ? '#FFFFFF' : '#EEF1F7', pick: () => this.setState({ i: k }) })),
+cur: C[i][0], ok, out: !ok, q, total: 425 * q, less: () => this.setState({ q: Math.max(1, q - 1) }), more: () => this.setState({ q: q + 1 })
+};
+}
+}
+</script>
+</body>
+</html>

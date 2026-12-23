@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Producto celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 2390px; box-sizing: border-box; background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 16px; line-height: 1.4; display: flex; flex-direction: column">
+
+<dc-import name="EncabezadoMovil" back="CatalogoMovil.dc.html" hint-size="100%,68px"></dc-import>
+
+<div style="background: #EEF1F7; padding: 18px 16px"><sc-if value="{{cur.img}}" hint-placeholder-val="{{true}}"><img src="{{cur.img}}" alt="{{cur.alt}}" style="display: block; width: 100%; height: 268px; object-fit: contain; mix-blend-mode: multiply"></sc-if><sc-if value="{{cur.noImg}}" hint-placeholder-val="{{false}}"><div style="height: 268px; background: #1B2447; color: #FFFFFF; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; padding: 24px; box-sizing: border-box; font-family: 'Barlow Condensed', sans-serif; font-weight: 700"><span style="font-size: 44px; line-height: 0.95">{{cur.name}}</span><span style="font-size: 24px; color: #F7D21E">Foto pendiente</span></div></sc-if></div>
+
+<section style="padding: 20px 16px 0; display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 34px; line-height: 1">Cartucho Life Pod Eco II</h1>
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 28px; font-weight: 700">Bs. 185</span><span style="font-weight: 600; color: #146C36">Disponible</span></div>
+<dl style="margin: 6px 0 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; border-top: 1px solid #D5DAE5; border-bottom: 1px solid #D5DAE5; padding: 12px 0">
+<div><dt style="font-size: 14px; color: #4A5165">Duración</dt><dd style="margin: 0; font-weight: 600">10.000 puffs</dd></div>
+<div><dt style="font-size: 14px; color: #4A5165">Nicotina</dt><dd style="margin: 0; font-weight: 600">5% (50 mg/ml)</dd></div>
+<div><dt style="font-size: 14px; color: #4A5165">Líquido</dt><dd style="margin: 0; font-weight: 600">14 ml</dd></div>
+</dl>
+</section>
+
+<section style="padding: 24px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 28px">Elige tu sabor</h2><span aria-live="polite" style="color: #4A5165">{{countTxt}}</span></div>
+<input type="search" value="{{q}}" onChange="{{onQ}}" aria-label="Buscar sabor" placeholder="Busca un sabor: uva, menta, sandía" style="height: 46px; box-sizing: border-box; border: 1px solid #8089A0; border-radius: 8px; padding: 0 14px; font: inherit; color: #10131F; background: #FFFFFF; width: 100%">
+<div role="group" aria-label="Tipo de sabor" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{fams}}" as="f" hint-placeholder-count="6"><button type="button" onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{{f.label}}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{flavors}}" as="s" hint-placeholder-count="9">
+<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="font: inherit; color: #10131F; border-radius: 10px; cursor: pointer; background: #FFFFFF; border: 2px solid {{s.bd}}; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; padding: 8px 5px 10px">
+<sc-if value="{{s.img}}" hint-placeholder-val="{{true}}"><img src="{{s.img}}" alt="" style="width: 100%; height: 72px; object-fit: contain; margin-bottom: 4px"></sc-if><sc-if value="{{s.noImg}}" hint-placeholder-val="{{false}}"><span style="width: 48px; height: 72px; margin-bottom: 4px; background: #1B2447; color: #FFFFFF; border-radius: 6px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1; padding: 4px; box-sizing: border-box">Eco II</span></sc-if>
+<span style="font-size: 14px; font-weight: 600; line-height: 1.15">{{s.name}}</span>
+<span style="font-size: 13px; line-height: 1.2; color: #4A5165">{{s.es}}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p style="margin: 0; color: #4A5165">No tenemos ese sabor en Eco II. Prueba con otra palabra o toca Todos.</p></sc-if>
+<sc-if value="{{canMore}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{showAll}}" style="height: 46px; border-radius: 8px; border: 1px solid #8089A0; background: #FFFFFF; font: inherit; font-weight: 600; color: #0327AA; cursor: pointer">Ver los 36 sabores</button></sc-if>
+</section>
+
+<section style="margin: 24px 16px 0; background: #FFF6CC; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 12px; align-items: center">
+<img src="/_blob/309fbd49a8f7331b4fe2e36cb52301b6" alt="Batería Life Pod Eco II" style="width: 76px; height: 76px; object-fit: contain; mix-blend-mode: multiply; flex: none">
+<div><strong style="font-weight: 700; display: block">¿Es tu primera vez con Eco II?</strong><span style="font-size: 15px; line-height: 1.35; display: block">El cartucho solo funciona con su batería. Juntos pagas Bs. 335 y ahorras Bs. 35.</span></div>
+</div>
+<label style="display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; cursor: pointer"><input type="checkbox" checked="{{bat}}" onChange="{{toggle}}" style="width: 22px; height: 22px; accent-color: #0327AA; margin: 0">Agregar batería por Bs. 150 más</label>
+</section>
+
+<section style="padding: 26px 16px 0; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-weight: 700; font-size: 17px">Qué incluye</h2>
+<p style="margin: 0; color: #4A5165">Un cartucho sellado con 14 ml de líquido. La batería va aparte.</p>
+<h2 style="margin: 0; font-weight: 700; font-size: 17px; margin-top: 14px">Con qué batería funciona</h2>
+<p style="margin: 0; color: #4A5165">Con la batería Eco II. También con la Eco III usando el adaptador que viene con ella.</p>
+</section>
+
+<section style="padding: 24px 16px 32px; display: flex; flex-direction: column">
+<details open style="border-top: 1px solid #D5DAE5; padding: 14px 0"><summary style="font-weight: 600; cursor: pointer">Cómo funciona</summary><p style="margin: 8px 0 0; color: #4A5165">Se coloca en la batería Eco II y se activa al inhalar, sin botones. Viene sellado: cuando se acaba, lo cambias por otro.</p></details>
+<details style="border-top: 1px solid #D5DAE5; border-bottom: 1px solid #D5DAE5; padding: 14px 0"><summary style="font-weight: 600; cursor: pointer">Garantía de 24 horas</summary><p style="margin: 8px 0 0; color: #4A5165">Cubre desperfectos de fábrica. No cubre mal uso.</p></details>
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 26px; padding-top: 28px">Otros Life Pod</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 12px">
+<a href="LifePodMovil.dc.html" style="color: #10131F; text-decoration: none; display: flex; flex-direction: column; gap: 2px"><span style="background: #EEF1F7; border-radius: 10px; padding: 10px; margin-bottom: 6px"><img src="/_blob/12fee4a8643f725b7764b66201a231bb" alt="" style="display: block; width: 100%; height: 116px; object-fit: contain; mix-blend-mode: multiply"></span><strong style="font-weight: 600">Eco III</strong><span style="font-size: 14px; color: #4A5165">20.000 puffs</span><span style="font-weight: 700">Bs. 235</span></a>
+<a href="LifePodMovil.dc.html" style="color: #10131F; text-decoration: none; display: flex; flex-direction: column; gap: 2px"><span style="background: #EEF1F7; border-radius: 10px; padding: 10px; margin-bottom: 6px"><img src="/_blob/9c20af605b4d4b884046d751aded8584" alt="" style="display: block; width: 100%; height: 116px; object-fit: contain; mix-blend-mode: multiply"></span><strong style="font-weight: 600">Eco Pro</strong><span style="font-size: 14px; color: #4A5165">8.000 puffs</span><span style="font-weight: 700">Bs. 165</span></a>
+</div>
+<a href="LifePodMovil.dc.html" style="font-weight: 600; padding: 14px 0">Comparar los tres</a>
+</section>
+
+<div style="position: sticky; bottom: 0; margin-top: auto; background: #FFFFFF; border-top: 1px solid #D5DAE5; padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px" aria-live="polite">{{summary}}</span>
+<div style="display: flex; gap: 10px">
+<div style="display: flex; align-items: center; border: 1px solid #8089A0; border-radius: 8px; height: 50px; flex: none">
+<button type="button" aria-label="Quitar uno" onClick="{{less}}" style="width: 44px; height: 48px; border: 0; background: transparent; font: inherit; font-size: 22px; cursor: pointer; color: #10131F">−</button>
+<span style="width: 22px; text-align: center; font-weight: 700">{{qty}}</span>
+<button type="button" aria-label="Agregar uno" onClick="{{more}}" style="width: 44px; height: 48px; border: 0; background: transparent; font: inherit; font-size: 22px; cursor: pointer; color: #10131F">+</button>
+</div>
+<button type="button" style="flex: 1; height: 50px; border: 0; border-radius: 8px; background: #0327AA; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">Agregar por Bs. {{total}}</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2390}}'>
+class Component extends DCLogic {
+state = { i: 0, qty: 1, bat: false, fam: '', q: '', all: false };
+renderVals() {
+const F = [
+['Blueberry Mint','Arándano y menta','m','/_blob/71c580ca8278bd06be0eb4b1f9bbebf1'],['Watermelon Ice','Sandía helada','h','/_blob/62561a5583691999a08452d1e6cb6872'],['Grape Ice','Uva helada','h','/_blob/00e97bcb76c13e02a3ae4b9c20b8f199'],
+['Passion Fruit Ice','Maracuyá helado','h','/_blob/15ebab38d2fa90231e06b92b844d20c2'],['Strawberry Kiwi','Frutilla y kiwi','f','/_blob/47fa68f1b9c3752730eed6bb88a8d4da'],['Mint Bubblegum','Chicle de menta','mc','/_blob/9c440567b146b33c82af5a77404b021d'],
+['Banana Ice','Plátano helado','h','/_blob/8d3b42a86793b22633ae14929be19fe2'],['Blueberry Strawberry','Arándano y frutilla','f','/_blob/e8a5f8ec92f79711dabeaf2aa8a87612'],['Capuccino','Café con leche','b','/_blob/02afefcb19754c131e2d266b68a27949'],
+['Blackberry Ice','Mora helada','h','/_blob/147a91cd72cf64c222284c8f34258e89'],['Blue Razz','Frambuesa azul','f','/_blob/15477df26a2f7e89856f7dbedc49c1a5'],['Cherry Bubblegum','Chicle de cereza','c','/_blob/a81b501166abe37008ef5161a06152b9'],
+['Blackberry Huls','Mora mentolada','m','/_blob/4dfa3eeca29ad31b8d86c87329036026'],['Blue Passion Mint','Maracuyá y menta','m','/_blob/39794f669ef5418276756b36bb427ea3'],['Blueberry Watermelon','Arándano y sandía','f','/_blob/2cda7633dd14cf769ef0288bcc35f36d'],
+['Blue Razz Bubblegum','Chicle de frambuesa','c','/_blob/19a98e8dc54304c2db6a4e8d52445ad6'],['Candy Ice','Caramelo helado','h','/_blob/f6887cc1f912824129e1e051fa1e5c3c'],['Coconut Water Ice','Agua de coco helada','hb','/_blob/2fffd525c2eba8c2dc118f7c4219d546'],
+['Dragon Fruit Ice','Pitahaya helada','h','/_blob/f6665802df0598dce15c7f4606fc3d4a'],['Grape Bubblegum','Chicle de uva','c','/_blob/f37696a87105ebbd0d3bb084afd37c55'],['Grape Honeydew','Uva y melón','f','/_blob/43e03f7a52807c622fc4878c77ac1148'],
+['Love 66','','x','/_blob/e355f880618ad0ff4861d0663d29ea39'],['Monster Drink','Energizante','b','/_blob/a4ba3aa919701bc4d76101bfa542c836'],['Passion Mango Ice','Maracuyá y mango helado','h','/_blob/db59d5b1a74fd064bc0217ddbfe0000c'],
+['Pink Lemonade','Limonada rosa','b','/_blob/6562ed7329fa80e10ad714cc12f3bba1'],['Strawberry Bubblegum','Chicle de frutilla','c','/_blob/868f820821f8d83170bea20f51909e80'],['Strawberry Coconut','Frutilla y coco','f','/_blob/e1fc2baae0135f2c16707220bbbca4ec'],
+['Watermelon Bubblegum','Chicle de sandía','c','/_blob/7ce0b3fdc5c78cce857f254f719596a2'],['Watermelon Peach Ice','Sandía y durazno helado','h','/_blob/45fc4077b854242bedc56729a6fc22eb'],['White Mocha Ice','Moca blanco helado','hb','/_blob/eb2d5ccf2ec4e2d865f87c5c13fcc4e4'],
+['Banana Bubblegum','Chicle de plátano','c',''],['Menthol','Mentol','m',''],['Miami Mint','Menta','m',''],['Peach Mango','Durazno y mango','f',''],['Polar Ice','Hielo','h',''],['Summer Love','','x','']
+];
+const { i, qty, bat, fam, q, all } = this.state;
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const term = norm(q.trim());
+const idx = F.map((x, k) => k).filter((k) => (!fam || F[k][2].includes(fam)) && (!term || norm(F[k][0] + ' ' + F[k][1]).includes(term)));
+const browsing = !fam && !term && !all;
+const shown = browsing ? idx.slice(0, 9) : idx;
+const fams = [['', 'Todos'], ['f', 'Frutales'], ['h', 'Helados'], ['m', 'Mentolados'], ['c', 'Chicle'], ['b', 'Bebidas']];
+return {
+flavors: shown.map((k) => ({ name: F[k][0], es: F[k][1], img: F[k][3], noImg: !F[k][3], on: k === i, bd: k === i ? '#0327AA' : '#D5DAE5', pick: () => this.setState({ i: k }) })),
+fams: fams.map((f) => ({ label: f[1], on: fam === f[0], bg: fam === f[0] ? '#0327AA' : '#FFFFFF', fg: fam === f[0] ? '#FFFFFF' : '#10131F', bd: fam === f[0] ? '#0327AA' : '#8089A0', pick: () => this.setState({ fam: f[0] }) })),
+q, onQ: (e) => this.setState({ q: e.target.value }), canMore: browsing, showAll: () => this.setState({ all: true }),
+none: shown.length === 0, countTxt: browsing ? '36 sabores' : shown.length + (shown.length === 1 ? ' sabor' : ' sabores'),
+cur: { img: F[i][3], noImg: !F[i][3], name: F[i][0], es: F[i][1], alt: 'Cartucho Life Pod Eco II ' + F[i][0] },
+summary: qty + ' × ' + F[i][0] + (bat ? ', con batería a precio de kit' : ''),
+qty, bat, total: 185 * qty + (bat ? 150 : 0),
+toggle: () => this.setState({ bat: !bat }),
+less: () => this.setState({ qty: Math.max(1, qty - 1) }),
+more: () => this.setState({ qty: qty + 1 })
+};
+}
+}
+</script>
+</body>
+</html>

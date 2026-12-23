@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Resultados de búsqueda computadora</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 17px; line-height: 1.4">
+<dc-import name="EncabezadoWeb" hint-size="100%,86px"></dc-import>
+<nav aria-label="Categorías" style="border-bottom: 1px solid #D5DAE5">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 0 26px; font-weight: 600">
+<a href="CatalogoWeb.dc.html" style="padding: 14px 0; color: #10131F; text-decoration: none">Desechables</a>
+<a href="CatalogoWeb.dc.html" style="padding: 14px 0; color: #10131F; text-decoration: none">Cartuchos y baterías</a>
+<a href="CatalogoWeb.dc.html" style="padding: 14px 0; color: #10131F; text-decoration: none">Recargables</a>
+<a href="CatalogoWeb.dc.html" style="padding: 14px 0; color: #10131F; text-decoration: none">Esencias</a>
+<a href="CatalogoWeb.dc.html" style="padding: 14px 0; color: #10131F; text-decoration: none">Tabaquería</a>
+<a href="CatalogoWeb.dc.html" style="padding: 14px 0; color: #10131F; text-decoration: none">Repuestos</a>
+<a href="PromocionesWeb.dc.html" style="padding: 14px 0; color: #B01722; text-decoration: none">Promociones</a>
+<a href="BlogWeb.dc.html" style="padding: 14px 0; text-decoration: none; margin-left: auto">Guías</a>
+<a href="InfoWeb.dc.html" style="padding: 14px 0; text-decoration: none">La tienda</a>
+</div>
+</nav>
+<main style="max-width: 1200px; margin: 0 auto; padding: 40px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 36px">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 52px; line-height: 1">Resultados de “uva”</h1><p style="margin: 0; color: #4A5165">{{n}} modelos tienen ese sabor</p></div>
+<sc-if value="{{some}}" hint-placeholder-val="{{true}}"><section style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px"><sc-for list="{{res}}" as="r" hint-placeholder-count="5">
+<a href="ProductoWeb.dc.html" style="display: flex; gap: 14px; align-items: center; background: #EEF1F7; border-radius: 10px; padding: 12px; color: #10131F; text-decoration: none"><sc-if value="{{r.img}}" hint-placeholder-val="{{true}}"><img src="{{r.img}}" alt="" style="width: 84px; height: 96px; object-fit: contain; mix-blend-mode: multiply; flex: none"></sc-if><sc-if value="{{r.noImg}}" hint-placeholder-val="{{false}}"><span aria-hidden="true" style="width: 84px; height: 96px; border-radius: 8px; background: #1B2447; color: #F7D21E; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; display: flex; align-items: center; justify-content: center; flex: none">{{r.ini}}</span></sc-if><span style="min-width: 0"><strong style="display: block; font-weight: 600; line-height: 1.25">{{r.name}}</strong><span style="display: block; font-size: 15px; color: #4A5165">{{r.info}}</span><span style="display: block; font-size: 19px; font-weight: 700">Bs. {{r.price}}</span></span></a>
+</sc-for></div>
+<button type="button" onClick="{{more}}" style="align-self: center; height: 48px; padding: 0 24px; border-radius: 8px; border: 1px solid #8089A0; background: #FFFFFF; font: inherit; font-weight: 600; color: #10131F; cursor: pointer">{{moreTxt}}</button>
+</section></sc-if>
+</main>
+<footer style="background: #090B12; color: #D3D8E6">
+<div style="max-width: 1200px; margin: 0 auto; padding: 36px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 24px 64px; font-size: 16px">
+<div style="flex: 1 1 260px"><p style="margin: 0 0 6px; color: #FFFFFF; font-weight: 600">Productos originales</p><p style="margin: 0">Verificables con código QR. Garantía de 24 horas por fallas de fábrica.</p></div>
+<div style="flex: 1 1 260px"><p style="margin: 0 0 6px; color: #FFFFFF; font-weight: 600">Sucre, Bolivia</p><p style="margin: 0"><a href="https://maps.app.goo.gl/3bfp2tCUpGZ9nkjq8" style="color: inherit">Shopping Center, Calle Junín #558, Ambiente 6</a></p><p style="margin: 0">Lunes a sábado de 10:30 a 21:00. WhatsApp 7496 2405.</p></div>
+<div style="flex: 1 1 260px"><p style="margin: 0 0 6px; color: #FFFFFF; font-weight: 600">Solo mayores de 18 años</p><p style="margin: 0">La nicotina es una sustancia adictiva.</p></div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+state = { all: false };
+renderVals() {
+const RAW = `Ade Nano Kit~315~Rec~Plateado,Rojo~
+Algodón COTN Paquete~75~Rep~~59af9b176e669c0f8864f04f99bf5a43
+Algodon Cotton Bacon~45~Tab~~
+Aspect K1 Pod~35~Rep~~
+Batería Life Pod Eco I~145~Car~~e21c24f2275e1c7f831ebd6933f75835
+Batería Life Pod Eco II~185~Car~~309fbd49a8f7331b4fe2e36cb52301b6
+Batería Life Pod Eco III + Adaptador Eco II~235~Car~~e261001d5ccd643b86ec0a8507bcaf83
+Batería Maxbar Jupiter By Vapengin~95~Car~~
+Batería Relx Essential~85~Car~~
+Batería Waka Creator~185~Car~Negro,Plomo~
+Black Sheep Cyber Tank 55000 Puffs~345~Des~Mixed Berry,Passion Fruit,Watermelon Ice~708881be7e55b1d645aed1fb62ac5d27
+Black Sheep Dual 20000 Puffs~265~Des~Grape/Watermelon Bubblegum~faa61e545f9cd0faba0fb44ec0218007
+Black Sheep Dual 40000 Puffs~335~Des~Blueberry Bubblegum/Sour Green Apple,Grape Blueberry/Cherry Berry,Grape/Energy Drink,GrapeMango/Fresh Mint,Grape/Menthol,Grape/Passion Fruit~
+Blunt Lion Rolling Circus~20~Tab~Blueberry,Bubblegum,Chocolate,Grape,Natural,Strawberry~
+Blunt Wrap 4X~25~Tab~Bubblegum,Chocolate,Grape,Strawberry,Watermelon~
+Blunt Wrap Double Platino 2x~12~Tab~Berries,Blueberry,Bubblegum,Chocolate,Cookies and Cream,Grape,Strawberry Kiwi,Watermelon,Wet Cherry,White Grape~
+Bolsitas de nicotina BLVK~125~Tab~Cherry,Mango~
+Bolsitas de Nicotina IGNITE 18mg~115~Tab~Mixed Berries,Watermelon~
+Caliburn KOKO Prime Pod System~355~Rec~Black,Blue,Grey,Purple,Vision~
+Cartucho Caliburn G~85~Rep~~
+Cartucho Life Pod Eco II 10000 Puffs~185~Car~Banana Bubblegum,Banana Ice,Blackberry Huls,Blackberry Ice,Blueberry Mint,Blueberry Strawberry,Blueberry Watermelon,Blue Passion Mint,Blue Razz,Blue Razz Bubblegum,Candy Ice,Capuccino,Cherry Bubblegum,Coconut Water Ice,Dragon Fruit Ice,Grape Bubblegum,Grape Honeydew,Grape Ice,Love 66,Menthol,Miami Mint,Mint Bubblegum,Monster Drink,Passion Fruit Ice,Passion Mango Ice,Peach Mango,Pink Lemonade,Polar Ice,Strawberry Bubblegum,Strawberry Coconut,Strawberry Kiwi,Summer Love,Watermelon Bubblegum,Watermelon Ice,Watermelon Peach Ice,White Mocha Ice~71c580ca8278bd06be0eb4b1f9bbebf1
+Cartucho Life Pod Eco III 20000 Puffs~235~Car~Blackberry Huls,Blueberry Bubblegum,Cherry Bubblegum,Grape Bubblegum,Green Grape Ice,Love 66,Mango Bubblegum,Miami Mint,Passion Fruit Bubblegum,Passion Fruit Ice,Strawberry Bubblegum,Strawberry Kiwi,Triple Berry Huls,Watermelon Bubblegum,Watermelon Lemon~12fee4a8643f725b7764b66201a231bb
+Cartucho Life Pod Eco Pro 8000 Puffs~165~Car~Banana Ice,Coconut Water,Grape Ice,Love 66,Monster Drink,Passion Strawberry Ice,Strawberry Ice,Triple Berry,Watermelon Gummy,White Mocha Ice~1c8c6d31840e44b8f907260bd6265f39
+Cartucho Maxbar Jupiter By Vapengin 10000 Puffs~155~Car~Blueberry Cherry Cranberry Ice,Bubblegum Ice,Sakura Grape Ice,Sweet Mint,Watermelon Ice~
+Cartucho Relx Pod~95~Car~Mango,Menthol,Strawberry Burst~
+Cartucho Waka Creator 20000 Puffs~225~Car~Grape Ice,Icy Mint,Passion Fruit Guava,Strawberry Grape,Strawberry Kiwi~
+Clippers~15~Tab~~
+Elfbar Ice King 40000 Puffs~335~Des~Grape Ice,Strawberry Ice,Strawberry Sparks,Strawberry Watermelon,Triple Berry,Watermelon Ice~
+Encendedor Recargable I-LIGHTER~10~Tab~~
+Encendedor Soplete Recargable~85~Tab~~
+Esencia BTV 60ml 3mg~165~Ese~Cherry Huls,Dragon Fruit Grape,Grape,Love 66,Passion Fruit,Strawberry,Strawberry Kiwi,Watermelon Bubblegum,Watermelon Huls,Yellow Mango~
+Esencia Hypnos 60ml 3mg~145~Ese~Blueberry Bubblegum,Mango Ice,Mango Strawberry,Strawberry Bubblegum,Strawberry Kiwi~
+Esencia Ignite 100ml 3mg~215~Ese~Blue Razz Ice,Mint Ice,Strawberry Apple Watermelon Ice~
+Esencia Kings Crest 100ml 3mg~295~Ese~Cinnaroll,Neapolitan~
+Esencias Drakarys Premium 10ml~40~Ese~~
+Filtros OCB Virgin Slim 6mm bolsa x150~35~Tab~~
+GeekVape T200 Kit~1325~Rec~~
+Gippro 1600 Puffs~75~Des~Banana Ice,Mixed Berry,Passion Fruit~
+Gippro 600 Puffs~45~Des~Banana Ice,Grape,Grape Ice,Passion Fruit,Pineapple Ice,Strawberry Watermelon~2294c294dfc6f78a79e2f9ca521f50bf
+Grinders pequeños de Colores~25~Tab~~
+Ignite 15000 Puffs~235~Des~Green Apple~
+Kit Life Pod Eco III~405~Car~Blueberry Bubblegum,Grape Bubblegum,Love 66,Miami Mint,Mint Bubblegum~e261001d5ccd643b86ec0a8507bcaf83
+Life Pod Fit 30000 Puffs~285~Des~Cherry Huls,Grape Ice,Love 66,Mint Bubblegum,Strawberry Bubblegum,Strawberry Kiwi,Watermelon Bubblegum,Watermelon Huls~
+Life Pod One 40000 Puffs~335~Des~Cherry Bubblegum,Coconut Water,Grape Ice,Strawberry Bubblegum~4735a3be976c6e3749c5215ef112f1e8
+Life Pod SK~225~Des~Blue Raspberry Frost,Grape Frost,Monster Drink,Strawberry Ice Cream,Strawberry Kiwi Frost,Triple Berry Frost,Tropical,Waterberry Frost,Watermelon Frost~fe5098d79fda088db82b24c51854bebe
+Maxbar Jupiter By Vapengin 20000 Puffs~285~Car~Blueberry Ice/Watermelon Ice,Cool Mint/Sour Apple Ice,Grape Ice/ Watermelon Ice~
+Mi-Pod~265~Rec~Black Alloy,Black Carbon Fiber,Black Royal~
+Mod Thor Pro~225~Rec~Grid,History,Metal-Castle~
+Myon 1000 Puffs~95~Des~Blueberry Ice,Grape Ice,Raspberry Ice,Strawberry Banana~
+Oxva Origin Mini Kit~495~Rec~Black Carbon Fibre,Budha~
+Papelillo Moon 1 1/4~10~Tab~Chocolate,Grape,Mint~
+Papelillo OCB Premium 1 1/4~10~Tab~~
+Papelillo OCB Premium Slim~20~Tab~~
+Resistencia Geekvape 0.8 ohmios~65~Rep~~
+Resistencia Gtx 60w-75w~70~Rep~Vaporesso GTX Go 80~
+Resistencia SMOK LP1 Coil Meshed 0.8 ohm~65~Rep~~
+Resistencia Smok LP2~65~Rep~Smok Nord 50w~
+Resistencia Smok Vape Pen~65~Rep~~
+Resistencia UWELL CALIBURN G1 G2 PRIME 0.80 MESH X~75~Rep~~
+Resistencia Vaporesso Gtx 26w-32w~65~Rep~GTX Go 40~
+Resistencia Vaporesso Zero~75~Rep~~
+Resistencia Xros 1.2ohm POD~85~Rep~~
+Rifbar MixPro 40000 Puffs~335~Des~Blackberry Mint,Blue Razz Ice,Peach Mango Pineapple,Triple Berry Ice,Watermelon Ice~
+Sal BTV 30ml 20mg~185~Ese~Berries Bubblegum,Berry Huls,Blue Razz,Cherry Bubblegum,Fresh Mint,Grape,Grape Ice Cream,Grape Passion Fruit,Love 66,Passion Fruit,Strawberry,Strawberry Kiwi,Watermelon Bubblegum,Watermelon Ice~
+Sal Just Juice 30ml 35mg~200~Ese~Black Mint,Blue Mint,Red Mint~
+Sal Kings Crest~235~Ese~Grape Ice,Strawberry Kiwi,Watermelon Lemonade Ice~
+Sal Vgod Iced 30ml 25mg~210~Ese~Grape,Mango~
+Smok GX 2/4 Kit~450~Rec~Blue Black,Green Black,Red Black,Silver Black~
+Smok Morfbar Touch 20000 Puffs~235~Des~Charm Grape Pop,Moody Mango~
+Smok Nord 50W Kit~425~Rec~7-Color Armor,Blue,Blue Grey Cobra,Cyan Pink Cobra,Red,Silver Carbon Fiber,White Armor~
+Smok Pen 22~225~Rec~~
+Smok Pen V2 Kit~265~Rec~Azul,Dorado,Rojo~
+Smok Priv Bar Turbo 15000 Puffs~205~Des~Watermelon Chill~
+Tabaco Tres Cruces 40grs~65~Tab~~
+UMO 18000 Puffs~235~Des~Blueberry,Grape Ice,Mint,Sandia~
+UMO 3000 Puffs~145~Des~Blueberry Fusion,Frozen Grape,Mint,Watermelon Ice~
+Vape IQ~145~Rec~Lila,Verde~
+Vinci Pod Kit~315~Rec~Aurora Neon,Aurora Red~
+Waka 25000 Puffs~255~Des~Icy Mint,Watermelon Peach~
+Waka Blast 36000 Puffs~275~Des~Strawberry Banana,Watermelon Peach~
+Waka Creator Pro Kit 15000 Puffs~285~Car~Sandia,Uva~cf6e90946c10770b6591c825ed3aa380
+Waka Icon 50000 Puffs~355~Des~Blueberry Mint,Grape Strawberry,Watermelon Ice~
+Waka Nova 22000 Puffs~235~Des~Icy Coconut Water~
+Waka Pocket 6000 Puffs~175~Des~Banana Coco,Cereza,Menta~
+Waka Pro 30000 Puffs~265~Des~Dark Cherry,Fresh Mint,Mango Ice,Strawberry Grape~
+Waka Smash Air 10000 Puffs~215~Des~Arándanos,Maracumango,Sandia,Uva~
+Waka SoPro 15000 Puffs~210~Des~Black Blue Razz,Strawberry Kiwi~
+Waka Stick 1900 Puffs~145~Des~Blueberry,Strawberry,Watermelon~
+Wenax K1~265~Rec~~
+Zomo Play~175~Rec~~`;
+const SYN = { uva: 'grape', menta: 'mint', mentol: 'menthol', sandia: 'watermelon', maracuya: 'passion', frutilla: 'strawberry', fresa: 'strawberry', platano: 'banana', arandano: 'blueberry', durazno: 'peach', mora: 'blackberry', cereza: 'cherry', manzana: 'apple', limon: 'lemon', coco: 'coconut', chicle: 'bubblegum', pina: 'pineapple', hielo: 'ice', pitahaya: 'dragon' };
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(.)\1+/g, '$1').trim();
+const dots = (s) => s.replace(/(\d+)(\d{3}) Puffs/, '$1.$2 puffs').replace('Puffs', 'puffs');
+const find = (query) => {
+const toks = norm(query).split(/\s+/).filter(Boolean).map((t) => [t, norm(SYN[t] || t)]);
+if (!toks.length) return [];
+const has = (txt) => toks.every((o) => o.some((t) => txt.includes(t)));
+return RAW.split('\n').map((l) => {
+const [name, price, cat, fl, img] = l.split('~');
+const fs = fl ? fl.split(',') : [], n = norm(name);
+const inName = has(n);
+if (!inName && !has(norm(name + ' ' + fl))) return null;
+const hits = inName ? [] : fs.filter((f) => toks.some((o) => o.some((t) => norm(f).includes(t))));
+const word = cat === 'Rec' ? ['color', 'colores'] : ['sabor', 'sabores'];
+const info = hits.length ? hits.slice(0, 2).join(', ') + (hits.length > 2 ? ' y ' + (hits.length - 2) + ' más' : '') : cat !== 'Rep' && fs.length ? fs.length + ' ' + word[fs.length === 1 ? 0 : 1] : '';
+return { name: dots(name), price, info, img: img ? '/_blob/' + img : '', noImg: !img, ini: name.slice(0, 2).toUpperCase(), rank: (inName ? 0 : 2) + (img ? 0 : 1) + (cat === 'Rep' ? 4 : 0) };
+}).filter(Boolean).sort((a, b) => a.rank - b.rank);
+};
+const list = find('uva');
+return { n: list.length, some: true, res: this.state.all ? list : list.slice(0, 9), more: () => this.setState({ all: !this.state.all }), moreTxt: this.state.all ? 'Ver menos' : 'Ver más modelos' };
+}
+}
+</script>
+</body>
+</html>

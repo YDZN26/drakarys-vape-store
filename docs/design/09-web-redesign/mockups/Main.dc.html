@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inicio celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 4375px; box-sizing: border-box; background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 16px; line-height: 1.4; display: flex; flex-direction: column">
+
+<dc-import name="EncabezadoMovil" hint-size="100%,68px"></dc-import>
+
+<section style="background: #DCE4FA; padding: 24px 0 0 20px; display: flex; overflow: hidden; height: 252px; box-sizing: border-box">
+<div style="width: 178px; flex: none; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 38px; line-height: 0.98">Life Pod Eco&nbsp;II en 36&nbsp;sabores</h1>
+<p style="margin: 0; font-size: 16px">10.000 puffs, Bs. 185</p>
+<a href="ProductoMovil.dc.html" style="margin-top: 4px; background: #0327AA; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 0 20px; height: 46px; display: flex; align-items: center; border-radius: 8px">Elegir sabor</a>
+</div>
+<div style="position: relative; flex: 1">
+<img src="/_blob/8d3b42a86793b22633ae14929be19fe2" alt="" style="position: absolute; width: 214px; left: -58px; top: 12px; mix-blend-mode: multiply; transform: rotate(-9deg)">
+<img src="/_blob/62561a5583691999a08452d1e6cb6872" alt="" style="position: absolute; width: 214px; left: 50px; top: 14px; mix-blend-mode: multiply; transform: rotate(10deg)">
+<img src="/_blob/71c580ca8278bd06be0eb4b1f9bbebf1" alt="Cartuchos Life Pod Eco II" style="position: absolute; width: 224px; left: -6px; top: -6px; mix-blend-mode: multiply">
+</div>
+</section>
+
+<section aria-label="Garantías" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 16px 12px; border-bottom: 1px solid #D5DAE5; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.2">
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0327AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5z"></path></svg>Originales con código QR</span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0327AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 3.5l7 2.5v5.5c0 4.5-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"></path><path d="M9 12l2.200 2.200L15.200 10"></path></svg>Garantía de 24 horas</span>
+<span style="display: flex; flex-direction: column; align-items: center; gap: 6px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0327AA" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"></path></svg>Pides por WhatsApp</span>
+</section>
+
+<section style="padding: 28px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">¿Qué estás buscando?</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
+<a href="CatalogoMovil.dc.html" style="background: #EEF1F7; border-radius: 10px; padding: 12px; color: #10131F; text-decoration: none; display: flex; flex-direction: column; gap: 2px">
+<img src="{{c.img}}" alt="" style="width: 100%; height: 92px; object-fit: contain; mix-blend-mode: multiply; margin-bottom: 8px">
+<strong style="font-size: 17px; font-weight: 700; line-height: 1.2">{{c.name}}</strong>
+<span style="font-size: 14px; line-height: 1.3; color: #4A5165">{{c.help}}</span>
+</a>
+</sc-for>
+<a href="CatalogoMovil.dc.html" style="background: #EEF1F7; border-radius: 10px; padding: 12px; color: #10131F; text-decoration: none; display: flex; flex-direction: column; gap: 2px">
+<div data-picture-slot="contain" style="width: 100%; height: 92px; background: #DDE2EC; border-radius: 6px; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #4A5165">Foto de blunts</div>
+<strong style="font-size: 17px; font-weight: 700; line-height: 1.2">Tabaquería</strong>
+<span style="font-size: 14px; line-height: 1.3; color: #4A5165">Blunts, papelillos y hojitas</span>
+</a>
+</div>
+</section>
+
+<section style="margin-top: 36px; background: #090B12; color: #FFFFFF; padding: 26px 16px; display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 32px; line-height: 1">¿No sabes cuál elegir?</h2>
+<p style="margin: 0; color: #D3D8E6">Responde dos preguntas y te mostramos opciones de la tienda.</p>
+<a href="GuiaMovil.dc.html" style="margin-top: 4px; background: #F7D21E; color: #10131F; text-decoration: none; font-weight: 700; padding: 0 20px; height: 46px; display: flex; align-items: center; border-radius: 8px">Encontrar el mío</a>
+</div>
+<img src="/_blob/803900ab5788237d1188a5bfbb8a0d8b" alt="" style="width: 134px; flex: none">
+</section>
+
+<section style="padding: 36px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 30px">Life Pod: guardas la batería, cambias el sabor</h2>
+<p style="margin: 6px 0 0; color: #4A5165">Compras la batería una sola vez. Después solo cambias el cartucho.</p>
+</div>
+<sc-for list="{{systems}}" as="y" hint-placeholder-count="3">
+<a href="LifePodMovil.dc.html" style="background: #EEF1F7; border-radius: 10px; padding: 12px 14px 12px 8px; display: flex; align-items: center; gap: 10px; color: #10131F; text-decoration: none">
+<span style="display: flex; align-items: center; flex: none"><img src="{{y.bat}}" alt="" style="width: 82px; height: 88px; object-fit: contain; mix-blend-mode: multiply"><img src="{{y.cart}}" alt="" style="width: 74px; height: 94px; object-fit: contain; mix-blend-mode: multiply; margin-left: -10px"></span>
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><strong style="font-family: 'Barlow Condensed', sans-serif; font-size: 26px; line-height: 1">{{y.name}}</strong><span style="font-size: 14px; color: #4A5165">{{y.puffs}}</span><span style="font-size: 15px; margin-top: 4px">Batería <b>Bs. {{y.p1}}</b></span><span style="font-size: 15px">Cartucho <b>Bs. {{y.p2}}</b></span></span>
+</a>
+</sc-for>
+<a href="LifePodMovil.dc.html" style="font-weight: 600; padding: 8px 0">Comparar los tres</a>
+</section>
+
+<section style="margin-top: 28px; background: #F7D21E; padding: 26px 0 26px 16px; display: flex; align-items: center; overflow: hidden">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: flex-start">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 34px; line-height: 0.98">Kit Life Pod Eco III, listo para usar</h2>
+<p style="margin: 0">Batería y cartucho juntos, sin adaptador.</p>
+<p style="margin: 0; font-size: 26px; font-weight: 700; line-height: 1.1">Bs. 405</p>
+<a href="LifePodMovil.dc.html" style="margin-top: 4px; background: #10131F; color: #FFFFFF; text-decoration: none; font-weight: 600; padding: 0 20px; height: 46px; display: flex; align-items: center; border-radius: 8px">Ver el kit</a>
+</div>
+<div style="position: relative; width: 188px; height: 210px; flex: none"><img src="/_blob/aabd05c2bc7b7aafe2c6c5b7ef23166a" alt="Batería Life Pod Eco III" style="position: absolute; left: -22px; top: 14px; width: 176px"><img src="/_blob/f2406732858c87d72f828f2bb6d92a1d" alt="Cartucho Life Pod Eco III" style="position: absolute; left: 54px; top: -6px; width: 210px"></div>
+</section>
+
+<section style="padding: 36px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">Desechables según cuánto duran</h2>
+<p style="margin: 6px 0 0; color: #4A5165">Más puffs, más duración.</p>
+</div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ranges}}" as="r" hint-placeholder-count="4">
+<a href="CatalogoMovil.dc.html" style="display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; padding: 12px 0; color: #10131F; text-decoration: none; border-bottom: 1px solid #D5DAE5">
+<span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1">{{r.label}}</span>
+<span style="font-weight: 600; color: #0327AA">desde Bs. {{r.from}}</span>
+<span style="grid-column: 1 / -1; height: 8px; border-radius: 4px; background: #E4E8F1; display: block"><span style="display: block; height: 8px; border-radius: 4px; background: #0327AA; width: {{r.w}}"></span></span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section style="padding: 36px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px; line-height: 1.05">Destacados</h2>
+<a href="CatalogoMovil.dc.html" style="font-weight: 600; padding: 10px 0">Ver todos</a>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px">
+<a href="LifePodMovil.dc.html" style="background: #EEF1F7; border-radius: 10px; overflow: hidden; color: #10131F; text-decoration: none; display: flex; align-items: stretch"><span style="flex: 0 0 44%; min-height: 170px; display: flex; align-items: center; justify-content: center; gap: 0"><img src="/_blob/aabd05c2bc7b7aafe2c6c5b7ef23166a" alt="" style="width: 56%; height: 150px; object-fit: contain; mix-blend-mode: multiply"><img src="/_blob/f2406732858c87d72f828f2bb6d92a1d" alt="" style="width: 56%; height: 150px; object-fit: contain; mix-blend-mode: multiply; margin-left: -14%"></span><span style="flex: 1; min-width: 0; padding: 18px 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px"><strong style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 28px">Kit Life Pod Eco&nbsp;III</strong><span style="color: #4A5165">Batería y cartucho, 5 sabores</span><span style="font-size: 21px; font-weight: 700; margin-top: 4px">Bs. 405</span></span></a>
+<a href="ProductoMovil.dc.html" style="background: #EEF1F7; border-radius: 10px; overflow: hidden; color: #10131F; text-decoration: none; display: flex; align-items: stretch"><span style="flex: 0 0 44%; min-height: 170px; display: flex; align-items: center; justify-content: center; background: #1B2447; padding: 14px; box-sizing: border-box"><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 27px; line-height: 1.05; color: #FFFFFF; text-align: center">Rifbar MixPro<span style="display: block; color: #F7D21E; font-size: 18px; margin-top: 8px">Foto pendiente</span></span></span><span style="flex: 1; min-width: 0; padding: 18px 16px; display: flex; flex-direction: column; justify-content: center; gap: 4px"><strong style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 28px">Rifbar MixPro</strong><span style="color: #4A5165">40.000 puffs, 5 sabores</span><span style="font-size: 21px; font-weight: 700; margin-top: 4px">Bs. 335</span></span></a>
+</div>
+</section>
+
+<section style="padding: 36px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 30px">Compra por marca</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{brands}}" as="x" hint-placeholder-count="8">
+<a href="CatalogoMovil.dc.html" style="border: 1px solid #C3CAD9; border-radius: 8px; padding: 12px 14px; color: #10131F; text-decoration: none; display: flex; flex-direction: column"><strong style="font-family: 'Barlow Condensed', sans-serif; font-size: 23px; line-height: 1.1">{{x.name}}</strong><span style="font-size: 14px; color: #4A5165">{{x.n}}</span></a>
+</sc-for>
+</div>
+</section>
+
+<section style="margin: 40px 16px 0; background: #EEF1F7; border-radius: 10px; padding: 20px 18px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">Así compras</h2>
+<ol style="margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 10px">
+<li style="padding-left: 6px">Elige tu modelo y tu sabor.</li>
+<li style="padding-left: 6px">Envía el carrito por WhatsApp.</li>
+<li style="padding-left: 6px">Te confirmamos el stock y coordinamos la entrega.</li>
+</ol>
+</section>
+
+<section style="padding: 36px 16px 0; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 6px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.05">Guías para empezar</h2>
+<a href="ArticuloMovil.dc.html" style="font-weight: 600; padding: 13px 0; border-bottom: 1px solid #D5DAE5">Cómo empezar con tu primer vape</a>
+<a href="ArticuloMovil.dc.html" style="font-weight: 600; padding: 13px 0; border-bottom: 1px solid #D5DAE5">Sales o base libre: cuál te conviene</a>
+</section>
+
+<footer style="margin-top: 40px; background: #090B12; color: #D3D8E6; padding: 26px 16px 24px; display: flex; flex-direction: column; gap: 14px; font-size: 15px">
+<p style="margin: 0; color: #FFFFFF; font-weight: 600; font-size: 17px">Productos originales, verificables con código QR</p>
+<p style="margin: 0">Garantía de 24 horas por fallas de fábrica.</p>
+<p style="margin: 0"><a href="https://maps.app.goo.gl/3bfp2tCUpGZ9nkjq8" style="color: inherit">Shopping Center, Calle Junín #558, Ambiente 6, Sucre</a></p>
+<p style="margin: 0">Lunes a sábado de 10:30 a 21:00.</p>
+<a href="https://wa.me/59174962405" style="background: #FFFFFF; color: #10131F; text-decoration: none; font-weight: 600; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 8px">Escribir al WhatsApp 7496 2405</a>
+<p style="margin: 0; font-size: 14px">Venta solo a mayores de 18 años. La nicotina es una sustancia adictiva.</p>
+</footer>
+
+<nav aria-label="Principal" style="position: sticky; bottom: 0; margin-top: auto; background: #FFFFFF; border-top: 1px solid #D5DAE5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 13px; font-weight: 600; text-align: center">
+<a href="Main.dc.html" aria-current="page" style="padding: 9px 0 10px; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"></path></svg>Inicio</a>
+<a href="CatalogoMovil.dc.html" style="padding: 9px 0 10px; color: #4A5165; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"></path></svg>Catálogo</a>
+<a href="CarritoMovil.dc.html" style="padding: 9px 0 10px; color: #4A5165; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.2"></path><circle cx="9" cy="19.5" r="1.2"></circle><circle cx="17" cy="19.5" r="1.2"></circle></svg>Carrito</a>
+<a href="InfoMovil.dc.html" style="padding: 9px 0 10px; color: #4A5165; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"></path></svg>Ayuda</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":4375}}'>
+class Component extends DCLogic {
+renderVals() {
+const b = '/_blob/';
+return {
+cats: [
+{ name: 'Desechables', help: 'Listos para usar', img: b + '708881be7e55b1d645aed1fb62ac5d27' },
+{ name: 'Cartuchos y baterías', help: 'Cambias solo el cartucho', img: b + 'e261001d5ccd643b86ec0a8507bcaf83' },
+{ name: 'Recargables', help: 'Los llenas con esencia', img: b + '05c8585a787978af907b10f2d0684073' },
+{ name: 'Esencias', help: 'Base libre y sales', img: b + '5d85a0c055430aa267475271b03908d6' },
+{ name: 'Repuestos', help: 'Pods, resistencias y algodón', img: b + '59af9b176e669c0f8864f04f99bf5a43' }
+],
+ranges: [
+{ label: 'Hasta 3.000 puffs', from: 45, w: '8%' },
+{ label: '6.000 a 10.000 puffs', from: 130, w: '20%' },
+{ label: '15.000 a 25.000 puffs', from: 205, w: '46%' },
+{ label: '30.000 a 55.000 puffs', from: 275, w: '100%' }
+],
+systems: [
+{ name: 'Eco Pro', bat: '/_blob/e21c24f2275e1c7f831ebd6933f75835', cart: '/_blob/9c20af605b4d4b884046d751aded8584', puffs: '8.000 puffs, 10 sabores', p1: 145, p2: 165 },
+{ name: 'Eco II', bat: '/_blob/309fbd49a8f7331b4fe2e36cb52301b6', cart: '/_blob/71c580ca8278bd06be0eb4b1f9bbebf1', puffs: '10.000 puffs, 36 sabores', p1: 185, p2: 185 },
+{ name: 'Eco III', bat: '/_blob/e261001d5ccd643b86ec0a8507bcaf83', cart: '/_blob/12fee4a8643f725b7764b66201a231bb', puffs: '20.000 puffs, 17 sabores', p1: 235, p2: 235 }
+],
+brands: [['Waka', 16], ['Life Pod', 13], ['Smok', 12], ['Caliburn', 5], ['Vaporesso', 4], ['Black Sheep', 3], ['Maxbar', 3], ['Relx', 3]].map((x) => ({ name: x[0], n: x[1] + ' modelos' })),
+models: [
+{ name: 'Cartucho Life Pod Eco II', info: '10.000 puffs, 36 sabores', price: 185, th: [{ u: '/_blob/71c580ca8278bd06be0eb4b1f9bbebf1' }, { u: '/_blob/62561a5583691999a08452d1e6cb6872' }, { u: '/_blob/00e97bcb76c13e02a3ae4b9c20b8f199' }, { u: '/_blob/8d3b42a86793b22633ae14929be19fe2' }], more: '+32', img: '/_blob/15ebab38d2fa90231e06b92b844d20c2' },
+{ name: 'Cartucho Life Pod Eco III', info: '20.000 puffs, 17 sabores', price: 235, th: [{ u: '/_blob/12fee4a8643f725b7764b66201a231bb' }, { u: '/_blob/b8c3edd9b909a53ced30474f8cd6cbb7' }, { u: '/_blob/d0b1fd96100ec82b742c96aee05b1856' }, { u: '/_blob/5676543010114a90d8b6fd0f3fc8b84b' }], more: '+13', img: b + '7821af4a5c0e57747431e4c1e1f5c81d' },
+{ name: 'Cartucho Life Pod Eco Pro', info: '8.000 puffs, 10 sabores', price: 165, th: [{ u: '/_blob/1c8c6d31840e44b8f907260bd6265f39' }, { u: '/_blob/9c20af605b4d4b884046d751aded8584' }, { u: '/_blob/46a52cea6e827cba43dccdf6c2329bbc' }, { u: '/_blob/45b461ff3c0369be15b4e1b82e5014b8' }], more: '+6', img: b + '1c8c6d31840e44b8f907260bd6265f39' },
+{ name: 'Life Pod SK', info: '9 sabores', price: 225, th: [{ u: '/_blob/fe5098d79fda088db82b24c51854bebe' }, { u: '/_blob/e7245044c4e9b9b2f76a0b0eee4e7227' }, { u: '/_blob/2694ce998a5348ceeedd0d398fdc30f2' }, { u: '/_blob/75e0cd98e1b8d36d809b9a0d3d946c9e' }], more: '+5', img: b + 'fe5098d79fda088db82b24c51854bebe' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Catálogo celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1660px; box-sizing: border-box; background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 16px; line-height: 1.4; display: flex; flex-direction: column">
+
+<dc-import name="EncabezadoMovil" hint-size="100%,68px"></dc-import>
+
+<nav aria-label="Categorías" style="display: flex; gap: 22px; padding: 0 16px; overflow-x: auto; border-bottom: 1px solid #D5DAE5; white-space: nowrap; font-weight: 600; scrollbar-width: none; flex: none">
+<a href="#" aria-current="page" style="padding: 13px 0 11px; text-decoration: none; border-bottom: 3px solid #0327AA">Desechables</a>
+<a href="#" style="padding: 13px 0 11px; text-decoration: none; color: #4A5165">Cartuchos y baterías</a>
+<a href="#" style="padding: 13px 0 11px; text-decoration: none; color: #4A5165">Recargables</a>
+<a href="#" style="padding: 13px 0 11px; text-decoration: none; color: #4A5165">Esencias</a>
+<a href="#" style="padding: 13px 0 11px; text-decoration: none; color: #4A5165">Tabaquería</a>
+<a href="#" style="padding: 13px 0 11px; text-decoration: none; color: #4A5165">Repuestos</a>
+<a href="PromocionesMovil.dc.html" style="padding: 13px 0 11px; text-decoration: none; color: #B01722">Promociones</a>
+</nav>
+
+<section style="padding: 22px 16px 0; display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 34px; line-height: 1">Desechables</h1>
+<p style="margin: 0; color: #4A5165">Listos para usar. Cuando se acaban, los cambias por otro.</p>
+</section>
+
+<section aria-label="Duración" style="padding: 18px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-weight: 600">¿Cuánto quieres que dure?</strong>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ranges}}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="height: 46px; border-radius: 8px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border: 1px solid {{r.bd}}; background: {{r.bg}}; color: {{r.fg}}">{{r.label}}</button>
+</sc-for>
+</div>
+</section>
+
+<div style="padding: 16px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<a href="FiltrosMovil.dc.html" style="height: 46px; padding: 0 16px; border-radius: 8px; border: 1px solid #8089A0; background: #FFFFFF; font: inherit; font-weight: 600; color: #10131F; display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>Marca y precio</a>
+<label style="display: flex; align-items: center; gap: 6px; font-size: 15px"><span style="color: #4A5165">Orden</span>
+<select style="height: 46px; border: 0; background: transparent; font: inherit; font-weight: 600; color: #10131F"><option>Recomendados</option><option>Más sabores</option><option>Menor precio</option><option>Mayor precio</option><option>Más puffs</option></select></label>
+</div>
+
+<p style="margin: 14px 16px 0; font-size: 15px; color: #4A5165" aria-live="polite">{{count}}</p>
+
+<div style="padding: 14px 16px 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 10px">
+<sc-for list="{{items}}" as="m" hint-placeholder-count="8">
+<a href="ProductoMovil.dc.html" style="color: #10131F; text-decoration: none; display: flex; flex-direction: column; gap: 3px">
+<sc-if value="{{m.img}}" hint-placeholder-val="{{true}}">
+<span style="background: #EEF1F7; border-radius: 10px; padding: 12px; display: block; margin-bottom: 6px"><img src="{{m.img}}" alt="" style="display: block; width: 100%; height: 138px; object-fit: contain; mix-blend-mode: multiply"></span>
+</sc-if>
+<sc-if value="{{m.noImg}}" hint-placeholder-val="{{false}}">
+<span style="background: #1B2447; color: #FFFFFF; border-radius: 10px; padding: 14px; height: 162px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 6px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700"><span style="font-size: 28px; line-height: 0.95">{{m.brand}}</span><span style="font-size: 20px; line-height: 1; color: #F7D21E">{{m.puffsTxt}}</span></span>
+</sc-if>
+<strong style="font-size: 16px; font-weight: 600; line-height: 1.25">{{m.name}}</strong>
+<span style="font-size: 14px; color: #4A5165">{{m.info}}</span>
+<span style="font-size: 19px; font-weight: 700">Bs. {{m.price}}</span>
+</a>
+</sc-for>
+</div>
+
+<nav aria-label="Principal" style="position: sticky; bottom: 0; margin-top: auto; background: #FFFFFF; border-top: 1px solid #D5DAE5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: 13px; font-weight: 600; text-align: center">
+<a href="Main.dc.html" style="padding: 9px 0 10px; color: #4A5165; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"></path></svg>Inicio</a>
+<a href="CatalogoMovil.dc.html" aria-current="page" style="padding: 9px 0 10px; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z"></path></svg>Catálogo</a>
+<a href="CarritoMovil.dc.html" style="padding: 9px 0 10px; color: #4A5165; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.2"></path><circle cx="9" cy="19.5" r="1.2"></circle><circle cx="17" cy="19.5" r="1.2"></circle></svg>Carrito</a>
+<a href="InfoMovil.dc.html" style="padding: 9px 0 10px; color: #4A5165; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.4-4.2A8 8 0 1 1 8.6 19z"></path></svg>Ayuda</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1660}}'>
+class Component extends DCLogic {
+state = { r: null };
+renderVals() {
+const b = '/_blob/';
+const all = [
+{ name: 'Life Pod SK', puffs: 0, s: 9, price: 225, img: b + 'fe5098d79fda088db82b24c51854bebe' },
+{ name: 'Life Pod One', puffs: 40000, s: 4, price: 335, img: b + '4735a3be976c6e3749c5215ef112f1e8' },
+{ name: 'Black Sheep Cyber Tank', puffs: 55000, s: 3, price: 345, img: b + '708881be7e55b1d645aed1fb62ac5d27' },
+{ name: 'Gippro 600', puffs: 600, s: 6, price: 45, img: b + '2294c294dfc6f78a79e2f9ca521f50bf' },
+{ name: 'Waka Creator Pro Kit', puffs: 15000, s: 2, price: 285, img: b + 'cf6e90946c10770b6591c825ed3aa380' },
+{ name: 'Black Sheep Dual', puffs: 20000, s: 1, price: 265, img: b + 'faa61e545f9cd0faba0fb44ec0218007' },
+{ name: 'Elfbar Ice King', brand: 'Elfbar Ice King', puffs: 40000, s: 6, price: 335 },
+{ name: 'Waka Pocket', brand: 'Waka Pocket', puffs: 6000, s: 3, price: 175 }
+];
+const R = [['Hasta 3.000', 1, 3000, 4], ['6.000 a 10.000', 6000, 10000, 4], ['15.000 a 25.000', 15000, 25000, 14], ['30.000 a 55.000', 30000, 55000, 9]];
+const sel = this.state.r;
+const f = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const items = all.filter((m) => sel === null || (m.puffs >= R[sel][1] && m.puffs <= R[sel][2])).map((m) => ({
+...m, noImg: !m.img, puffsTxt: f(m.puffs) + ' puffs',
+info: (m.puffs ? f(m.puffs) + ' puffs, ' : '') + m.s + (m.s === 1 ? ' sabor' : ' sabores')
+}));
+return {
+items,
+count: sel === null ? '35 modelos disponibles' : R[sel][3] + ' modelos de ' + R[sel][0].toLowerCase() + ' puffs',
+ranges: R.map((r, i) => ({ label: r[0], on: sel === i, bd: sel === i ? '#0327AA' : '#8089A0', bg: sel === i ? '#0327AA' : '#FFFFFF', fg: sel === i ? '#FFFFFF' : '#10131F', pick: () => this.setState({ r: sel === i ? null : i }) }))
+};
+}
+}
+</script>
+</body>
+</html>
