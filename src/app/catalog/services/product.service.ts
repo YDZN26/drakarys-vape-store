@@ -93,6 +93,28 @@ export class ProductService {
     page: number,
     pageSize = 20
   ): Observable<Product[]> {
+    return this.fetchProducts(filters, sort, page, pageSize).pipe(
+      catchError(error => {
+        console.error('[ProductService] Failed to load products', error);
+        return of([]);
+      })
+    );
+  }
+
+  /**
+   * Same search as getProducts, but a failed request errors instead of looking like
+   * "no results", so the search panel can offer "Reintentar" (spec 09, 9.27).
+   */
+  searchSuggestions(searchTerm: string, limit: number): Observable<Product[]> {
+    return this.fetchProducts({ searchTerm }, SortOption.Relevance, 0, limit);
+  }
+
+  private fetchProducts(
+    filters: ProductFilters,
+    sort: SortOption,
+    page: number,
+    pageSize: number
+  ): Observable<Product[]> {
     let query = this.supabaseService.client.from('producto').select(PRODUCT_COLUMNS);
 
     if (filters.categoryId !== undefined) {
@@ -122,10 +144,6 @@ export class ProductService {
         // Second layer of defense: never trust RLS silently, filter estado
         // client-side too even though anon SELECT is already scoped to it.
         return (data ?? []).map(row => mapToProduct(row)).filter(product => product.isActive);
-      }),
-      catchError(error => {
-        console.error('[ProductService] Failed to load products', error);
-        return of([]);
       })
     );
   }

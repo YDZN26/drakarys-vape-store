@@ -1,4 +1,6 @@
 <ion-app>
-  <!-- While the age check is open, the page behind cannot be focused, read or used. -->
-  <ion-router-outlet [attr.inert]="ageGate.pending() ? '' : null"></ion-router-outlet>
+  <!-- While the age check or the search panel is open, the page behind cannot be focused, read or used. -->
+  <ion-router-outlet [attr.inert]="pageInert() ? '' : null"></ion-router-outlet>
+  <!-- The search panel is created here (outside any page or ion-toolbar) the first time it opens. -->
+  <ng-container #searchHost></ng-container>
 </ion-app>

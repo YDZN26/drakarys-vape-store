@@ -1,0 +1,94 @@
+@if (panel.isOpen()) {
+  <div class="search-backdrop" (click)="panel.close()" aria-hidden="true"></div>
+
+  <div
+    class="search-panel"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="'search.dialogLabel' | translate"
+  >
+    <form class="search-bar" role="search" (submit)="submit($event)">
+      <label class="search-field">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="M16 16l4.5 4.5"></path>
+        </svg>
+        <span class="dk-visually-hidden">{{ 'search.inputLabel' | translate }}</span>
+        <input
+          #searchInput
+          type="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          [value]="term()"
+          (input)="onInput($any($event.target).value)"
+          [placeholder]="'search.placeholder' | translate"
+        />
+      </label>
+      <button type="button" class="search-close" (click)="panel.close()" [attr.aria-label]="'search.close' | translate">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M5.5 5.5l13 13M18.5 5.5l-13 13"></path>
+        </svg>
+      </button>
+    </form>
+
+    <div class="search-results" aria-live="polite">
+      @switch (state().kind) {
+        @case ('idle') {
+          <div class="search-idle">
+            <span class="search-idle__label">{{ 'search.tryWith' | translate }}</span>
+            @for (chip of ('search.chips' | translate); track chip) {
+              <button type="button" class="dk-chip" (click)="pickChip(chip)">{{ chip }}</button>
+            }
+          </div>
+        }
+        @case ('loading') {
+          <p class="search-message">{{ 'search.loading' | translate }}</p>
+        }
+        @case ('results') {
+          @if (state(); as s) {
+            @if (s.kind === 'results') {
+              <ul class="search-list">
+                @for (product of s.products; track product.id) {
+                  <li>
+                    <a class="search-item" [href]="'/product/' + product.id" (click)="open(product, $event)">
+                      @if (product.imageUrl) {
+                        <img class="search-item__img" [src]="product.imageUrl" alt="" loading="lazy" />
+                      } @else {
+                        <span class="search-item__no-photo" aria-hidden="true">{{ initials(product) }}</span>
+                      }
+                      <span class="search-item__name">{{ product.name }}</span>
+                      <app-price class="search-item__price" [amount]="product.price"></app-price>
+                    </a>
+                  </li>
+                }
+              </ul>
+              <a class="search-all" [href]="resultsUrl(s.term)" (click)="seeResults($event)">
+                {{ 'search.seeResults' | translate }}
+              </a>
+            }
+          }
+        }
+        @case ('empty') {
+          @if (state(); as s) {
+            @if (s.kind === 'empty') {
+              <div class="search-none">
+                <h2 class="dk-title">{{ 'search.notFoundTitle' | translate }}</h2>
+                <p>{{ 'search.notFoundText' | translate: { term: s.term } }}</p>
+                <button type="button" class="dk-btn" (click)="askOnWhatsApp(s.term)">
+                  {{ 'search.askWhatsApp' | translate }}
+                </button>
+              </div>
+            }
+          }
+        }
+        @case ('error') {
+          <div class="search-none" role="alert">
+            <h2 class="dk-title">{{ 'search.errorTitle' | translate }}</h2>
+            <p>{{ 'search.errorText' | translate }}</p>
+            <button type="button" class="dk-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+          </div>
+        }
+      }
+    </div>
+  </div>
+}

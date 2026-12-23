@@ -235,5 +235,27 @@
   "price": {
     "from": "From",
     "before": "Before:"
+  },
+  "search": {
+    "open": "Search",
+    "dialogLabel": "Search products",
+    "inputLabel": "Search products",
+    "placeholder": "Brand, flavor or model",
+    "close": "Close search",
+    "tryWith": "Try",
+    "chips": [
+      "Grape",
+      "Mint",
+      "Life Pod",
+      "Smok"
+    ],
+    "loading": "Searching…",
+    "seeResults": "See results",
+    "notFoundTitle": "Product not found",
+    "notFoundText": "We have no results for “{{term}}”. Check the spelling or ask us.",
+    "askWhatsApp": "Ask on WhatsApp",
+    "errorTitle": "We couldn't search",
+    "errorText": "Check your internet connection and try again.",
+    "retry": "Try again"
   }
 }

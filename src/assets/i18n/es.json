@@ -235,5 +235,27 @@
   "price": {
     "from": "Desde",
     "before": "Antes:"
+  },
+  "search": {
+    "open": "Buscar",
+    "dialogLabel": "Buscar productos",
+    "inputLabel": "Buscar productos",
+    "placeholder": "Marca, sabor o modelo",
+    "close": "Cerrar búsqueda",
+    "tryWith": "Prueba con",
+    "chips": [
+      "Uva",
+      "Menta",
+      "Life Pod",
+      "Smok"
+    ],
+    "loading": "Buscando…",
+    "seeResults": "Ver resultados",
+    "notFoundTitle": "Producto no encontrado",
+    "notFoundText": "No tenemos resultados para “{{term}}”. Revisa cómo está escrito o pregúntanos.",
+    "askWhatsApp": "Preguntar por WhatsApp",
+    "errorTitle": "No pudimos buscar",
+    "errorText": "Revisa tu conexión a internet e inténtalo de nuevo.",
+    "retry": "Reintentar"
   }
 }

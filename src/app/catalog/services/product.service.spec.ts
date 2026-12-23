@@ -375,4 +375,20 @@ describe('ProductService', () => {
 
     expect(product).toBeNull();
   });
+
+  it('searchSuggestions asks for the given number of products with the same search', async () => {
+    const { supabaseClient, builder } = createMockClient({ data: [makeRow()], error: null });
+    const scoped = new ProductService({ client: supabaseClient } as any);
+    const products = await firstValueFrom(scoped.searchSuggestions('uva', 4));
+    expect(products.length).toBe(1);
+    expect(builder.or).toHaveBeenCalled();
+    expect(builder.range).toHaveBeenCalledWith(0, 3);
+  });
+
+  it('searchSuggestions reports a failed request as an error, not as "no results"', async () => {
+    const { supabaseClient } = createMockClient({ data: null, error: { message: 'Failed to fetch' } });
+    const scoped = new ProductService({ client: supabaseClient } as any);
+    await expectAsync(firstValueFrom(scoped.searchSuggestions('uva', 5))).toBeRejected();
+  });
 });
+
