@@ -1,9 +1,13 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { AGE_GATE_OVERLAY, ageGuard } from './core/age-gate/age.guard';
 
-const routes: Routes = [
+/** Every page sits under one parent so the age check covers all of them. */
+export const pageRoutes: Routes = [
   {
     path: 'home',
+    // Home is created behind the (opaque, inert) age check so search engines can read it.
+    data: { ageGate: AGE_GATE_OVERLAY },
     loadChildren: () => import('./home/home.module').then(m => m.HomePageModule),
   },
   {
@@ -45,6 +49,14 @@ const routes: Routes = [
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
+  },
+];
+
+export const routes: Routes = [
+  {
+    path: '',
+    canActivateChild: [ageGuard],
+    children: pageRoutes,
   },
 ];
 

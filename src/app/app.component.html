@@ -1,3 +1,4 @@
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+  <!-- While the age check is open, the page behind cannot be focused, read or used. -->
+  <ion-router-outlet [attr.inert]="ageGate.pending() ? '' : null"></ion-router-outlet>
 </ion-app>

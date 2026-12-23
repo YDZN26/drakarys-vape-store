@@ -92,7 +92,9 @@ ion-modal.age-gate-modal {
   --width: min(460px, 92vw);
   --height: 520px;
   --background: #0f172a;
-  --backdrop-opacity: 0.82;
+  // Opaque: nothing of the page behind can be seen until the visitor answers (spec 09, 9.25).
+  --ion-backdrop-color: var(--dk-ink);
+  --backdrop-opacity: 1;
   align-items: center;
   justify-content: center;
 
