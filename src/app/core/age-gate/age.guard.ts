@@ -1,8 +1,9 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AgeVerificationService } from './age-verification.service';
+import { RETURN_URL_PARAM } from './return-url';
 
-export const ageGuard: CanActivateFn = () => {
+export const ageGuard: CanActivateFn = (_route, state) => {
   const ageService = inject(AgeVerificationService);
   const router = inject(Router);
 
@@ -10,5 +11,6 @@ export const ageGuard: CanActivateFn = () => {
     return true;
   }
 
-  return router.createUrlTree(['/']);
+  // Keep the requested page (path + query params) so the visitor lands there after confirming.
+  return router.createUrlTree(['/home'], { queryParams: { [RETURN_URL_PARAM]: state.url } });
 };
