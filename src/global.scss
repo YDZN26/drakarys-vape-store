@@ -16,6 +16,8 @@
 
 /* Self-hosted brand fonts (spec 09) */
 @import "theme/fonts";
+@import "theme/tokens";
+@import "theme/ui";
 
 // Ionic's built-in dark palette is not used — custom dark tokens are defined in variables.scss.
 // @import "@ionic/angular/css/palettes/dark.system.css";

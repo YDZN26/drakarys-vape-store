@@ -1,0 +1,148 @@
+// Reusable building blocks for spec 09: buttons, cards, chips and titles.
+// Plain CSS classes so they work on <button>, <a> and any container.
+
+// Visible keyboard focus everywhere (mouse clicks keep the default look).
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--dk-focus);
+  border-radius: var(--dk-radius);
+}
+
+.dk-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dk-title {
+  font-family: var(--dk-font-title);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--dk-text);
+  margin: 0;
+}
+
+// ── Buttons ────────────────────────────────────────────────────────────────
+
+.dk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--dk-radius);
+  border: 1px solid transparent;
+  font-family: var(--dk-font);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--dk-blue);
+  color: var(--dk-on-dark);
+
+  &:hover {
+    background: var(--dk-blue-hover);
+    color: var(--dk-on-dark);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--secondary {
+    background: var(--dk-surface);
+    color: var(--dk-text);
+    border-color: var(--dk-border-strong);
+
+    &:hover {
+      background: var(--dk-card);
+      color: var(--dk-text);
+    }
+  }
+
+  &--kit {
+    background: var(--dk-yellow);
+    color: var(--dk-text);
+
+    &:hover {
+      background: #e8c30f;
+      color: var(--dk-text);
+    }
+  }
+
+  &--dark {
+    background: var(--dk-ink);
+    color: var(--dk-on-dark);
+
+    &:hover {
+      background: #000000;
+      color: var(--dk-on-dark);
+    }
+  }
+
+  &--block {
+    display: flex;
+    width: 100%;
+  }
+}
+
+// ── Cards ──────────────────────────────────────────────────────────────────
+
+.dk-card {
+  background: var(--dk-card);
+  border-radius: var(--dk-radius-card);
+  padding: 16px;
+  color: var(--dk-text);
+
+  &--highlight {
+    background: var(--dk-card-2);
+  }
+
+  &--notice {
+    background: var(--dk-notice);
+  }
+
+  &--no-photo {
+    background: var(--dk-no-photo);
+    color: var(--dk-on-dark);
+  }
+}
+
+// ── Chips ──────────────────────────────────────────────────────────────────
+
+.dk-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--dk-tap);
+  padding: 0 16px;
+  border-radius: var(--dk-radius-pill);
+  border: 1px solid var(--dk-border-strong);
+  background: var(--dk-surface);
+  color: var(--dk-text);
+  font-family: var(--dk-font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover {
+    background: var(--dk-card);
+  }
+
+  &[aria-pressed='true'],
+  &--active {
+    background: var(--dk-blue);
+    border-color: var(--dk-blue);
+    color: var(--dk-on-dark);
+  }
+}

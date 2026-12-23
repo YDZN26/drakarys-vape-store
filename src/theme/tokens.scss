@@ -1,0 +1,46 @@
+// Spec 09 design tokens (docs/design/09-web-redesign/README.md).
+// New components use these `--dk-*` variables; the legacy `--dkr-*` tokens in
+// variables.scss stay until the old pages are replaced (phases 3–7).
+
+:root {
+  // Colors
+  --dk-ink: #090b12;            // header and footer background
+  --dk-blue: #0327aa;           // primary actions and links
+  --dk-blue-hover: #021c7a;
+  --dk-yellow: #f7d21e;         // kits and strong notices
+  --dk-red: #b01722;            // "Promociones" link
+  --dk-text: #10131f;
+  --dk-text-2: #4a5165;         // secondary text
+  --dk-on-dark: #ffffff;
+  --dk-on-dark-2: #d3d8e6;      // secondary text on --dk-ink
+  --dk-surface: #ffffff;
+  --dk-card: #eef1f7;
+  --dk-card-2: #dce4fa;
+  --dk-notice: #fff6cc;
+  --dk-no-photo: #1b2447;
+  --dk-border: #d5dae5;
+  --dk-border-strong: #8089a0;
+  --dk-border-on-dark: #5b6480;
+  --dk-backdrop: rgba(9, 11, 18, 0.6);
+
+  // Typography
+  --dk-font: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --dk-font-title: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+  // Measures
+  --dk-radius: 8px;
+  --dk-radius-card: 10px;
+  --dk-radius-pill: 22px;
+  --dk-tap: 44px;               // minimum touch target
+  --dk-max-width: 1200px;
+  --dk-gutter: 16px;
+  --dk-focus: 0 0 0 3px #ffffff, 0 0 0 5px var(--dk-blue);
+
+  // Layout heights (used by the search panel to sit under the header)
+  --dk-header-height: 68px;
+
+  @media (min-width: 1024px) {
+    --dk-gutter: 24px;
+    --dk-header-height: 86px;
+  }
+}
