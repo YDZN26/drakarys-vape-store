@@ -260,3 +260,16 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
 13. **Angular:** se actualiza a 20.3.36 al inicio de la fase 1, en un commit aparte y con todas las pruebas. No se usa `npm audit fix`.
 14. **Repositorio público:** el informe de la app no se sube.
 15. **Idioma de los documentos:** la Spec 09 y sus planes quedan en español, como excepción a `CLAUDE.md`.
+16. **Orden de categorías:** el de la base (`orden`), aunque la maqueta muestre otro.
+17. **Nombres de categorías:** en plural en toda la página ("Desechables", "Esencias"). En inglés se mantienen los actuales.
+18. **WhatsApp:** el número existe solo en `WHATSAPP_NUMBER`. `store-info.ts` lo lee del entorno y el formato visible ("7496 2405") se calcula a partir de él.
+19. **Redes sociales:** Instagram y Facebook quedan en una línea discreta del pie, con los enlaces actuales.
+20. **Buscador vacío:** muestra los chips "Prueba con" de la maqueta (Uva, Menta, Life Pod, Smok). Los cuatro deben dar resultados.
+21. **Punto de corte:** diseño de celular hasta 1023 px; desde 1024 px, el de computadora.
+22. **Barra inferior:** no aparece en Producto ni en Carrito. Desde esas páginas se vuelve con el botón atrás del encabezado.
+23. **Fuentes propias:** Barlow (400, 500, 600, 700) y Barlow Condensed (600, 700) en `src/assets/fonts/`, en woff2, con su licencia y `font-display: swap`. No se cargan desde Google.
+24. **Formato de precios:** "Bs. 1.325" en español y "Bs. 1,325" en inglés. Centavos solo cuando existen: "Bs. 92,50" y "Bs. 92.50".
+25. **Control de edad en el inicio:** `/home` se crea detrás del modal, como hoy, para que los buscadores lo lean, pero queda tapado por un fondo opaco y con `inert` (sin foco ni lectura) hasta confirmar. Las demás rutas esperan la confirmación antes de crear la página. Nunca hay más de un modal de edad.
+26. **Categorías en memoria:** se guardan solo si la consulta salió bien; si falla, se vuelve a intentar.
+27. **Buscador:** una respuesta lenta de un texto anterior nunca reemplaza a la del texto actual. Si falla la conexión, se muestra un error con "Reintentar", no "Producto no encontrado".
+28. **Guías:** `/guides` es provisional en la fase 1, pero `/guides/first-vape`, `/guides/salt-vs-freebase` y sus direcciones en español siguen abriendo las guías.
