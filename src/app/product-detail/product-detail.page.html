@@ -1,8 +1,4 @@
-<app-header
-  [showBackButton]="true"
-  backHref="/catalog"
-  titleKey="productDetail.title"
-></app-header>
+<app-header backHref="/catalog"></app-header>
 
 <ion-content [fullscreen]="true" class="detail-content">
   <div class="loading-state" *ngIf="loading">

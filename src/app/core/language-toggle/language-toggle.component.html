@@ -1,14 +1,7 @@
-<div class="lang-toggle" role="group" [attr.aria-label]="'Language selector'">
-  <button
-    type="button"
-    class="lang-btn"
-    [class.active]="(activeLang$ | async) === 'es'"
-    (click)="setLanguage('es')"
-  >ES</button>
-  <button
-    type="button"
-    class="lang-btn"
-    [class.active]="(activeLang$ | async) === 'en'"
-    (click)="setLanguage('en')"
-  >EN</button>
-</div>
+<button
+  type="button"
+  class="lang-btn"
+  [attr.lang]="target()"
+  [attr.aria-label]="label()"
+  (click)="toggle()"
+>{{ target() === 'en' ? 'EN' : 'ES' }}</button>

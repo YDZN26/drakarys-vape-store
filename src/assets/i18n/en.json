@@ -257,5 +257,15 @@
     "errorTitle": "We couldn't search",
     "errorText": "Check your internet connection and try again.",
     "retry": "Try again"
+  },
+  "header": {
+    "back": "Back",
+    "home": "Drakarys Vape Store, go to home",
+    "cart": "Cart ({{count}})",
+    "cartLabel": "Cart, {{count}} items",
+    "categoriesNav": "Categories",
+    "promotions": "Promotions",
+    "guides": "Guides",
+    "store": "The store"
   }
 }

@@ -15,8 +15,8 @@ describe('EmptyStateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [EmptyStateComponent, CategoryNamePipe],
-      imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
+      declarations: [EmptyStateComponent],
+      imports: [IonicModule.forRoot(), TranslateModule.forRoot(), CategoryNamePipe],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmptyStateComponent);

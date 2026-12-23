@@ -1,111 +1,72 @@
-import { Component, ElementRef, Input, OnDestroy, ViewChild } from '@angular/core';
-import { Router } from '@angular/router';
-import { Observable, Subject, Subscription, catchError, debounceTime, of, switchMap } from 'rxjs';
+import { Location } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { IonicModule } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
+import { filter, map, startWith } from 'rxjs';
+import { CategoryService } from '../../catalog/services/category.service';
 import { CartService } from '../cart/cart.service';
-import { ProductService } from '../../catalog/services/product.service';
-import { Product } from '../models/product.model';
-import { SortOption } from '../models/sort-option.model';
+import { whatsappDisplay, whatsappUrl } from '../constants/store-info';
+import { LanguageToggleComponent } from '../language-toggle/language-toggle.component';
+import { CategoryNamePipe } from '../pipes/category-name.pipe';
+import { SearchPanelService } from '../search-panel/search-panel.service';
 
-const SUGGESTION_LIMIT = 5;
-
+/**
+ * Site header (spec 09, phase 1). Phone (up to 1023 px): optional back arrow, logo,
+ * EN/ES, search and cart. Computer: logo, search, WhatsApp, EN/ES and cart, plus a
+ * row with the categories in the database order and the section links.
+ */
 @Component({
   selector: 'app-header',
+  imports: [IonicModule, RouterLink, TranslatePipe, LanguageToggleComponent, CategoryNamePipe],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HeaderComponent implements OnDestroy {
-  @Input() showBackButton = false;
-  @Input() backHref = '/home';
-  @Input() titleKey: string | null = null;
-  @Input() showCartIcon = true;
-  @Input() showCatalogIcon = true;
-  @Input() showSearchIcon = true;
+export class HeaderComponent {
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly searchPanel = inject(SearchPanelService);
 
-  @ViewChild('searchInput') private readonly searchInputRef?: ElementRef<HTMLInputElement>;
+  /** Where the phone back arrow goes when there is no previous page in the app. Hidden if empty. */
+  readonly backHref = input<string | null>(null);
 
-  readonly cartItemCount$: Observable<number> = this.cartService.totalItemCount$;
+  readonly categories = toSignal(inject(CategoryService).getCategories(), { initialValue: [] });
+  readonly cartCount = toSignal(inject(CartService).totalItemCount$, { initialValue: 0 });
+  readonly searchOpen = this.searchPanel.isOpen;
 
-  searchOpen = false;
-  searchTerm = '';
-  suggestions: Product[] = [];
-  suggestionsLoading = false;
+  readonly whatsappDisplay = whatsappDisplay();
+  readonly whatsappUrl = whatsappUrl();
 
-  private readonly searchTerm$ = new Subject<string>();
-  private readonly subs = new Subscription();
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map(e => e.urlAfterRedirects),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
 
-  constructor(
-    private readonly router: Router,
-    private readonly cartService: CartService,
-    private readonly productService: ProductService
-  ) {
-    this.subs.add(
-      this.searchTerm$
-        .pipe(
-          debounceTime(300),
-          switchMap(term => {
-            if (!term) return of<Product[]>([]);
-            return this.productService
-              .getProducts({ searchTerm: term }, SortOption.Relevance, 0, SUGGESTION_LIMIT)
-              .pipe(catchError(() => of<Product[]>([])));
-          })
-        )
-        .subscribe(products => {
-          this.suggestions = products;
-          this.suggestionsLoading = false;
-        })
-    );
+  /** Category shown in the catalog right now, to mark it in the menu. */
+  readonly activeCategoryId = computed(() => {
+    const tree = this.router.parseUrl(this.url());
+    const path = tree.root.children['primary']?.segments.map(s => s.path).join('/');
+    const id = Number(tree.queryParams['categoryId']);
+    return path === 'catalog' && Number.isFinite(id) ? id : null;
+  });
+
+  openSearch(event: Event): void {
+    this.searchPanel.open(event.currentTarget as HTMLElement);
   }
 
-  ngOnDestroy(): void {
-    this.subs.unsubscribe();
-  }
-
-  goToHome(): void {
-    this.router.navigate(['/home']);
-  }
-
-  goToCatalog(): void {
-    this.router.navigate(['/catalog']);
-  }
-
-  goToCart(): void {
-    this.router.navigate(['/cart']);
-  }
-
-  openSearch(): void {
-    this.searchOpen = true;
-    setTimeout(() => this.searchInputRef?.nativeElement.focus());
-  }
-
-  closeSearch(): void {
-    this.searchOpen = false;
-    this.searchTerm = '';
-    this.suggestions = [];
-    this.suggestionsLoading = false;
-  }
-
-  onSearchInput(value: string): void {
-    this.searchTerm = value;
-    const trimmed = value.trim();
-    this.suggestions = [];
-    this.suggestionsLoading = trimmed.length > 0;
-    this.searchTerm$.next(trimmed);
-  }
-
-  submitSearch(): void {
-    const term = this.searchTerm.trim();
-    if (!term) return;
-    this.router.navigate(['/catalog'], { queryParams: { search: term } });
-    this.closeSearch();
-  }
-
-  selectSuggestion(product: Product): void {
-    this.router.navigate(['/product', product.id]);
-    this.closeSearch();
-  }
-
-  productImage(product: Product): string {
-    return product.imageUrl ?? 'assets/icon/logo-head-master.png';
+  goBack(event: Event): void {
+    event.preventDefault();
+    const hasPreviousPage = !!this.router.lastSuccessfulNavigation?.previousNavigation;
+    if (hasPreviousPage) {
+      this.location.back();
+    } else {
+      void this.router.navigateByUrl(this.backHref() ?? '/home');
+    }
   }
 }

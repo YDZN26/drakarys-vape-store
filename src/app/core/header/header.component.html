@@ -1,114 +1,66 @@
-<ion-header [translucent]="true">
-  <ion-toolbar class="header-toolbar">
-    <ng-container *ngIf="!searchOpen">
-      <ion-buttons slot="start">
-        <ion-back-button
-          *ngIf="showBackButton"
-          [defaultHref]="backHref"
-          class="header-back-btn"
-        ></ion-back-button>
-        <a
-          *ngIf="!showBackButton"
-          class="header-logo-link"
-          (click)="goToHome()"
-          role="button"
-          [attr.aria-label]="'common.goHome' | translate"
-        >
-          <img src="assets/images/INICIO.png" [attr.alt]="'common.goHome' | translate" class="header-logo" />
+<ion-header class="ion-no-border dk-header">
+  <div class="dk-header__bar">
+    <div class="dk-header__inner">
+      @if (backHref(); as back) {
+        <a class="dk-icon-btn dk-header__back dk-phone-only" [href]="back" (click)="goBack($event)" [attr.aria-label]="'header.back' | translate">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 5l-7 7 7 7"></path>
+          </svg>
         </a>
-      </ion-buttons>
+      }
 
-      <ion-title *ngIf="titleKey">
-        <span class="toolbar-brand">{{ titleKey | translate }}</span>
-      </ion-title>
+      <a class="dk-header__logo" routerLink="/home" [attr.aria-label]="'header.home' | translate">
+        <img src="assets/images/INICIO.png" alt="Drakarys Vape Store" width="1000" height="500" />
+      </a>
 
-      <ion-buttons slot="end">
-        <ion-button
-          *ngIf="showSearchIcon"
-          class="header-icon-btn search-toggle-btn"
-          (click)="openSearch()"
-        >
-          <ion-icon slot="icon-only" name="search-outline"></ion-icon>
-          <span class="visually-hidden">{{ 'common.search' | translate }}</span>
-        </ion-button>
-        <app-language-toggle></app-language-toggle>
-        <ion-button
-          *ngIf="showCatalogIcon"
-          (click)="goToCatalog()"
-          class="header-icon-btn"
-        >
-          <ion-icon slot="icon-only" name="grid-outline"></ion-icon>
-        </ion-button>
-        <ion-button
-          *ngIf="showCartIcon"
-          (click)="goToCart()"
-          class="header-icon-btn cart-btn"
-        >
-          <ion-icon slot="icon-only" name="cart-outline"></ion-icon>
-          <ion-badge
-            *ngIf="(cartItemCount$ | async) as count"
-            class="cart-badge"
-          >{{ count }}</ion-badge>
-        </ion-button>
-      </ion-buttons>
-    </ng-container>
+      <!-- Computer -->
+      <button type="button" class="dk-header__text-btn dk-desktop-only" aria-haspopup="dialog" [attr.aria-expanded]="searchOpen()" (click)="openSearch($event)">
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="M16 16l4.5 4.5"></path>
+        </svg>
+        {{ 'search.open' | translate }}
+      </button>
+      <a class="dk-header__text-btn dk-desktop-only" [href]="whatsappUrl" target="_blank" rel="noopener">
+        WhatsApp {{ whatsappDisplay }}
+      </a>
 
-    <div class="header-search-expanded" *ngIf="searchOpen">
-      <div class="header-search-bar">
-        <ion-icon
-          name="search-outline"
-          class="search-expanded-icon"
-          (click)="submitSearch()"
-        ></ion-icon>
-        <input
-          #searchInput
-          type="search"
-          class="header-search-input"
-          [value]="searchTerm"
-          (input)="onSearchInput($any($event.target).value)"
-          (keyup.enter)="submitSearch()"
-          [placeholder]="'catalog.searchBar.placeholder' | translate"
-        />
-        <ion-button
-          fill="clear"
-          class="search-close-btn"
-          (click)="closeSearch()"
-        >
-          <ion-icon slot="icon-only" name="close-outline"></ion-icon>
-          <span class="visually-hidden">{{ 'common.closeSearch' | translate }}</span>
-        </ion-button>
-      </div>
+      <app-language-toggle></app-language-toggle>
+
+      <!-- Phone -->
+      <button type="button" class="dk-icon-btn dk-phone-only" aria-haspopup="dialog" [attr.aria-expanded]="searchOpen()" [attr.aria-label]="'search.open' | translate" (click)="openSearch($event)">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="M16 16l4.5 4.5"></path>
+        </svg>
+      </button>
+
+      <a class="dk-header__cart" routerLink="/cart" [attr.aria-label]="'header.cartLabel' | translate: { count: cartCount() }">
+        <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.2"></path>
+          <circle cx="9" cy="19.5" r="1.4"></circle>
+          <circle cx="17" cy="19.5" r="1.4"></circle>
+        </svg>
+        <span class="dk-desktop-only" aria-hidden="true">{{ 'header.cart' | translate: { count: cartCount() } }}</span>
+        @if (cartCount() > 0) {
+          <span class="dk-header__badge dk-phone-only" aria-hidden="true">{{ cartCount() }}</span>
+        }
+      </a>
     </div>
-  </ion-toolbar>
-
-  <!--
-    Deliberately a sibling of ion-toolbar, not nested inside it: ion-toolbar has
-    `contain: content` (Ionic default), which makes it a paint/layout containing
-    block — anything painted outside its box gets clipped, absolute OR fixed
-    positioned. ion-header itself has no containment and is already
-    `position: relative`, so anchoring the dropdown here lets it paint below the
-    header without touching the toolbar's containment at all.
-  -->
-  <div class="search-suggestions" *ngIf="searchOpen && searchTerm.trim().length > 0 && !suggestionsLoading">
-    <ng-container *ngIf="suggestions.length > 0; else emptySuggestions">
-      <button
-        type="button"
-        class="suggestion-item"
-        *ngFor="let product of suggestions"
-        (click)="selectSuggestion(product)"
-      >
-        <img [src]="productImage(product)" [alt]="product.name" class="suggestion-img" />
-        <span class="suggestion-name">{{ product.name }}</span>
-        <span class="suggestion-price">Bs. {{ product.price | number: '1.2-2' }}</span>
-      </button>
-
-      <button type="button" class="suggestion-view-all" (click)="submitSearch()">
-        {{ 'common.seeMoreResults' | translate }}
-      </button>
-    </ng-container>
-
-    <ng-template #emptySuggestions>
-      <div class="suggestion-empty">{{ 'common.noResults' | translate }}</div>
-    </ng-template>
   </div>
+
+  <nav class="dk-header__nav dk-desktop-only" [attr.aria-label]="'header.categoriesNav' | translate">
+    <div class="dk-header__nav-inner">
+      @for (category of categories(); track category.id) {
+        <a
+          routerLink="/catalog"
+          [queryParams]="{ categoryId: category.id }"
+          [attr.aria-current]="activeCategoryId() === category.id ? 'page' : null"
+        >{{ category.name | categoryName: category.id }}</a>
+      }
+      <a routerLink="/promotions" class="dk-header__promo">{{ 'header.promotions' | translate }}</a>
+      <a routerLink="/guides" class="dk-header__secondary dk-header__push">{{ 'header.guides' | translate }}</a>
+      <a routerLink="/store" class="dk-header__secondary">{{ 'header.store' | translate }}</a>
+    </div>
+  </nav>
 </ion-header>

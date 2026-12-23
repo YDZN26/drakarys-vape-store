@@ -1,212 +1,178 @@
-// ── Toolbar (shared dark theme, previously duplicated per page) ─────────────
+// Header from EncabezadoMovil / EncabezadoWeb (spec 09). Phone layout up to 1023 px.
 
-.header-toolbar {
-  --background: rgba(13, 13, 20, 0.97);
-  --color: #ffffff;
-  --border-color: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(12px);
+:host {
+  display: block;
+  font-family: var(--dk-font);
+  font-size: 16px;
+  line-height: 1.4;
+}
 
-  .toolbar-brand {
-    font-size: 1.0625rem;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: #ffffff;
-  }
-
-  .header-back-btn {
-    --color: rgba(255, 255, 255, 0.8);
-  }
-
-  .header-icon-btn {
-    --color: rgba(255, 255, 255, 0.75);
+.dk-phone-only {
+  @media (min-width: 1024px) {
+    display: none !important;
   }
 }
 
-// ── Screen-reader-only text (icon-button accessible names) ──────────────────
-// Preferred over [attr.aria-label] on ion-button: setting that attribute
-// reactively can race Ionic's lazy hydration of ion-button and crash Stencil's
-// aria watcher (onAriaChanged) if the attribute changes before the component
-// instance finishes loading. Slotted text content sidesteps the watcher
-// entirely — no attribute mutation, no race — while staying reactive to the
-// `| translate` pipe like the rest of the app.
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+.dk-desktop-only {
+  @media (max-width: 1023px) {
+    display: none !important;
+  }
 }
 
-// ── Logo / home link ─────────────────────────────────────────────────────────
+.dk-header {
+  box-shadow: none;
+}
 
-.header-logo-link {
+.dk-header__bar {
+  background: var(--dk-ink);
+  color: var(--dk-on-dark);
+  height: var(--dk-header-height);
+}
+
+.dk-header__inner {
+  height: 100%;
+  max-width: var(--dk-max-width);
+  margin: 0 auto;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  padding: 0 0.5rem;
+  gap: 4px;
+  padding: 0 8px 0 16px;
+
+  @media (min-width: 1024px) {
+    gap: 32px;
+    padding: 0 var(--dk-gutter);
+  }
+}
+
+.dk-header__logo {
+  margin-right: auto;
+  display: block;
+  border-radius: var(--dk-radius);
+
+  img {
+    display: block;
+    height: 44px;
+    width: auto;
+
+    @media (min-width: 1024px) {
+      height: 58px;
+    }
+  }
+}
+
+.dk-icon-btn {
+  position: relative;
+  width: var(--dk-tap);
+  height: var(--dk-tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--dk-on-dark);
   cursor: pointer;
 }
 
-.header-logo {
-  // INICIO.png is 1000x500 (2:1). height + width:auto lets the browser derive
-  // width from that intrinsic ratio, so it can never get stretched/distorted.
-  // 38px comfortably fits inside ion-toolbar's 56px min-height (md mode) without
-  // forcing the toolbar taller; .header-logo-link's align-items:center keeps it
-  // vertically centered alongside the other header icons at any width.
-  height: 2.375rem;
-  width: auto;
-  object-fit: contain;
+.dk-header__back {
+  margin-left: -12px;
 }
 
-// ── Expanded search ───────────────────────────────────────────────────────────
-
-.header-search-expanded {
-  position: relative;
-  width: 100%;
-
-  // Mobile (base): full-width, unconstrained.
-  // Desktop: centered with a max-width instead of stretching edge to edge.
-  @media (min-width: 768px) {
-    max-width: 480px;
-    margin: 0 auto;
-  }
-}
-
-.header-search-bar {
+.dk-header__text-btn {
   display: flex;
   align-items: center;
-  width: 100%;
-  gap: 0.5rem;
-  padding: 0 0.75rem;
+  gap: 8px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dk-on-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
 
-  .search-expanded-icon {
-    font-size: 1.25rem;
-    color: rgba(255, 255, 255, 0.6);
-    flex-shrink: 0;
-    cursor: pointer;
+  &:hover {
+    color: var(--dk-on-dark);
+    text-decoration: underline;
   }
+}
 
-  .header-search-input {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: #ffffff;
-    font-size: 1rem;
-    padding: 0.5rem 0;
+.dk-header__cart {
+  @extend .dk-icon-btn;
+  text-decoration: none;
 
-    &::placeholder {
-      color: rgba(255, 255, 255, 0.35);
+  @media (min-width: 1024px) {
+    width: auto;
+    gap: 8px;
+    font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.dk-header__badge {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--dk-yellow);
+  color: var(--dk-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+// ── Computer: category row ───────────────────────────────────────────────────
+
+.dk-header__nav {
+  background: var(--dk-surface);
+  border-bottom: 1px solid var(--dk-border);
+}
+
+.dk-header__nav-inner {
+  max-width: var(--dk-max-width);
+  margin: 0 auto;
+  padding: 0 var(--dk-gutter);
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+  font-weight: 600;
+
+  a {
+    padding: 14px 0 11px;
+    border-bottom: 3px solid transparent;
+    color: var(--dk-text);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--dk-blue);
+    }
+
+    &[aria-current='page'] {
+      color: var(--dk-blue);
+      border-bottom-color: var(--dk-blue);
     }
   }
 
-  .search-close-btn {
-    --color: rgba(255, 255, 255, 0.75);
-    flex-shrink: 0;
+  .dk-header__promo {
+    color: var(--dk-red);
   }
-}
 
-// ── Live suggestions dropdown ────────────────────────────────────────────────
-// Positioned against ion-header (see the template comment above this element)
-// rather than against .header-search-expanded, since it's no longer nested
-// inside ion-toolbar. Mirrors .header-search-expanded's own width/centering so
-// it still lines up under the input on both mobile and desktop.
+  .dk-header__secondary {
+    color: var(--dk-blue);
+  }
 
-.search-suggestions {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  margin-top: 0.375rem;
-  background: #15151f;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-  overflow: hidden auto;
-  max-height: 60vh;
-  z-index: 20;
-
-  @media (min-width: 768px) {
-    max-width: 480px;
+  .dk-header__push {
     margin-left: auto;
-    margin-right: auto;
   }
-}
-
-.suggestion-item {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  gap: 0.75rem;
-  padding: 0.5rem 0.75rem;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  color: #ffffff;
-  text-align: left;
-  cursor: pointer;
-
-  &:last-of-type {
-    border-bottom: none;
-  }
-
-  &:hover,
-  &:focus-visible {
-    background: rgba(255, 255, 255, 0.06);
-  }
-}
-
-.suggestion-img {
-  height: 2.25rem;
-  width: 2.25rem;
-  flex-shrink: 0;
-  border-radius: 8px;
-  object-fit: cover;
-  background: #ffffff;
-}
-
-.suggestion-name {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-size: 0.875rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.suggestion-price {
-  flex-shrink: 0;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.suggestion-view-all {
-  display: block;
-  width: 100%;
-  padding: 0.625rem 0.75rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: none;
-  color: #4d7bff;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-align: center;
-  cursor: pointer;
-
-  &:hover,
-  &:focus-visible {
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-.suggestion-empty {
-  padding: 1rem 0.75rem;
-  text-align: center;
-  font-size: 0.8125rem;
-  color: rgba(255, 255, 255, 0.45);
 }

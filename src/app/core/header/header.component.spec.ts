@@ -1,194 +1,150 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { Router, provideRouter } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
-import { HeaderComponent } from './header.component';
-import { LanguageToggleComponent } from '../language-toggle/language-toggle.component';
+import { BehaviorSubject, of } from 'rxjs';
+import { CategoryService } from '../../catalog/services/category.service';
 import { CartService } from '../cart/cart.service';
-import { ProductService } from '../../catalog/services/product.service';
-import { Product } from '../models/product.model';
-import { SortOption } from '../models/sort-option.model';
+import { LanguageService, SupportedLang } from '../services/language.service';
+import { SearchPanelService } from '../search-panel/search-panel.service';
+import { HeaderComponent } from './header.component';
 
-function mockProduct(id: number, name: string): Product {
-  return {
-    id,
-    categoryId: 1,
-    name,
-    description: null,
-    price: 100 + id,
-    stock: 10,
-    isActive: true,
-    imageUrl: null,
-    images: [],
-    flavor: null,
-    nicotineMg: null,
-    productType: null,
-    featured: false,
-  };
-}
+// Database order (orden), not alphabetical and not the mockup order.
+const CATEGORIES = [
+  { id: 2, name: 'Desechable' },
+  { id: 23, name: 'Cartuchos y baterías' },
+  { id: 5, name: 'Esencia' },
+  { id: 4, name: 'Repuesto' },
+  { id: 1, name: 'Recargable' },
+  { id: 3, name: 'Tabaqueria' },
+];
+
+@Component({ selector: 'app-catalog-stub', template: '' })
+class CatalogStubComponent {}
 
 describe('HeaderComponent', () => {
-  let component: HeaderComponent;
   let fixture: ComponentFixture<HeaderComponent>;
-  let routerSpy: jasmine.SpyObj<Router>;
-  let cartServiceSpy: jasmine.SpyObj<CartService>;
-  let productServiceSpy: jasmine.SpyObj<ProductService>;
+  let lang$: BehaviorSubject<SupportedLang>;
+  let count$: BehaviorSubject<number>;
+  let searchPanel: { isOpen: () => boolean; open: jasmine.Spy };
+
+  const el = (): HTMLElement => fixture.nativeElement;
 
   beforeEach(async () => {
-    routerSpy = jasmine.createSpyObj('Router', ['navigate']);
-    (routerSpy as any).events = of();
-    cartServiceSpy = jasmine.createSpyObj('CartService', ['addItem']);
-    (cartServiceSpy as any).totalItemCount$ = of(0);
-    productServiceSpy = jasmine.createSpyObj('ProductService', ['getProducts']);
-    productServiceSpy.getProducts.and.returnValue(of([]));
+    lang$ = new BehaviorSubject<SupportedLang>('es');
+    count$ = new BehaviorSubject(0);
+    searchPanel = { isOpen: () => false, open: jasmine.createSpy('open') };
 
     await TestBed.configureTestingModule({
-      declarations: [HeaderComponent, LanguageToggleComponent],
-      imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
+      imports: [HeaderComponent, IonicModule.forRoot(), TranslateModule.forRoot()],
       providers: [
-        { provide: Router, useValue: routerSpy },
-        { provide: CartService, useValue: cartServiceSpy },
-        { provide: ProductService, useValue: productServiceSpy },
+        provideRouter([{ path: 'catalog', component: CatalogStubComponent }]),
+        { provide: CategoryService, useValue: { getCategories: () => of(CATEGORIES) } },
+        { provide: CartService, useValue: { totalItemCount$: count$.asObservable() } },
+        {
+          provide: LanguageService,
+          useValue: {
+            currentLang$: lang$.asObservable(),
+            setLanguage: (l: SupportedLang) => lang$.next(l),
+            getCategoryDisplayName: (id: number, name: string) =>
+              ({ es: { 2: 'Desechables', 5: 'Esencias' }, en: { 2: 'Disposables', 5: 'E-Liquids' } } as any)[lang$.value][id] ?? name,
+          },
+        },
+        { provide: SearchPanelService, useValue: searchPanel },
       ],
     }).compileComponents();
 
-    const translateService = TestBed.inject(TranslateService);
-    translateService.setTranslation(
-      'es',
-      { common: { noResults: 'Sin resultados', seeMoreResults: 'Ver más resultados' } },
-      true
-    );
-    translateService.use('es');
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', {
+      header: { cart: 'Carrito ({{count}})', promotions: 'Promociones', guides: 'Guías', store: 'La tienda', back: 'Volver' },
+      search: { open: 'Buscar' },
+    });
+    translate.use('es');
 
     fixture = TestBed.createComponent(HeaderComponent);
-    component = fixture.componentInstance;
     fixture.detectChanges();
   });
 
-  it('creates the component', () => {
-    expect(component).toBeTruthy();
+  it('lists the categories in the database order, with their display names', () => {
+    const links = Array.from(el().querySelectorAll('.dk-header__nav a')).map(a => a.textContent?.trim());
+    expect(links).toEqual([
+      'Desechables', 'Cartuchos y baterías', 'Esencias', 'Repuesto', 'Recargable', 'Tabaqueria',
+      'Promociones', 'Guías', 'La tienda',
+    ]);
   });
 
-  it('debounces suggestion queries by 300ms', fakeAsync(() => {
-    component.onSearchInput('life');
-    expect(productServiceSpy.getProducts).not.toHaveBeenCalled();
-
-    tick(299);
-    expect(productServiceSpy.getProducts).not.toHaveBeenCalled();
-
-    tick(1);
-    expect(productServiceSpy.getProducts).toHaveBeenCalledTimes(1);
-  }));
-
-  it('queries with the typed term and limits results to 5', fakeAsync(() => {
-    component.onSearchInput('pod');
-    tick(300);
-
-    expect(productServiceSpy.getProducts).toHaveBeenCalledWith(
-      { searchTerm: 'pod' },
-      SortOption.Relevance,
-      0,
-      5
-    );
-  }));
-
-  it('populates suggestions once the debounced query resolves', fakeAsync(() => {
-    const products = [mockProduct(1, 'Life Pod Eco 2'), mockProduct(2, 'Life Pod Eco 3')];
-    productServiceSpy.getProducts.and.returnValue(of(products));
-
-    component.onSearchInput('life pod');
-    tick(300);
-
-    expect(component.suggestions).toEqual(products);
-    expect(component.suggestionsLoading).toBeFalse();
-  }));
-
-  it('does not show stale suggestions from a previous search while the new one is in flight', fakeAsync(() => {
-    const products = [mockProduct(1, 'Life Pod Eco 2')];
-    productServiceSpy.getProducts.and.returnValue(of(products));
-
-    component.onSearchInput('life');
-    tick(300);
-    expect(component.suggestions).toEqual(products);
-
-    component.onSearchInput('life p');
-    expect(component.suggestions).toEqual([]);
-    expect(component.suggestionsLoading).toBeTrue();
-
-    tick(300);
-    expect(component.suggestionsLoading).toBeFalse();
-  }));
-
-  it('navigates to the product detail and closes search when a suggestion is clicked', () => {
-    const product = mockProduct(7, 'Waka Creator');
-    component.searchOpen = true;
-    component.searchTerm = 'waka';
-
-    component.selectSuggestion(product);
-
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/product', 7]);
-    expect(component.searchOpen).toBeFalse();
-    expect(component.searchTerm).toBe('');
+  it('links each category to the catalog filtered by it, and the sections to their pages', () => {
+    const hrefs = Array.from(el().querySelectorAll('.dk-header__nav a')).map(a => a.getAttribute('href'));
+    expect(hrefs[0]).toBe('/catalog?categoryId=2');
+    expect(hrefs.slice(-3)).toEqual(['/promotions', '/guides', '/store']);
   });
 
-  it('"Ver más resultados" (submitSearch) navigates to the catalog with the full search term', fakeAsync(() => {
-    component.searchOpen = true;
-    component.onSearchInput('life pod');
-    tick(300);
-
-    component.submitSearch();
-
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/catalog'], { queryParams: { search: 'life pod' } });
-    expect(component.searchOpen).toBeFalse();
-  }));
-
-  it('shows the empty state when the query resolves with no results', fakeAsync(() => {
-    productServiceSpy.getProducts.and.returnValue(of([]));
-
-    component.searchOpen = true;
-    component.onSearchInput('nonexistent');
-    tick(300);
+  it('marks the category being shown in the catalog', async () => {
+    await TestBed.inject(Router).navigateByUrl('/catalog?categoryId=23');
     fixture.detectChanges();
-
-    expect(component.suggestions.length).toBe(0);
-
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.suggestion-empty')?.textContent).toContain('Sin resultados');
-  }));
-
-  it('renders one suggestion item per result plus a "see more results" item', fakeAsync(() => {
-    const products = [mockProduct(1, 'Life Pod Eco 2'), mockProduct(2, 'Life Pod Eco 3')];
-    productServiceSpy.getProducts.and.returnValue(of(products));
-
-    component.searchOpen = true;
-    component.onSearchInput('life pod');
-    tick(300);
-    fixture.detectChanges();
-
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelectorAll('.suggestion-item').length).toBe(2);
-    expect(compiled.querySelector('.suggestion-view-all')).toBeTruthy();
-  }));
-
-  it('shows the search icon by default', () => {
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.search-toggle-btn')).toBeTruthy();
+    const current = el().querySelector('.dk-header__nav a[aria-current="page"]');
+    expect(current?.textContent?.trim()).toBe('Cartuchos y baterías');
   });
 
-  it('hides the search icon when showSearchIcon is false, without affecting the other inputs', () => {
-    component.showSearchIcon = false;
-    component.showBackButton = true;
-    component.backHref = '/catalog';
-    component.titleKey = 'catalog.title';
-    component.showCartIcon = true;
-    component.showCatalogIcon = false;
-    fixture.detectChanges();
+  it('opens the search panel from both search buttons, passing the button for focus return', () => {
+    const buttons = el().querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]');
+    expect(buttons.length).toBe(2); // computer and phone versions
+    buttons[1].click();
+    expect(searchPanel.open).toHaveBeenCalledWith(buttons[1]);
+  });
 
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.search-toggle-btn')).toBeFalsy();
-    expect(compiled.querySelector('ion-back-button')).toBeTruthy();
-    expect(compiled.querySelector('.cart-btn')).toBeTruthy();
-    expect(compiled.querySelector('.header-icon-btn:not(.search-toggle-btn):not(.cart-btn)')).toBeFalsy();
+  it('every icon-only control has an accessible name', () => {
+    fixture.componentRef.setInput('backHref', '/catalog');
+    fixture.detectChanges();
+    const iconOnly = el().querySelectorAll('.dk-icon-btn');
+    expect(iconOnly.length).toBeGreaterThan(0);
+    iconOnly.forEach(control => expect(control.getAttribute('aria-label')).toBeTruthy());
+  });
+
+  it('shows the cart count and a badge only when there are items', () => {
+    expect(el().querySelector('.dk-header__badge')).toBeNull();
+    count$.next(3);
+    fixture.detectChanges();
+    expect(el().querySelector('.dk-header__badge')?.textContent?.trim()).toBe('3');
+    expect(el().querySelector('.dk-header__cart')?.textContent).toContain('Carrito (3)');
+  });
+
+  it('shows the back arrow only when the page gives a back address', () => {
+    expect(el().querySelector('.dk-header__back')).toBeNull();
+    fixture.componentRef.setInput('backHref', '/catalog');
+    fixture.detectChanges();
+    expect(el().querySelector('.dk-header__back')).not.toBeNull();
+  });
+
+  it('back goes to the previous page if there is one, otherwise to the back address', async () => {
+    fixture.componentRef.setInput('backHref', '/catalog');
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    const navigate = spyOn(router, 'navigateByUrl').and.resolveTo(true);
+    const back = spyOn(TestBed.inject(Location), 'back');
+
+    (el().querySelector('.dk-header__back') as HTMLElement).click();
+    expect(navigate).toHaveBeenCalledWith('/catalog');
+    expect(back).not.toHaveBeenCalled();
+
+    spyOnProperty(router, 'lastSuccessfulNavigation').and.returnValue({ previousNavigation: {} } as any);
+    (el().querySelector('.dk-header__back') as HTMLElement).click();
+    expect(back).toHaveBeenCalled();
+  });
+
+  it('switches the language with the EN / ES button and updates the category names', () => {
+    const toggle = el().querySelector('.lang-btn') as HTMLButtonElement;
+    expect(toggle.textContent?.trim()).toBe('EN');
+    expect(toggle.getAttribute('lang')).toBe('en');
+    expect(toggle.getAttribute('aria-label')).toBe('Switch to English');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(lang$.value).toBe('en');
+    expect(toggle.textContent?.trim()).toBe('ES');
+    expect(toggle.getAttribute('aria-label')).toBe('Cambiar a español');
+    expect(el().querySelector('.dk-header__nav a')?.textContent?.trim()).toBe('Disposables');
   });
 });

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -8,6 +8,7 @@ import { ProductDetailPage } from './product-detail.page';
 import { CoreModule } from '../core/core.module';
 import { ProductService } from '../catalog/services/product.service';
 import { CartService } from '../core/cart/cart.service';
+import { CategoryService } from '../catalog/services/category.service';
 import { Product } from '../core/models/product.model';
 import { StockStatus } from '../core/models/stock-status.model';
 
@@ -35,13 +36,15 @@ describe('ProductDetailPage', () => {
 
   async function configure(product: Product | null, id = '1'): Promise<void> {
     productServiceSpy = jasmine.createSpyObj('ProductService', ['getProductById']);
-    cartServiceSpy = jasmine.createSpyObj('CartService', ['addItem']);
+    cartServiceSpy = jasmine.createSpyObj('CartService', ['addItem'], { totalItemCount$: of(0) });
     productServiceSpy.getProductById.and.returnValue(of(product));
 
     await TestBed.configureTestingModule({
       declarations: [ProductDetailPage],
       imports: [IonicModule.forRoot(), TranslateModule.forRoot(), CoreModule],
       providers: [
+        provideRouter([]),
+        { provide: CategoryService, useValue: { getCategories: () => of([]) } },
         { provide: ProductService, useValue: productServiceSpy },
         { provide: CartService, useValue: cartServiceSpy },
         {

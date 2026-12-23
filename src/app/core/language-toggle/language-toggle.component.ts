@@ -1,19 +1,27 @@
-import { Component } from '@angular/core';
-import { Observable } from 'rxjs';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { LanguageService, SupportedLang } from '../services/language.service';
 
+/**
+ * One button that switches to the other language ("EN" while in Spanish, "ES" while
+ * in English). LanguageService remembers the choice in this browser.
+ */
 @Component({
   selector: 'app-language-toggle',
   templateUrl: './language-toggle.component.html',
   styleUrls: ['./language-toggle.component.scss'],
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LanguageToggleComponent {
-  readonly activeLang$: Observable<SupportedLang> = this.languageService.currentLang$;
+  private readonly languageService = inject(LanguageService);
+  private readonly current = toSignal(this.languageService.currentLang$, { initialValue: 'es' as SupportedLang });
 
-  constructor(private readonly languageService: LanguageService) {}
+  /** The language the button switches to. */
+  readonly target = computed<SupportedLang>(() => (this.current() === 'es' ? 'en' : 'es'));
+  /** Written in the target language, so a visitor who only reads it understands it. */
+  readonly label = computed(() => (this.target() === 'en' ? 'Switch to English' : 'Cambiar a español'));
 
-  setLanguage(lang: SupportedLang): void {
-    this.languageService.setLanguage(lang);
+  toggle(): void {
+    this.languageService.setLanguage(this.target());
   }
 }

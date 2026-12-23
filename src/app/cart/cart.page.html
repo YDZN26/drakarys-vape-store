@@ -1,9 +1,4 @@
-<app-header
-  [showBackButton]="true"
-  backHref="/catalog"
-  titleKey="cart.title"
-  [showCartIcon]="false"
-></app-header>
+<app-header backHref="/catalog"></app-header>
 
 <ion-content [fullscreen]="true" class="cart-content">
   <ng-container *ngIf="(items$ | async) as items">

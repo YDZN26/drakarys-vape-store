@@ -1,5 +1,6 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -26,6 +27,7 @@ describe('HomePage', () => {
       declarations: [HomePage],
       imports: [IonicModule.forRoot(), TranslateModule.forRoot(), CoreModule],
       providers: [
+        provideRouter([]),
         { provide: CategoryService, useValue: categoryServiceSpy },
         { provide: ProductService, useValue: productServiceSpy },
       ],
