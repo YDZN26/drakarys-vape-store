@@ -282,5 +282,13 @@
     "catalog": "Catálogo",
     "cart": "Carrito",
     "help": "Ayuda"
+  },
+  "comingSoon": {
+    "title": "Estamos preparando esta sección",
+    "text": "Muy pronto la vas a encontrar aquí. Mientras tanto, mira el catálogo o escríbenos por WhatsApp.",
+    "home": "Ir al inicio",
+    "catalog": "Ver el catálogo",
+    "finder": "Encuentra el tuyo",
+    "lifePod": "Life Pod"
   }
 }

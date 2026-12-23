@@ -1,0 +1,62 @@
+import { Component, inject } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Route, Routes, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { COMING_SOON_SECTIONS, pageRoutes } from './app-routing.module';
+
+/** Shows which route matched, instead of loading the real (heavy) pages. */
+@Component({ selector: 'app-route-probe', template: '{{ name }}' })
+class RouteProbeComponent {
+  readonly name: string = inject(ActivatedRoute).snapshot.data['probe'];
+}
+
+// Same paths, redirects and order as the app, with each page replaced by the probe.
+const probeRoutes: Routes = pageRoutes.map((route): Route => {
+  if (route.redirectTo !== undefined) return route;
+  const { loadChildren: _children, loadComponent: _component, ...rest } = route;
+  const name = route.loadComponent ? 'coming-soon' : `page:${route.path}`;
+  return { ...rest, component: RouteProbeComponent, data: { ...route.data, probe: name } };
+});
+
+describe('App routes', () => {
+  const open = async (url: string) => {
+    TestBed.configureTestingModule({ providers: [provideRouter(probeRoutes)] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    return { text: harness.routeNativeElement?.textContent ?? '', path: TestBed.inject(Location).path() };
+  };
+
+  for (const path of ['/promotions', '/guides', '/store', '/finder', '/life-pod']) {
+    it(`${path} opens the temporary "coming soon" page`, async () => {
+      expect((await open(path)).text).toBe('coming-soon');
+    });
+  }
+
+  it('the guides keep opening their pages, in English and in Spanish', async () => {
+    expect((await open('/guides/first-vape')).text).toBe('page:guides/first-vape');
+    TestBed.resetTestingModule();
+    expect((await open('/guides/salt-vs-freebase')).text).toBe('page:guides/salt-vs-freebase');
+    TestBed.resetTestingModule();
+    const spanish = await open('/guias/primer-vape');
+    expect(spanish.text).toBe('page:guides/first-vape');
+    expect(spanish.path).toBe('/guides/first-vape');
+    TestBed.resetTestingModule();
+    expect((await open('/guias/sales-vs-base-libre')).text).toBe('page:guides/salt-vs-freebase');
+  });
+
+  it('the current addresses keep working', async () => {
+    expect((await open('/product/617?x=1')).text).toBe('page:product/:id');
+    TestBed.resetTestingModule();
+    expect((await open('/catalog?categoryId=2')).text).toBe('page:catalog');
+    TestBed.resetTestingModule();
+    expect((await open('/cart')).text).toBe('page:cart');
+    TestBed.resetTestingModule();
+    expect((await open('/')).path).toBe('/home');
+  });
+
+  it('each temporary section has a name to show', () => {
+    expect(COMING_SOON_SECTIONS.map(([path]) => path)).toEqual(['promotions', 'guides', 'store', 'finder', 'life-pod']);
+    COMING_SOON_SECTIONS.forEach(([, key]) => expect(key).toMatch(/^[a-zA-Z]+\.[a-zA-Z]+$/));
+  });
+});
