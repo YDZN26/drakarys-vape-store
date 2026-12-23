@@ -4,6 +4,9 @@
 
 :root {
 
+  // ── Typography (spec 09) ─────────────────────────────────────────────────
+  --ion-font-family:               'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
   // ── Primary brand (blue/purple) ─────────────────────────────────────────
   --ion-color-primary:             #0327aa;
   --ion-color-primary-rgb:         3, 39, 170;
