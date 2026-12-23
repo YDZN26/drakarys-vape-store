@@ -4,10 +4,10 @@ import { CategoryService } from './category.service';
 import { SupabaseService } from '../../core/supabase/supabase.service';
 import { Category } from '../../core/models/category.model';
 
-// Raw rows as Supabase actually returns them for .select('categoria_id, nombre')
+// Raw rows as Supabase actually returns them for .select('categoria_id, nombre, orden')
 const MOCK_CATEGORY_ROWS = [
-  { categoria_id: 1, nombre: 'Disposables' },
-  { categoria_id: 2, nombre: 'Pods' },
+  { categoria_id: 1, nombre: 'Disposables', orden: 1 },
+  { categoria_id: 2, nombre: 'Pods', orden: 2 },
 ];
 
 // Expected output after CategoryService maps categoria_id/nombre -> id/name
@@ -16,43 +16,55 @@ const MOCK_CATEGORIES: Category[] = [
   { id: 2, name: 'Pods' },
 ];
 
-describe('CategoryService', () => {
-  let service: CategoryService;
+type Result = { data: unknown; error: unknown };
 
-  beforeEach(() => {
+describe('CategoryService', () => {
+  let responses: Result[];
+  let calls: number;
+
+  const setUp = () => {
+    calls = 0;
     const mockClient = {
       from: () => ({
         select: () => ({
-          order: () => Promise.resolve({ data: MOCK_CATEGORY_ROWS, error: null }),
+          order: () => Promise.resolve(responses[Math.min(calls++, responses.length - 1)]),
         }),
       }),
     };
-
     TestBed.configureTestingModule({
-      providers: [
-        CategoryService,
-        { provide: SupabaseService, useValue: { client: mockClient } },
-      ],
+      providers: [CategoryService, { provide: SupabaseService, useValue: { client: mockClient } }],
     });
-
-    service = TestBed.inject(CategoryService);
-  });
+    return TestBed.inject(CategoryService);
+  };
 
   it('returns categories mapped from Supabase rows', async () => {
-    const categories = await firstValueFrom(service.getCategories());
+    responses = [{ data: MOCK_CATEGORY_ROWS, error: null }];
+    const categories = await firstValueFrom(setUp().getCategories());
     expect(categories).toEqual(MOCK_CATEGORIES);
   });
 
   it('returns empty array when no categories exist', async () => {
-    const mockClient = {
-      from: () => ({
-        select: () => ({
-          order: () => Promise.resolve({ data: null, error: null }),
-        }),
-      }),
-    };
-    const emptyService = new CategoryService({ client: mockClient } as any);
-    const categories = await firstValueFrom(emptyService.getCategories());
-    expect(categories).toEqual([]);
+    responses = [{ data: null, error: null }];
+    expect(await firstValueFrom(setUp().getCategories())).toEqual([]);
+  });
+
+  it('asks the database once and shares the result', async () => {
+    responses = [{ data: MOCK_CATEGORY_ROWS, error: null }];
+    const service = setUp();
+    await firstValueFrom(service.getCategories());
+    await firstValueFrom(service.getCategories());
+    expect(calls).toBe(1);
+  });
+
+  it('does not keep an error: the next call tries again', async () => {
+    spyOn(console, 'error');
+    responses = [
+      { data: null, error: { message: 'network down' } },
+      { data: MOCK_CATEGORY_ROWS, error: null },
+    ];
+    const service = setUp();
+    expect(await firstValueFrom(service.getCategories())).toEqual([]);
+    expect(await firstValueFrom(service.getCategories())).toEqual(MOCK_CATEGORIES);
+    expect(calls).toBe(2);
   });
 });
