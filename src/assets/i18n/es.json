@@ -231,5 +231,9 @@
         "item4": "¿Es un mod o tanque abierto, con control de watts? → Base libre."
       }
     }
+  },
+  "price": {
+    "from": "Desde",
+    "before": "Antes:"
   }
 }

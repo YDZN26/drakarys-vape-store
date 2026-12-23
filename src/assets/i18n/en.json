@@ -231,5 +231,9 @@
         "item4": "Open mod or tank with wattage control? → Freebase."
       }
     }
+  },
+  "price": {
+    "from": "From",
+    "before": "Before:"
   }
 }
