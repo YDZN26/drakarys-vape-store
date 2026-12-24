@@ -7,7 +7,8 @@ import { CartNotice, CheckedLine, checkCart } from '../core/cart/cart-check';
 import { buildOrderMessage } from '../core/cart/cart-message';
 import { CartService } from '../core/cart/cart.service';
 import { MissingBattery, missingBatteries } from '../core/cart/missing-battery';
-import { Delivery, NAME_MAX, OrderDetails, ZONE_MAX, loadDetails, saveDetails } from '../core/cart/order-details';
+import { Delivery, NAME_MAX, OrderDetails, ZONE_INPUT_MAX, chosenLocation, loadDetails, saveDetails } from '../core/cart/order-details';
+import { ACCURACY_WARNING_M, locate, removeLink, splitZone } from '../core/cart/order-location';
 import {
   CHECK_TIMEOUT_MS,
   FRESH_ENOUGH_MS,
@@ -72,7 +73,7 @@ export class CartPage implements ViewWillEnter {
   private readonly session = sessionStore(this.document);
 
   readonly nameMax = NAME_MAX;
-  readonly zoneMax = ZONE_MAX;
+  readonly zoneMax = ZONE_INPUT_MAX;
 
   private readonly statusBox = viewChild<ElementRef<HTMLElement>>('statusBox');
 
@@ -107,6 +108,15 @@ export class CartPage implements ViewWillEnter {
   });
 
   readonly details = signal<OrderDetails>(loadDetails(this.session));
+  /** The location that goes in the message (only with delivery). */
+  readonly location = computed(() => chosenLocation(this.details()));
+  /** The pasted position was given with a margin of more than 100 m. */
+  readonly inaccurate = computed(() => {
+    const accuracy = this.location()?.accuracy;
+    return accuracy != null && accuracy > ACCURACY_WARNING_M ? Math.round(accuracy) : null;
+  });
+  readonly otherLink = computed(() => this.details().delivery === 'delivery' && splitZone(this.details().zone).otherLink);
+  readonly locating = signal<'idle' | 'busy' | 'failed'>('idle');
   private readonly dismissed = signal<ReadonlySet<string>>(this.readDismissed());
   readonly missing = computed<MissingBattery[]>(() =>
     this.store.status() === 'ready'
@@ -259,7 +269,39 @@ export class CartPage implements ViewWillEnter {
   }
 
   setZone(value: string): void {
-    this.details.update(d => ({ ...d, zone: value.slice(0, ZONE_MAX) }));
+    this.details.update(d => {
+      const zone = value.slice(0, ZONE_INPUT_MAX);
+      // A new Google Maps link is the last location set: it wins over the current position.
+      const link = splitZone(zone).link;
+      const changed = link !== null && link !== splitZone(d.zone).link;
+      const locationFrom = changed ? 'link' : link === null && d.locationFrom === 'link' ? (d.gps ? 'gps' : null) : d.locationFrom;
+      return { ...d, zone, locationFrom };
+    });
+  }
+
+  /** "Usar mi ubicación actual": the browser asks for permission only now. */
+  async useMyLocation(): Promise<void> {
+    if (this.locating() === 'busy') return;
+    this.locating.set('busy');
+    try {
+      const gps = await locate(this.document.defaultView?.navigator.geolocation);
+      this.details.update(d => ({ ...d, gps, locationFrom: 'gps' }));
+      this.locating.set('idle');
+    } catch {
+      // No permission, more than 10 s or no support: the order can still be sent.
+      this.locating.set('failed');
+    }
+  }
+
+  /** "Quitar": the location shown goes away; the other one, if any, stays. */
+  removeLocation(): void {
+    const shown = this.location();
+    if (!shown) return;
+    this.details.update(d =>
+      shown.source === 'gps'
+        ? { ...d, gps: null, locationFrom: splitZone(d.zone).link ? 'link' : null }
+        : { ...d, zone: removeLink(d.zone, shown.url), locationFrom: d.gps ? 'gps' : null },
+    );
   }
 
   // ── Sending (spec 09, 9.57–9.59) ────────────────────────────────────────────

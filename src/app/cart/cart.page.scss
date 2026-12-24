@@ -447,6 +447,52 @@ ion-content {
   color: var(--dk-text-2);
 }
 
+.cart-location {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cart-location__use {
+  gap: 8px;
+}
+
+.cart-location__added {
+  padding: 12px 14px;
+  border-radius: var(--dk-radius-card);
+  border: 1px solid #9fd4b0;
+  background: #eefaf1;
+}
+
+.cart-location__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: #146c36;
+}
+
+.cart-location__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+.cart-location__warning,
+.cart-location__note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--dk-radius-card);
+  background: var(--dk-notice);
+  font-size: 15px;
+  color: var(--dk-text);
+}
+
+.cart-location__added .cart-location__warning {
+  margin-top: 8px;
+}
+
 .cart-preview {
   display: flex;
   flex-direction: column;

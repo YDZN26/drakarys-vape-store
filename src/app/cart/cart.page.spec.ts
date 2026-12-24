@@ -221,7 +221,7 @@ describe('CartPage (spec 09, phase 5)', () => {
       page().setDelivery('delivery');
       page().setZone('Zona Garcilazo');
       fixture.detectChanges();
-      expect(JSON.parse(sessionStorage.getItem(ORDER_DETAILS_KEY)!)).toEqual({ name: 'Carla', delivery: 'delivery', zone: 'Zona Garcilazo' });
+      expect(JSON.parse(sessionStorage.getItem(ORDER_DETAILS_KEY)!)).toEqual({ name: 'Carla', delivery: 'delivery', zone: 'Zona Garcilazo', gps: null, locationFrom: null });
       expect(JSON.stringify(localStorage)).not.toContain('Garcilazo');
       expect(page().message()).toContain('*Nombre:* Carla\n*Entrega:* Por delivery, Zona Garcilazo');
     });
@@ -243,6 +243,113 @@ describe('CartPage (spec 09, phase 5)', () => {
       show([[36, 1]]);
       expect(text('.cart-preview .cart-field__hint')).toBe('cart.preview.spanish');
       expect(page().message()).toContain('* 1 x Batería Life Pod Eco II: Bs. 185');
+    });
+  });
+
+  describe('location (only with delivery)', () => {
+    const gpsUrl = 'https://www.google.com/maps/search/?api=1&query=-19.047800,-65.259600';
+    const link = 'https://maps.app.goo.gl/AbC123';
+    let getPosition: jasmine.Spy;
+    const answer = (accuracy: number) =>
+      getPosition.and.callFake((ok: PositionCallback) => ok({ coords: { latitude: -19.0478, longitude: -65.2596, accuracy } } as GeolocationPosition));
+    const withDelivery = () => {
+      show([[36, 1]]);
+      page().setDelivery('delivery');
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      getPosition = spyOn(navigator.geolocation, 'getCurrentPosition');
+    });
+
+    it('the permission is asked only on "Usar mi ubicación actual"; then "Ubicación agregada" and the line in the message', async () => {
+      show([[36, 1]]);
+      expect(el().querySelector('.cart-location')).toBeNull();
+      page().setDelivery('delivery');
+      fixture.detectChanges();
+      expect(getPosition).not.toHaveBeenCalled();
+      expect(text('.cart-location__use')).toBe('cart.location.use');
+      expect(text('#location-hint')).toBe('cart.location.useHint');
+      answer(20);
+      el().querySelector<HTMLButtonElement>('.cart-location__use')!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(getPosition).toHaveBeenCalledTimes(1);
+      expect(text('.cart-location__title')).toBe('cart.location.added');
+      const view = el().querySelector<HTMLAnchorElement>('.cart-location__actions a')!;
+      expect(view.href).toBe(gpsUrl);
+      expect(view.target).toBe('_blank');
+      expect(el().querySelector('.cart-location__warning')).toBeNull();
+      expect(page().message()).toContain(`*Ubicación:* ${gpsUrl}`);
+      expect(text('.cart-preview__bubble')).toContain(`Ubicación: ${gpsUrl}`);
+    });
+
+    it('worse than 100 m: it may not be exact, check it on the map', async () => {
+      withDelivery();
+      answer(250);
+      await page().useMyLocation();
+      fixture.detectChanges();
+      expect(text('.cart-location__added .cart-location__warning')).toBe('cart.location.inaccurate');
+      expect(page().inaccurate()).toBe(250);
+    });
+
+    it('no permission: the message to type the address, and the order can still be sent', async () => {
+      withDelivery();
+      getPosition.and.callFake((_ok: PositionCallback, fail: PositionErrorCallback) => fail({ code: 1 } as GeolocationPositionError));
+      await page().useMyLocation();
+      fixture.detectChanges();
+      expect(text('.cart-location__warning')).toBe('cart.location.failed');
+      expect(page().message()).not.toContain('Ubicación');
+      expect(page().canSend()).toBeTrue();
+    });
+
+    it('"Quitar" and "Recojo en la tienda": the location is not sent', async () => {
+      withDelivery();
+      answer(20);
+      await page().useMyLocation();
+      page().setDelivery('pickup');
+      expect(page().message()).not.toContain('Ubicación');
+      page().setDelivery('delivery');
+      fixture.detectChanges();
+      el().querySelector<HTMLButtonElement>('.cart-location__actions button')!.click();
+      fixture.detectChanges();
+      expect(page().message()).not.toContain('Ubicación');
+      expect(el().querySelector('.cart-location__use')).not.toBeNull();
+    });
+
+    it('a Google Maps link pasted in the zone; with both, the last one set wins', async () => {
+      withDelivery();
+      page().setZone(`Calle Loa 120 ${link}`);
+      expect(page().message()).toContain(`*Entrega:* Por delivery, Calle Loa 120\n*Ubicación:* ${link}`);
+      answer(20);
+      await page().useMyLocation();
+      expect(page().message()).toContain(`*Ubicación:* ${gpsUrl}`);
+      page().setZone(`Calle Loa 120 https://maps.app.goo.gl/Other`);
+      expect(page().message()).toContain('*Ubicación:* https://maps.app.goo.gl/Other');
+      fixture.detectChanges();
+      el().querySelector<HTMLButtonElement>('.cart-location__actions button')!.click();
+      expect(page().details().zone).toBe('Calle Loa 120');
+      expect(page().message()).toContain(`*Ubicación:* ${gpsUrl}`);
+    });
+
+    it('another link is left out and said so', () => {
+      withDelivery();
+      page().setZone('https://evil.com/x');
+      fixture.detectChanges();
+      expect(text('.cart-location__note')).toBe('cart.location.otherLink');
+      expect(page().message()).not.toContain('evil');
+    });
+
+    it('only in sessionStorage: not in localStorage, the address or the console', async () => {
+      const log = spyOn(console, 'log');
+      withDelivery();
+      answer(20);
+      await page().useMyLocation();
+      fixture.detectChanges();
+      expect(JSON.parse(sessionStorage.getItem(ORDER_DETAILS_KEY)!).gps).toEqual({ lat: -19.0478, lng: -65.2596, accuracy: 20 });
+      expect(JSON.stringify(localStorage)).not.toContain('19.04');
+      expect(location.href).not.toContain('19.04');
+      expect(log).not.toHaveBeenCalled();
     });
   });
 

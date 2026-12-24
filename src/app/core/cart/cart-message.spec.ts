@@ -34,7 +34,8 @@ const PROMOTIONS: Promotion[] = [
 ];
 const NOW = new Date('2026-12-24T15:00:00Z');
 
-const message = (items: [number, number][], details: OrderDetails, promotionsFailed = false) => {
+const message = (items: [number, number][], partial: Partial<OrderDetails>, promotionsFailed = false) => {
+  const details: OrderDetails = { ...EMPTY_DETAILS, ...partial };
   const lines: CartLine[] = items.map(([productId, quantity]) => ({ productId, quantity }));
   const products = new Map(CATALOG.map(p => [p.id, p]));
   const input = lines.map(l => ({ productId: l.productId, listPrice: products.get(l.productId)!.price, quantity: l.quantity }));
@@ -119,6 +120,34 @@ describe('order message (spec 09, 4.7)', () => {
     expect(text).toContain('*Nombre:* Carla la jefa x\n*Entrega:* Por delivery, Calle Junín #5');
     expect(cleanCustomerText('a'.repeat(100), 40).length).toBe(40);
     expect(cleanCustomerText('ñ'.repeat(130), 120)).toBe('ñ'.repeat(120));
+  });
+
+  describe('location', () => {
+    const gps = { lat: -19.0478, lng: -65.2596, accuracy: 20 };
+    const gpsUrl = 'https://www.google.com/maps/search/?api=1&query=-19.047800,-65.259600';
+    const link = 'https://www.google.com/maps/place/Casa_de_Carla/@-19.04,-65.25,17z/data=!4m2~x';
+
+    it('on its own line, after the delivery', () => {
+      expect(message([[36, 1]], { delivery: 'delivery', zone: 'Zona Garcilazo', gps, locationFrom: 'gps' })).toMatch(
+        /\*Entrega:\* Por delivery, Zona Garcilazo\n\*Ubicación:\* https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=-19\.047800,-65\.259600$/,
+      );
+    });
+
+    it('a pasted link is not damaged by the cleaning or the limit, and leaves the zone', () => {
+      const text = message([[36, 1]], { delivery: 'delivery', zone: `${'a'.repeat(130)} ${link}`, locationFrom: 'link' });
+      expect(text).toContain(`*Entrega:* Por delivery, ${'a'.repeat(120)}\n*Ubicación:* ${link}`);
+    });
+
+    it('the last one the customer set wins', () => {
+      expect(message([[36, 1]], { delivery: 'delivery', zone: link, gps, locationFrom: 'gps' })).toContain(`*Ubicación:* ${gpsUrl}`);
+      expect(message([[36, 1]], { delivery: 'delivery', zone: link, gps, locationFrom: 'link' })).toContain(`*Ubicación:* ${link}`);
+    });
+
+    it('not sent with pickup at the store', () => {
+      const text = message([[36, 1]], { delivery: 'pickup', zone: link, gps, locationFrom: 'gps' });
+      expect(text).not.toContain('Ubicación');
+      expect(text).not.toContain('google');
+    });
   });
 
   it('always in Spanish, with the exact names of the app', () => {

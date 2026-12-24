@@ -144,6 +144,18 @@
       "zone": "Area or address",
       "deliveryCost": "We confirm the delivery cost by WhatsApp."
     },
+    "location": {
+      "use": "Use my current location",
+      "useHint": "Use it if you are where the order should arrive. It helps us estimate the cost better.",
+      "locating": "Finding your location…",
+      "added": "Location added",
+      "view": "See on the map",
+      "remove": "Remove",
+      "inaccurate": "It may not be exact: your phone gave it with a margin of about {{meters}} meters. Please check it on the map.",
+      "failed": "We couldn't get your location. Type your address or send us your location by WhatsApp after the order.",
+      "zoneHint": "You can also paste a Google Maps link.",
+      "otherLink": "We only add Google Maps links. The other link is left out of the message."
+    },
     "preview": {
       "title": "This is how your message reaches us",
       "spanish": "We send it in Spanish so the store finds each product."

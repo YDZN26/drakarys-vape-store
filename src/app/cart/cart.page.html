@@ -145,9 +145,41 @@
                   @if (details().delivery === 'delivery') {
                     <label class="cart-field">
                       <span class="cart-field__label">{{ 'cart.form.zone' | translate }}</span>
-                      <input type="text" autocomplete="street-address" [attr.maxlength]="zoneMax" [value]="details().zone" (input)="setZone($any($event.target).value)" aria-describedby="delivery-cost" />
+                      <input type="text" autocomplete="street-address" [attr.maxlength]="zoneMax" [value]="details().zone" (input)="setZone($any($event.target).value)" aria-describedby="zone-hint delivery-cost" />
+                      <span id="zone-hint" class="cart-field__hint">{{ 'cart.location.zoneHint' | translate }}</span>
                       <span id="delivery-cost" class="cart-field__hint">{{ 'cart.form.deliveryCost' | translate }}</span>
                     </label>
+                    @if (otherLink()) {
+                      <p class="cart-location__note">{{ 'cart.location.otherLink' | translate }}</p>
+                    }
+
+                    <!-- Optional location (spec 09, 4.7): permission is asked only on the tap. -->
+                    <div class="cart-location" role="status">
+                      @if (location(); as place) {
+                        <div class="cart-location__added">
+                          <p class="cart-location__title">
+                            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                            {{ 'cart.location.added' | translate }}
+                          </p>
+                          @if (inaccurate(); as meters) {
+                            <p class="cart-location__warning">{{ 'cart.location.inaccurate' | translate: { meters: meters } }}</p>
+                          }
+                          <div class="cart-location__actions">
+                            <a class="cart-link" [href]="place.url" target="_blank" rel="noopener noreferrer">{{ 'cart.location.view' | translate }}</a>
+                            <button type="button" class="cart-link" (click)="removeLocation()">{{ 'cart.location.remove' | translate }}</button>
+                          </div>
+                        </div>
+                      } @else {
+                        <button type="button" class="cart-btn cart-btn--secondary cart-location__use" [disabled]="locating() === 'busy'" [attr.aria-busy]="locating() === 'busy'" aria-describedby="location-hint" (click)="useMyLocation()">
+                          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor" /><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                          {{ (locating() === 'busy' ? 'cart.location.locating' : 'cart.location.use') | translate }}
+                        </button>
+                        <span id="location-hint" class="cart-field__hint">{{ 'cart.location.useHint' | translate }}</span>
+                      }
+                      @if (locating() === 'failed' && !location()) {
+                        <p class="cart-location__warning">{{ 'cart.location.failed' | translate }}</p>
+                      }
+                    </div>
                   }
                 </section>
 

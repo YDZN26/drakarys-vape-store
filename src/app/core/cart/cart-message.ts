@@ -5,7 +5,8 @@
 import { CartPricing, roundCents } from '../pricing/pricing-engine';
 import { Product } from '../models/product.model';
 import { CartLine } from './cart-storage';
-import { NAME_MAX, OrderDetails, ZONE_MAX, cleanCustomerText } from './order-details';
+import { NAME_MAX, OrderDetails, ZONE_MAX, chosenLocation, cleanCustomerText } from './order-details';
+import { splitZone } from './order-location';
 
 export interface OrderMessageInput {
   lines: readonly CartLine[];
@@ -55,7 +56,9 @@ export function buildOrderMessage(input: OrderMessageInput): string {
     : `*Total:* ${messageAmount(input.pricing.total)}`;
 
   const name = cleanCustomerText(input.details.name, NAME_MAX);
-  const zone = cleanCustomerText(input.details.zone, ZONE_MAX);
+  // The link comes out before cleaning, so neither the cleaning nor the limit touch it.
+  const zone = cleanCustomerText(splitZone(input.details.zone).text, ZONE_MAX);
+  const location = chosenLocation(input.details);
   const delivery = input.details.delivery === 'delivery' ? `Por delivery${zone ? ', ' + zone : ''}` : 'Recojo en la tienda';
 
   return [
@@ -68,5 +71,6 @@ export function buildOrderMessage(input: OrderMessageInput): string {
     '',
     ...(name ? [`*Nombre:* ${name}`] : []),
     `*Entrega:* ${delivery}`,
+    ...(location ? [`*Ubicación:* ${location.url}`] : []),
   ].join('\n');
 }
