@@ -1,130 +1,198 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { InfiniteScrollCustomEvent, ModalController } from '@ionic/angular';
-import { Observable, Subscription, filter, take } from 'rxjs';
-import { Category } from '../core/models/category.model';
-import { Product } from '../core/models/product.model';
-import { ProductFilters } from '../core/models/product-filters.model';
-import { SortOption } from '../core/models/sort-option.model';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
+import { IonContent, IonicModule, ViewWillEnter } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
+import { map } from 'rxjs/operators';
+import { BottomNavComponent } from '../core/bottom-nav/bottom-nav.component';
+import { CatalogStore } from '../core/catalog-data/catalog-store.service';
+import {
+  CatalogFilters,
+  DurationKey,
+  activeFilterCount,
+  applyFilters,
+  buildFacets,
+  sortModels,
+  sortOptionsFor,
+  SortKey,
+} from '../core/catalog-data/catalog-filters';
+import { searchCatalog } from '../core/catalog-data/catalog-search';
+import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
+import { CatalogQuery, catalogQueryParams, emptyQuery, parseCatalogQuery } from '../core/catalog-data/catalog-url';
+import { CoreModule } from '../core/core.module';
+import { FlavorType } from '../core/config/product-attributes';
+import { HeaderComponent } from '../core/header/header.component';
+import { CategoryNamePipe } from '../core/pipes/category-name.pipe';
+import { LanguageService } from '../core/services/language.service';
+import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
+import { formatBs } from '../shared/ui/price/format-bs';
+import { CatalogFiltersComponent } from './filters/catalog-filters.component';
+import { ModelCardComponent } from './model-card/model-card.component';
+import { SearchResultsComponent } from './search-results/search-results.component';
 import { CategoryService } from './services/category.service';
-import { CatalogStateService } from './services/catalog-state.service';
-import { FilterPanelComponent } from './components/filter-panel/filter-panel.component';
 
+/** Categories with a description confirmed by Daniel (spec 09, 9.50). */
+const DESCRIBED_CATEGORIES = [2];
+
+interface Chip {
+  label: string;
+  remove: Partial<CatalogFilters>;
+}
+
+function toParams(map: ParamMap): Record<string, string> {
+  const params: Record<string, string> = {};
+  map.keys.forEach(key => (params[key] = map.get(key) ?? ''));
+  return params;
+}
+
+/**
+ * Catalog (spec 09, phase 3): one card per model, filters, sort and count, all in
+ * the page address. /catalog?search= shows the search results.
+ */
 @Component({
   selector: 'app-catalog',
+  imports: [
+    IonicModule,
+    NgTemplateOutlet,
+    RouterLink,
+    TranslatePipe,
+    CoreModule,
+    HeaderComponent,
+    SiteFooterComponent,
+    BottomNavComponent,
+    CategoryNamePipe,
+    ModelCardComponent,
+    CatalogFiltersComponent,
+    SearchResultsComponent,
+  ],
   templateUrl: './catalog.page.html',
   styleUrls: ['./catalog.page.scss'],
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CatalogPage implements OnInit, OnDestroy {
-  products$!: Observable<Product[]>;
-  loading$!: Observable<boolean>;
-  hasMore$!: Observable<boolean>;
-  filters$!: Observable<ProductFilters>;
-  sort$!: Observable<SortOption>;
+export class CatalogPage implements ViewWillEnter {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly language = inject(LanguageService);
+  readonly store = inject(CatalogStore);
+  readonly text = inject(CatalogTextService);
 
-  categories: Category[] = [];
+  private readonly content = viewChild(IonContent);
+  private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
+  private readonly sheetTitle = viewChild<ElementRef<HTMLElement>>('sheetTitle');
 
-  private subs = new Subscription();
+  private readonly params = toSignal(this.route.queryParamMap.pipe(map(toParams)), {
+    initialValue: toParams(this.route.snapshot.queryParamMap),
+  });
+  readonly categories = toSignal(inject(CategoryService).getCategories(), { initialValue: [] });
 
-  constructor(
-    private catalogState: CatalogStateService,
-    private categoryService: CategoryService,
-    private modalCtrl: ModalController,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
+  readonly query = computed<CatalogQuery>(() => parseCatalogQuery(this.params()));
+  readonly filters = computed(() => this.query().filters);
+  /** A category id that does not exist shows the whole catalog (9.48). */
+  readonly category = computed(() => this.categories().find(c => c.id === this.query().categoryId) ?? null);
+  readonly description = computed(() => {
+    const id = this.category()?.id;
+    return id && DESCRIBED_CATEGORIES.includes(id) ? `catalog.description.${id}` : null;
+  });
 
-  ngOnInit(): void {
-    this.products$ = this.catalogState.products$;
-    this.loading$ = this.catalogState.loading$;
-    this.hasMore$ = this.catalogState.hasMore$;
-    this.filters$ = this.catalogState.filters$;
-    this.sort$ = this.catalogState.sort$;
+  readonly scoped = computed(() => {
+    const id = this.category()?.id;
+    return this.store.models().filter(m => id === undefined || m.categoryId === id);
+  });
+  readonly facets = computed(() => buildFacets(this.scoped(), this.filters()));
+  readonly shown = computed(() => sortModels(applyFilters(this.scoped(), this.filters()), this.query().sort));
+  readonly sortOptions = computed(() => sortOptionsFor(this.scoped()));
+  readonly activeCount = computed(() => activeFilterCount(this.filters()));
+  readonly chips = computed(() => this.buildChips());
 
-    this.subs.add(
-      this.categoryService
-        .getCategories()
-        .subscribe(cats => (this.categories = cats))
-    );
+  readonly search = computed(() => this.query().search);
+  readonly searchResult = computed(() => (this.search() ? searchCatalog(this.store.models(), this.search()) : null));
 
-    // Angular reuses this component instance across /catalog navigations that
-    // only change query params (e.g. header catalog icon -> hero banner search),
-    // so ngOnInit doesn't re-run. Every emission must fully sync state with the
-    // URL, including clearing filters the new URL no longer carries.
-    this.subs.add(
-      this.route.queryParams.subscribe(params => {
-        if (params['categoryId']) {
-          this.catalogState.setFilters({ categoryId: Number(params['categoryId']) });
-        } else {
-          this.catalogState.removeFilter('categoryId');
-        }
-        if (params['search']) {
-          this.catalogState.setSearch(params['search']);
-        } else {
-          this.catalogState.clearSearch();
-        }
-      })
-    );
-  }
+  readonly sheetOpen = signal(false);
+  readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
-  get activeCategoryId(): number | null {
-    return this.catalogState.currentFilters.categoryId ?? null;
-  }
-
-  get currentSort(): SortOption {
-    return this.catalogState.currentSort;
-  }
-
-  onSearchChange(term: string): void {
-    this.catalogState.setSearch(term);
-  }
-
-  onCategorySelect(categoryId: number | null): void {
-    if (categoryId !== null) {
-      this.catalogState.setFilters({ categoryId });
-    } else {
-      this.catalogState.removeFilter('categoryId');
-    }
-  }
-
-  onSortChange(sort: SortOption): void {
-    this.catalogState.setSort(sort);
-  }
-
-  async openFilterPanel(): Promise<void> {
-    const modal = await this.modalCtrl.create({
-      component: FilterPanelComponent,
-      componentProps: { currentFilters: this.catalogState.currentFilters },
+  constructor() {
+    // A new category or search (header, strip, panel) starts at the top; coming back
+    // from a product keeps the page as it was (Ionic keeps it in its stack).
+    let last: string | null = null;
+    effect(() => {
+      const key = `${this.query().categoryId ?? ''}|${this.search()}`;
+      if (last !== null && key !== last) {
+        untracked(() => {
+          void this.content()?.scrollToTop(0);
+          this.sheetOpen.set(false);
+        });
+      }
+      last = key;
     });
-    await modal.present();
-    const { data } = await modal.onDidDismiss<ProductFilters | null>();
-    if (data) {
-      this.catalogState.setFilters(data);
+  }
+
+  ionViewWillEnter(): void {
+    void this.store.ensureFresh();
+  }
+
+  update(patch: Partial<CatalogFilters>): void {
+    this.navigate({ ...this.query(), filters: { ...this.filters(), ...patch } });
+  }
+
+  setSort(sort: string): void {
+    this.navigate({ ...this.query(), sort: sort as SortKey });
+  }
+
+  clearFilters(): void {
+    this.navigate({ ...emptyQuery(this.query().categoryId), sort: this.query().sort });
+  }
+
+  toggleDuration(key: DurationKey): void {
+    const current = this.filters().durations;
+    this.update({ durations: current.includes(key) ? current.filter(k => k !== key) : [...current, key] });
+  }
+
+  openSheet(): void {
+    this.sheetOpen.set(true);
+    setTimeout(() => this.sheetTitle()?.nativeElement.focus());
+  }
+
+  closeSheet(): void {
+    this.sheetOpen.set(false);
+    setTimeout(() => this.filtersButton()?.nativeElement.focus());
+  }
+
+  onSheetKey(event: KeyboardEvent): void {
+    if (event.key === 'Escape') this.closeSheet();
+  }
+
+  retry(): void {
+    void this.store.retry();
+  }
+
+  countText(count: number): string {
+    this.language.lang();
+    const amount = count === 1 ? 'one' : 'many';
+    return this.text.translateKey(`catalog.count.${this.filters().soldOut ? 'models' : 'available'}.${amount}`, { count });
+  }
+
+  private navigate(query: CatalogQuery): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: catalogQueryParams(query), replaceUrl: true });
+  }
+
+  private buildChips(): Chip[] {
+    const f = this.filters();
+    const lang = this.language.lang() === 'en' ? 'en' : 'es';
+    const t = (key: string, params?: object) => this.text.translateKey(key, params);
+    const chips: Chip[] = [];
+    f.durations.forEach(d =>
+      chips.push({ label: `${t('catalog.duration.' + d)} puffs`, remove: { durations: f.durations.filter(x => x !== d) } }),
+    );
+    f.brands.forEach(b => chips.push({ label: b, remove: { brands: f.brands.filter(x => x !== b) } }));
+    f.flavors.forEach((type: FlavorType) =>
+      chips.push({ label: t('catalog.flavor.' + type), remove: { flavors: f.flavors.filter(x => x !== type) } }),
+    );
+    if (f.maxPrice !== null) {
+      chips.push({ label: t('catalog.filters.priceValue', { price: formatBs(f.maxPrice, lang) }), remove: { maxPrice: null } });
     }
-  }
-
-  onRemoveFilter(key: keyof ProductFilters): void {
-    this.catalogState.removeFilter(key);
-  }
-
-  onClearFilters(): void {
-    this.catalogState.clearFilters();
-  }
-
-  onProductTap(productId: number): void {
-    this.router.navigate(['/product', productId]);
-  }
-
-  async onLoadMore(ev: InfiniteScrollCustomEvent): Promise<void> {
-    this.catalogState.loadNextPage();
-    this.catalogState.loading$.pipe(
-      filter(loading => !loading),
-      take(1)
-    ).subscribe(() => ev.target.complete());
-  }
-
-  ngOnDestroy(): void {
-    this.subs.unsubscribe();
+    if (f.promotion) chips.push({ label: t('catalog.filters.promotion'), remove: { promotion: false } });
+    if (f.soldOut) chips.push({ label: t('catalog.filters.soldOut'), remove: { soldOut: false } });
+    return chips;
   }
 }

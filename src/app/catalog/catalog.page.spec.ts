@@ -1,121 +1,177 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { Component, computed, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
-import { Subject, of } from 'rxjs';
-
-import { CatalogPage } from './catalog.page';
-import { CoreModule } from '../core/core.module';
-import { CatalogStateService } from './services/catalog-state.service';
-import { CategoryService } from './services/category.service';
-import { ProductService } from './services/product.service';
+import { BehaviorSubject, of } from 'rxjs';
+import { CartService } from '../core/cart/cart.service';
+import { CatalogStatus, CatalogStore } from '../core/catalog-data/catalog-store.service';
+import { groupByModel } from '../core/catalog-data/model-grouping';
+import { buildModelViews } from '../core/catalog-data/model-view';
 import { Product } from '../core/models/product.model';
+import { StoreHoursService } from '../core/store-hours/store-hours.service';
+import { CatalogPage } from './catalog.page';
+import { CategoryService } from './services/category.service';
 
-const MOCK_PRODUCT: Partial<Product> = { id: 1, name: 'Life Pod Eco II' };
+function product(id: number, name: string, categoryId: number, price: number, stock = 3): Product {
+  return {
+    id, name, categoryId, price, stock, description: null, isActive: true, imageUrl: null, images: [],
+    flavor: null, nicotineMg: null, productType: null, featured: false,
+  };
+}
+
+const PRODUCTS = [
+  product(21, 'Waka Pocket 6000 Puffs (Cereza)', 2, 175),
+  product(22, 'Waka Pocket 6000 Puffs (Menta)', 2, 175),
+  product(45, 'Gippro 600 Puffs (Grape Ice)', 2, 45),
+  product(60, 'Black Sheep Dual 40000 Puffs (Grape/Menthol)', 2, 335),
+  product(70, 'Life Pod Fit 30000 Puffs (Mint Bubblegum)', 2, 285, 0),
+  product(36, 'Batería Life Pod Eco II', 23, 185),
+  product(80, 'Esencia BTV 60ml 3mg (Grape)', 5, 165),
+];
+
+@Component({ selector: 'app-product-stub', template: 'product' })
+class ProductStubComponent {}
 
 describe('CatalogPage', () => {
-  let component: CatalogPage;
-  let fixture: ComponentFixture<CatalogPage>;
-  let catalogState: CatalogStateService;
-  let productServiceSpy: jasmine.SpyObj<ProductService>;
-  let queryParams$: Subject<Record<string, string>>;
+  const status = signal<CatalogStatus>('ready');
+  const promotionsFailed = signal(false);
+  let store: Record<string, unknown> & { ensureFresh: jasmine.Spy; retry: jasmine.Spy };
+  let harness: RouterTestingHarness;
+  let router: Router;
+
+  const el = (): HTMLElement => harness.routeNativeElement!;
+  const cardNames = () => Array.from(el().querySelectorAll('app-model-card .card__name')).map(n => n.textContent?.trim());
+  const open = async (url: string) => {
+    await harness.navigateByUrl(url);
+    harness.detectChanges();
+  };
 
   beforeEach(async () => {
-    queryParams$ = new Subject<Record<string, string>>();
-
-    productServiceSpy = jasmine.createSpyObj('ProductService', ['getProducts']);
-    productServiceSpy.getProducts.and.returnValue(of([MOCK_PRODUCT as Product]));
-
-    const categoryServiceSpy = jasmine.createSpyObj('CategoryService', ['getCategories']);
-    categoryServiceSpy.getCategories.and.returnValue(of([]));
-
-    await TestBed.configureTestingModule({
-      declarations: [CatalogPage],
-      imports: [IonicModule.forRoot(), TranslateModule.forRoot(), CoreModule],
+    status.set('ready');
+    promotionsFailed.set(false);
+    store = {
+      status,
+      promotionsFailed,
+      models: computed(() => buildModelViews(groupByModel(PRODUCTS), { prices: null, kits: [] }, PRODUCTS)),
+      ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
+      retry: jasmine.createSpy('retry').and.resolveTo(),
+    };
+    TestBed.configureTestingModule({
+      imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
       providers: [
-        CatalogStateService,
-        { provide: ProductService, useValue: productServiceSpy },
-        { provide: CategoryService, useValue: categoryServiceSpy },
-        { provide: ActivatedRoute, useValue: { queryParams: queryParams$.asObservable() } },
+        provideRouter([
+          { path: 'catalog', component: CatalogPage },
+          { path: 'product/:id', component: ProductStubComponent },
+        ]),
+        { provide: CatalogStore, useValue: store },
+        {
+          provide: CategoryService,
+          useValue: { getCategories: () => of([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }]) },
+        },
+        { provide: CartService, useValue: { totalItemCount$: new BehaviorSubject(0) } },
+        { provide: StoreHoursService, useValue: { isOpen: () => of(true), getClosedMessage: () => of(null) } },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+    });
+    harness = await RouterTestingHarness.create();
+    router = TestBed.inject(Router);
   });
 
-  afterEach(() => {
-    fixture?.destroy();
+  it('a category shows its available models, its description and the count', async () => {
+    await open('/catalog?categoryId=2');
+    // Recommended: more variants in stock first (Waka Pocket has 2), then by name.
+    expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs', 'Black Sheep Dual 40000 Puffs', 'Gippro 600 Puffs']);
+    expect(el().querySelector('.catalog__description')?.textContent).toContain('catalog.description.2');
+    expect(el().querySelector('.catalog__count')?.textContent).toContain('catalog.count.available.many');
   });
 
-  // CatalogStateService's constructor subscribes to a debounceTime(300)
-  // pipeline (see catalog-state.service.spec.ts). That timer must be
-  // scheduled inside the same fakeAsync zone that later calls tick(), so
-  // fixture creation (which instantiates the service via DI) happens inside
-  // each fakeAsync test instead of this plain beforeEach.
-  function createFixture(): void {
-    fixture = TestBed.createComponent(CatalogPage);
-    component = fixture.componentInstance;
-    catalogState = TestBed.inject(CatalogStateService);
-  }
+  it('without a category (or with one that does not exist): the whole catalog', async () => {
+    await open('/catalog');
+    expect(cardNames().length).toBe(5);
+    expect(el().querySelector('.catalog__title')?.textContent).toContain('catalog.allTitle');
+    await open('/catalog?categoryId=999');
+    expect(cardNames().length).toBe(5);
+  });
 
-  it('creates the component', fakeAsync(() => {
-    createFixture();
-    fixture.detectChanges();
-    tick(400);
-    expect(component).toBeTruthy();
-  }));
+  it('filters and sort come from the address; badly written values are ignored', async () => {
+    await open('/catalog?categoryId=2&brand=waka,nope&flavor=salty&max=abc&sort=price-asc');
+    expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs']);
+    await open('/catalog?categoryId=2&sort=price-asc&soldout=1');
+    expect(cardNames()).toEqual(['Gippro 600 Puffs', 'Waka Pocket 6000 Puffs', 'Black Sheep Dual 40000 Puffs', 'Life Pod Fit 30000 Puffs']);
+  });
 
-  it('clears a previous search when the URL stops carrying a search param (hero banner -> header catalog icon)', fakeAsync(() => {
-    createFixture();
-    spyOn(catalogState, 'setSearch').and.callThrough();
-    spyOn(catalogState, 'clearSearch').and.callThrough();
+  it('a chip removes its filter (address replaced, not added to the history)', async () => {
+    await open('/catalog?categoryId=2&brand=waka&puffs=up-to-5000');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const chips = el().querySelectorAll('.catalog__chip');
+    expect(chips.length).toBe(2);
+    (chips[0] as HTMLButtonElement).click();
+    const [, extras] = navigate.calls.mostRecent().args;
+    expect(extras?.replaceUrl).toBeTrue();
+    expect(extras?.queryParams).toEqual(jasmine.objectContaining({ categoryId: '2', puffs: null, brand: 'waka' }));
+  });
 
-    fixture.detectChanges(); // ngOnInit subscribes to queryParams
-    tick(400);
-    productServiceSpy.getProducts.calls.reset();
-
-    // Click on hero banner -> /catalog?search=Life+Pod+Eco+II
-    queryParams$.next({ search: 'Life Pod Eco II' });
-    tick(400);
-
-    expect(catalogState.setSearch).toHaveBeenCalledWith('Life Pod Eco II');
-    expect(catalogState.clearSearch).not.toHaveBeenCalled();
-    expect(productServiceSpy.getProducts).toHaveBeenCalledWith(
-      jasmine.objectContaining({ searchTerm: 'Life Pod Eco II' }),
-      jasmine.anything(),
-      jasmine.anything(),
-      jasmine.anything()
+  it('"Limpiar todo" keeps the category and the sort', async () => {
+    await open('/catalog?categoryId=2&brand=waka&sort=price-desc');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    (el().querySelector('.catalog__clear') as HTMLButtonElement).click();
+    expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(
+      jasmine.objectContaining({ categoryId: '2', brand: null, sort: 'price-desc' }),
     );
+  });
 
-    // Click on header catalog icon -> /catalog (no query params at all)
-    queryParams$.next({});
-    tick(400);
+  it('an active filter with 0 results can still be removed', async () => {
+    await open('/catalog?categoryId=23&brand=waka');
+    expect(cardNames()).toEqual([]);
+    expect(el().querySelector('.catalog__empty h2')?.textContent).toContain('catalog.noResults');
+    expect(el().querySelectorAll('.catalog__chip').length).toBe(1);
+  });
 
-    expect(catalogState.clearSearch).toHaveBeenCalled();
-    expect(catalogState.currentFilters.categoryId).toBeUndefined();
-    expect(productServiceSpy.getProducts).toHaveBeenCalledWith(
-      jasmine.objectContaining({ searchTerm: undefined }),
-      jasmine.anything(),
-      jasmine.anything(),
-      jasmine.anything()
-    );
-  }));
+  it('the sort list changes the address', async () => {
+    await open('/catalog?categoryId=2');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const select = el().querySelector('.catalog__sort select') as HTMLSelectElement;
+    select.value = 'puffs';
+    select.dispatchEvent(new Event('change'));
+    expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({ sort: 'puffs' }));
+  });
 
-  it('removes a previous category filter when the URL stops carrying categoryId', fakeAsync(() => {
-    createFixture();
-    spyOn(catalogState, 'removeFilter').and.callThrough();
+  it('loading, error with "Reintentar" and the promotions notice', async () => {
+    status.set('loading');
+    await open('/catalog?categoryId=2');
+    expect(el().querySelectorAll('.catalog__skeleton').length).toBe(8);
+    status.set('error');
+    harness.detectChanges();
+    (el().querySelector('.catalog__empty button') as HTMLButtonElement).click();
+    expect(store.retry).toHaveBeenCalled();
+    status.set('ready');
+    promotionsFailed.set(true);
+    harness.detectChanges();
+    expect(el().querySelector('.catalog-notice')?.textContent).toContain('catalog.promotionsFailed');
+  });
 
-    fixture.detectChanges();
-    tick(400);
+  it('the phone filter screen opens, and closes with Escape', async () => {
+    await open('/catalog?categoryId=2');
+    (el().querySelector('.catalog__filters-button') as HTMLButtonElement).click();
+    harness.detectChanges();
+    const sheet = el().querySelector('.sheet') as HTMLElement;
+    expect(sheet.getAttribute('role')).toBe('dialog');
+    sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    harness.detectChanges();
+    expect(el().querySelector('.sheet')).toBeNull();
+  });
 
-    queryParams$.next({ categoryId: '3' });
-    tick(400);
-    expect(catalogState.currentFilters.categoryId).toBe(3);
+  it('/catalog?search= shows the search results', async () => {
+    await open('/catalog?search=uva');
+    expect(el().querySelector('app-search-results')).not.toBeNull();
+    const names = Array.from(el().querySelectorAll('.results__name')).map(n => n.textContent?.trim());
+    expect(names).toEqual(['Gippro 600 Puffs', 'Black Sheep Dual 40000 Puffs', 'Esencia BTV 60ml 3mg']);
+  });
 
-    queryParams$.next({});
-    tick(400);
-
-    expect(catalogState.removeFilter).toHaveBeenCalledWith('categoryId');
-    expect(catalogState.currentFilters.categoryId).toBeUndefined();
-  }));
+  it('reads old data again when the page opens', async () => {
+    await open('/catalog');
+    harness.routeDebugElement!.componentInstance.ionViewWillEnter();
+    expect(store.ensureFresh).toHaveBeenCalled();
+  });
 });

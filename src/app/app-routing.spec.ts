@@ -15,7 +15,7 @@ class RouteProbeComponent {
 const probeRoutes: Routes = pageRoutes.map((route): Route => {
   if (route.redirectTo !== undefined) return route;
   const { loadChildren: _children, loadComponent: _component, ...rest } = route;
-  const name = route.loadComponent ? 'coming-soon' : `page:${route.path}`;
+  const name = route.data?.['sectionKey'] ? 'coming-soon' : `page:${route.path}`;
   return { ...rest, component: RouteProbeComponent, data: { ...route.data, probe: name } };
 });
 

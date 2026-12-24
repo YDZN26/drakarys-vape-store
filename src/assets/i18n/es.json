@@ -65,7 +65,71 @@
     },
     "kitNotice": "Entra en el kit {{name}} · {{price}}",
     "partialPromotion": "Algunas opciones en promoción",
-    "soldOut": "Agotado por ahora"
+    "soldOut": "Agotado por ahora",
+    "allTitle": "Todo el catálogo",
+    "allShort": "Todo",
+    "description": {
+      "2": "Listos para usar. Cuando se acaban, los cambias por otro."
+    },
+    "promotionsFailed": "No pudimos cargar las promociones. Algunos precios pueden ser menores.",
+    "loadError": "No pudimos cargar el catálogo",
+    "noResults": "Ningún modelo cumple estos filtros",
+    "clearFilters": "Limpiar filtros",
+    "count": {
+      "available": {
+        "one": "{{count}} modelo disponible",
+        "many": "{{count}} modelos disponibles"
+      },
+      "models": {
+        "one": "{{count}} modelo",
+        "many": "{{count}} modelos"
+      }
+    },
+    "duration": {
+      "up-to-5000": "Hasta 5.000",
+      "6000-12000": "6.000 a 12.000",
+      "13000-28000": "13.000 a 28.000",
+      "30000-plus": "30.000 o más"
+    },
+    "flavor": {
+      "fruity": "Frutales",
+      "ice": "Helados",
+      "menthol": "Mentolados",
+      "bubblegum": "Chicle",
+      "drink": "Bebidas"
+    },
+    "sort": {
+      "label": "Orden",
+      "recommended": "Recomendados",
+      "flavors": "Más sabores",
+      "price-asc": "Menor precio",
+      "price-desc": "Mayor precio",
+      "puffs": "Más puffs"
+    },
+    "filters": {
+      "label": "Filtros",
+      "title": "Filtros",
+      "open": "Marca y precio",
+      "close": "Cerrar filtros",
+      "clear": "Limpiar",
+      "see": "Ver {{count}} modelos",
+      "duration": "¿Cuánto quieres que dure?",
+      "durationShort": "Duración",
+      "brand": "Marca",
+      "flavor": "Sabor",
+      "price": "Precio máximo",
+      "priceValue": "Hasta {{price}}",
+      "show": "Mostrar",
+      "promotion": "Solo con promoción",
+      "soldOut": "Incluir agotados",
+      "allBrands": "Ver todas",
+      "fewerBrands": "Ver menos"
+    },
+    "chips": {
+      "label": "Filtros activos",
+      "remove": "Quitar filtro {{name}}",
+      "clearAll": "Limpiar todo"
+    }
   },
   "cart": {
     "title": "Mi Carrito",
@@ -289,7 +353,19 @@
     "soldOutBadge": "Agotado por ahora",
     "soldOutText": "“{{term}}” está agotado por ahora. Pregúntanos por WhatsApp cuándo vuelve.",
     "seeAll": "Ver los {{count}} resultados",
-    "andMore": "{{list}} y {{count}} más"
+    "andMore": "{{list}} y {{count}} más",
+    "results": {
+      "title": "Resultados de “{{term}}”",
+      "more": "Ver más modelos",
+      "withFlavor": {
+        "one": "{{count}} modelo tiene ese sabor",
+        "many": "{{count}} modelos tienen ese sabor"
+      },
+      "models": {
+        "one": "{{count}} modelo",
+        "many": "{{count}} modelos"
+      }
+    }
   },
   "header": {
     "back": "Volver",

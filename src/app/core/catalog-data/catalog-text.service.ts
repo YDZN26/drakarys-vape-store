@@ -22,6 +22,12 @@ export class CatalogTextService {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
 
+  /** Any text by key, in the current language (read from templates and computed values). */
+  translateKey(key: string, params?: object): string {
+    this.language.lang();
+    return this.translate.instant(key, params);
+  }
+
   /** "6.000 puffs". */
   puffs(model: ModelView): string | null {
     return model.duration ? this.translate.instant('catalog.puffs', { count: formatCount(model.duration, this.language.lang()) }) : null;

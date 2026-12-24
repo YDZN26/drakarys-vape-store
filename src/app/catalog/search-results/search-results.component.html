@@ -1,0 +1,54 @@
+@let r = result();
+<div class="results">
+  <div class="results__head">
+    <h1 class="dk-title results__title">{{ 'search.results.title' | translate: { term: term() } }}</h1>
+    @if (r.hits.length) {
+      <p class="results__count" aria-live="polite">{{ countText() }}</p>
+    }
+  </div>
+
+  @if (r.similar) {
+    <p class="results__notice">{{ 'search.similar' | translate }}</p>
+  }
+  @if (r.soldOutOnly) {
+    <p class="results__notice">{{ 'search.soldOutText' | translate: { term: term() } }}</p>
+  }
+
+  @if (r.hits.length) {
+    <ul class="results__list">
+      @for (hit of hits(); track hit.model.key) {
+        <li>
+          <a class="results__item" [routerLink]="['/product', hit.productId]">
+            @if (hit.model.photo) {
+              <img class="results__img" [src]="hit.model.photo" alt="" loading="lazy" decoding="async" />
+            } @else {
+              <span class="results__no-photo" aria-hidden="true">{{ initials(hit.model.name) }}</span>
+            }
+            <span class="results__text">
+              <strong class="results__name">{{ hit.model.name | productName }}</strong>
+              @if (line(hit); as info) {
+                <span class="results__info">{{ info }}</span>
+              }
+              @if (!hit.model.available) {
+                <span class="results__badge">{{ 'search.soldOutBadge' | translate }}</span>
+              }
+              <app-price class="results__price" [amount]="hit.model.price" [from]="hit.model.from" [was]="hit.model.was"></app-price>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+    @if (hasMore()) {
+      <button type="button" class="results__more" (click)="showMore()">{{ 'search.results.more' | translate }}</button>
+    }
+    @if (r.soldOutOnly) {
+      <button type="button" class="dk-btn results__whatsapp" (click)="askOnWhatsApp()">{{ 'search.askWhatsApp' | translate }}</button>
+    }
+  } @else {
+    <div class="results__none">
+      <h2 class="dk-title">{{ 'search.notFoundTitle' | translate }}</h2>
+      <p>{{ 'search.notFoundText' | translate: { term: term() } }}</p>
+      <button type="button" class="dk-btn" (click)="askOnWhatsApp()">{{ 'search.askWhatsApp' | translate }}</button>
+    </div>
+  }
+</div>

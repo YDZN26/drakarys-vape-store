@@ -146,3 +146,17 @@
     color: var(--dk-on-dark);
   }
 }
+
+// ── Phone / computer only (breakpoint 1023 / 1024 px, spec 09 9.21) ─────────
+
+.dk-phone-only {
+  @media (min-width: 1024px) {
+    display: none !important;
+  }
+}
+
+.dk-desktop-only {
+  @media (max-width: 1023px) {
+    display: none !important;
+  }
+}

@@ -65,7 +65,71 @@
     },
     "kitNotice": "Part of the {{name}} · {{price}}",
     "partialPromotion": "Some options on sale",
-    "soldOut": "Sold out for now"
+    "soldOut": "Sold out for now",
+    "allTitle": "Whole catalog",
+    "allShort": "All",
+    "description": {
+      "2": "Ready to use. When they run out, you swap them for a new one."
+    },
+    "promotionsFailed": "We couldn't load the promotions. Some prices may be lower.",
+    "loadError": "We couldn't load the catalog",
+    "noResults": "No model matches these filters",
+    "clearFilters": "Clear filters",
+    "count": {
+      "available": {
+        "one": "{{count}} model available",
+        "many": "{{count}} models available"
+      },
+      "models": {
+        "one": "{{count}} model",
+        "many": "{{count}} models"
+      }
+    },
+    "duration": {
+      "up-to-5000": "Up to 5,000",
+      "6000-12000": "6,000 to 12,000",
+      "13000-28000": "13,000 to 28,000",
+      "30000-plus": "30,000 or more"
+    },
+    "flavor": {
+      "fruity": "Fruity",
+      "ice": "Iced",
+      "menthol": "Menthol",
+      "bubblegum": "Bubblegum",
+      "drink": "Drinks"
+    },
+    "sort": {
+      "label": "Sort",
+      "recommended": "Recommended",
+      "flavors": "Most flavors",
+      "price-asc": "Lowest price",
+      "price-desc": "Highest price",
+      "puffs": "Most puffs"
+    },
+    "filters": {
+      "label": "Filters",
+      "title": "Filters",
+      "open": "Brand and price",
+      "close": "Close filters",
+      "clear": "Clear",
+      "see": "See {{count}} models",
+      "duration": "How long should it last?",
+      "durationShort": "Duration",
+      "brand": "Brand",
+      "flavor": "Flavor",
+      "price": "Highest price",
+      "priceValue": "Up to {{price}}",
+      "show": "Show",
+      "promotion": "On sale only",
+      "soldOut": "Include sold out",
+      "allBrands": "See all",
+      "fewerBrands": "See fewer"
+    },
+    "chips": {
+      "label": "Active filters",
+      "remove": "Remove filter {{name}}",
+      "clearAll": "Clear all"
+    }
   },
   "cart": {
     "title": "My Cart",
@@ -289,7 +353,19 @@
     "soldOutBadge": "Sold out for now",
     "soldOutText": "“{{term}}” is sold out for now. Ask us on WhatsApp when it comes back.",
     "seeAll": "See all {{count}} results",
-    "andMore": "{{list}} and {{count}} more"
+    "andMore": "{{list}} and {{count}} more",
+    "results": {
+      "title": "Results for “{{term}}”",
+      "more": "See more models",
+      "withFlavor": {
+        "one": "{{count}} model has that flavor",
+        "many": "{{count}} models have that flavor"
+      },
+      "models": {
+        "one": "{{count}} model",
+        "many": "{{count}} models"
+      }
+    }
   },
   "header": {
     "back": "Back",

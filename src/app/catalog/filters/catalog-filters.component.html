@@ -1,0 +1,102 @@
+@let f = facets();
+@let active = filters();
+<div class="filters">
+  @if (has('duration')) {
+    <fieldset class="filters__group">
+      <legend class="filters__legend">{{ 'catalog.filters.duration' | translate }}</legend>
+      <div class="filters__durations">
+        @for (option of f.durations; track option.value) {
+          <button
+            type="button"
+            class="filters__duration"
+            [attr.aria-pressed]="option.active"
+            (click)="toggleDuration(option.value)"
+          >
+            <span>
+              {{ 'catalog.duration.' + option.value | translate }}
+              @if (puffsInLabel()) {
+                puffs
+              }
+            </span>
+            <span class="filters__count">{{ option.count }}</span>
+          </button>
+        }
+      </div>
+    </fieldset>
+  }
+
+  @if (has('brand')) {
+    <fieldset class="filters__group">
+      <legend class="filters__legend">{{ 'catalog.filters.brand' | translate }}</legend>
+      @for (option of brands(); track option.value) {
+        <label class="filters__check">
+          <input type="checkbox" [checked]="option.active" (change)="toggleBrand(option.value)" />
+          <span class="filters__check-text">{{ option.value }}</span>
+          <span class="filters__count">{{ option.count }}</span>
+        </label>
+      }
+      @if (hasMoreBrands()) {
+        <button type="button" class="filters__more" [attr.aria-expanded]="allBrands()" (click)="allBrands.set(!allBrands())">
+          {{ (allBrands() ? 'catalog.filters.fewerBrands' : 'catalog.filters.allBrands') | translate }}
+        </button>
+      }
+    </fieldset>
+  }
+
+  @if (has('flavor')) {
+    <fieldset class="filters__group">
+      <legend class="filters__legend">{{ 'catalog.filters.flavor' | translate }}</legend>
+      @for (option of f.flavors; track option.value) {
+        <label class="filters__check">
+          <input type="checkbox" [checked]="option.active" (change)="toggleFlavor(option.value)" />
+          <span class="filters__check-text">{{ 'catalog.flavor.' + option.value | translate }}</span>
+          <span class="filters__count">{{ option.count }}</span>
+        </label>
+      }
+    </fieldset>
+  }
+
+  @if (has('price') && f.price; as price) {
+    <fieldset class="filters__group">
+      <legend class="filters__legend">{{ 'catalog.filters.price' | translate }}</legend>
+      <label class="filters__price-value" [for]="idPrefix() + '-price'">
+        {{ 'catalog.filters.priceValue' | translate: { price: bs(priceValue()) } }}
+      </label>
+      <input
+        class="filters__range"
+        type="range"
+        [id]="idPrefix() + '-price'"
+        [min]="price.min"
+        [max]="price.max"
+        step="1"
+        [value]="priceValue()"
+        [attr.aria-valuetext]="bs(priceValue())"
+        (input)="movePrice($any($event.target).value)"
+        (change)="setPrice($any($event.target).value)"
+      />
+      <div class="filters__range-limits" aria-hidden="true">
+        <span>{{ bs(price.min) }}</span><span>{{ bs(price.max) }}</span>
+      </div>
+    </fieldset>
+  }
+
+  @if (has('show')) {
+    <fieldset class="filters__group">
+      <legend class="filters__legend">{{ 'catalog.filters.show' | translate }}</legend>
+      @if (f.show.promotion) {
+        <label class="filters__check">
+          <input type="checkbox" [checked]="active.promotion" (change)="togglePromotion()" />
+          <span class="filters__check-text">{{ 'catalog.filters.promotion' | translate }}</span>
+          <span class="filters__count">{{ f.promotionCount }}</span>
+        </label>
+      }
+      @if (f.show.soldOut) {
+        <label class="filters__check">
+          <input type="checkbox" [checked]="active.soldOut" (change)="toggleSoldOut()" />
+          <span class="filters__check-text">{{ 'catalog.filters.soldOut' | translate }}</span>
+          <span class="filters__count">{{ f.soldOutCount }}</span>
+        </label>
+      }
+    </fieldset>
+  }
+</div>

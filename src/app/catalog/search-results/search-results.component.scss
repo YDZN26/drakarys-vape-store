@@ -1,0 +1,151 @@
+// Results list from ResultadosWeb / ResultadosMovil (spec 09).
+
+:host {
+  display: block;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.results__head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.results__title {
+  font-size: 38px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+
+  @media (min-width: 1024px) {
+    font-size: 52px;
+  }
+}
+
+.results__count {
+  margin: 0;
+  color: var(--dk-text-2);
+}
+
+.results__notice {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--dk-radius);
+  background: var(--dk-notice);
+}
+
+.results__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  }
+}
+
+.results__item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--dk-card);
+  color: var(--dk-text);
+  text-decoration: none;
+
+  &:hover .results__name {
+    text-decoration: underline;
+  }
+}
+
+.results__img,
+.results__no-photo {
+  flex: none;
+  width: 84px;
+  height: 96px;
+}
+
+.results__img {
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.results__no-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--dk-radius);
+  background: var(--dk-no-photo);
+  color: var(--dk-yellow);
+  font-family: var(--dk-font-title);
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.results__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.results__name {
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.results__info {
+  font-size: 15px;
+  color: var(--dk-text-2);
+}
+
+.results__badge {
+  align-self: flex-start;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--dk-surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.results__price {
+  font-size: 19px;
+}
+
+.results__more {
+  align-self: center;
+  height: 48px;
+  padding: 0 24px;
+  border: 1px solid var(--dk-border-strong);
+  border-radius: var(--dk-radius);
+  background: var(--dk-surface);
+  color: var(--dk-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.results__whatsapp {
+  align-self: flex-start;
+}
+
+.results__none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+
+  p {
+    margin: 0;
+  }
+}
