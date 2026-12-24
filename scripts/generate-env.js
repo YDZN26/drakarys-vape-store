@@ -82,6 +82,19 @@ function generateEnv() {
   const indexOutput = indexTemplate.replace('<!-- GA_SCRIPT_PLACEHOLDER -->', gaScript);
   fs.writeFileSync(indexGeneratedPath, indexOutput);
   console.log(`[generate-env] Wrote ${path.relative(process.cwd(), indexGeneratedPath)}`);
+
+  // Netlify test versions (deploy previews and branch deploys) must not appear in Google.
+  // Netlify sets CONTEXT during its builds; only there src/_headers is written, and
+  // angular.json copies it to the published folder. The real site (CONTEXT=production)
+  // and local builds never get it.
+  const headersPath = path.join(__dirname, '..', 'src', '_headers');
+  const context = process.env['CONTEXT'] || '';
+  if (context && context !== 'production') {
+    fs.writeFileSync(headersPath, '/*\n  X-Robots-Tag: noindex, nofollow\n');
+    console.log(`[generate-env] Wrote src/_headers (noindex for the "${context}" test version)`);
+  } else if (fs.existsSync(headersPath)) {
+    fs.rmSync(headersPath);
+  }
 }
 
 if (require.main === module) {

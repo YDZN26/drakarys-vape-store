@@ -14,6 +14,7 @@ import {
 import { AgeGateService } from './core/age-gate/age-gate.service';
 import { SearchPanelService } from './core/search-panel/search-panel.service';
 import { LanguageService } from './core/services/language.service';
+import { StaleVersionService } from './core/stale-version/stale-version.service';
 
 /** State of the search panel download (it is not part of the initial bundle). */
 type SearchPanelLoad = 'idle' | 'loading' | 'failed' | 'ready';
@@ -29,6 +30,8 @@ export class AppComponent implements OnInit {
   /** The age check itself is opened by ageGuard; the template only makes the page inert. */
   readonly ageGate = inject(AgeGateService);
   readonly searchPanel = inject(SearchPanelService);
+  /** Reopens the address if a tab kept from an older version cannot load a page. */
+  private readonly staleVersion = inject(StaleVersionService);
 
   readonly pageInert = computed(() => this.ageGate.pending() || this.searchPanel.isOpen());
 
