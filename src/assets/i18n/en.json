@@ -475,6 +475,6 @@
   },
   "storeClosed": {
     "title": "The store is closed right now",
-    "body": "You can still send your order. We reply {{hours}}."
+    "body": "You can still send your order. We reply {{hours}}"
   }
 }

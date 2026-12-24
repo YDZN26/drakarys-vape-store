@@ -38,7 +38,7 @@ describe('store hours (spec 09, 9.61)', () => {
     }
   });
 
-  it('the hours text comes from store-info', () => {
+  it('the hours text comes from store-info (the English one ends in "p.m.": no second period)', () => {
     expect(hoursText('es')).toBe('de lunes a sábado, de 10:30 a 21:00');
     expect(hoursText('en')).toBe('Monday to Saturday, 10:30 a.m. to 9:00 p.m.');
     expect(hoursText('es', { days: [1, 3, 5], opens: '09:00', closes: '18:30', utcOffsetMinutes: -240 })).toBe(

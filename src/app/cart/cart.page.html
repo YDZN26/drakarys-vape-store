@@ -58,7 +58,8 @@
                   @for (item of items(); track item.product.id) {
                     @let name = nameParts(item);
                     <li class="cart-line" [class.cart-line--sold-out]="item.soldOut">
-                      <a class="cart-line__photo" [routerLink]="['/product', item.product.id]" [attr.aria-label]="name.title">
+                      <!-- The photo repeats the name link: out of the keyboard order and hidden from screen readers. -->
+                      <a class="cart-line__photo" [routerLink]="['/product', item.product.id]" tabindex="-1" aria-hidden="true">
                         @if (photo(item); as src) {
                           <img [src]="src" alt="" loading="lazy" />
                         } @else {
