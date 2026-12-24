@@ -1,45 +1,180 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, computed, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Meta, Title } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { IonicModule } from '@ionic/angular';
-import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
-
-import { HomePage } from './home.page';
-import { CoreModule } from '../core/core.module';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { BehaviorSubject, of } from 'rxjs';
 import { CategoryService } from '../catalog/services/category.service';
-import { ProductService } from '../catalog/services/product.service';
+import { CartService } from '../core/cart/cart.service';
+import { CatalogStatus, CatalogStore } from '../core/catalog-data/catalog-store.service';
+import { NOW, PRODUCTS, PROMOTIONS, catalogOf, product } from '../core/catalog-data/testing/phase6.fixture';
+import { Promotion } from '../core/pricing/promotion.model';
+import { LanguageService } from '../core/services/language.service';
+import { StoreHoursService } from '../core/store-hours/store-hours.service';
+import { HomePage } from './home.page';
+
+@Component({ selector: 'app-stub', template: 'stub' })
+class StubComponent {}
+
+const CATEGORIES = [
+  { id: 2, name: 'Desechable' },
+  { id: 23, name: 'Cartuchos y baterías' },
+  { id: 1, name: 'Recargable' },
+  { id: 5, name: 'Esencia' },
+];
 
 describe('HomePage', () => {
-  let component: HomePage;
-  let fixture: ComponentFixture<HomePage>;
-  let categoryServiceSpy: jasmine.SpyObj<CategoryService>;
-  let productServiceSpy: jasmine.SpyObj<ProductService>;
+  const status = signal<CatalogStatus>('ready');
+  const promotionsFailed = signal(false);
+  let catalog = catalogOf();
+  let harness: RouterTestingHarness;
 
-  beforeEach(async () => {
-    categoryServiceSpy = jasmine.createSpyObj('CategoryService', ['getCategories']);
-    productServiceSpy = jasmine.createSpyObj('ProductService', ['getProducts']);
+  const el = (): HTMLElement => harness.routeNativeElement!;
+  const texts = (selector: string) => Array.from(el().querySelectorAll(selector)).map(n => n.textContent?.replace(/\s+/g, ' ').trim());
+  const open = async () => {
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/home');
+    harness.detectChanges();
+  };
 
-    categoryServiceSpy.getCategories.and.returnValue(of([]));
-    productServiceSpy.getProducts.and.returnValue(of([]));
-
-    await TestBed.configureTestingModule({
-      declarations: [HomePage],
-      imports: [IonicModule.forRoot(), TranslateModule.forRoot(), CoreModule],
+  function setUp(products = PRODUCTS, promotions: Promotion[] = PROMOTIONS) {
+    catalog = catalogOf(products, promotions);
+    status.set('ready');
+    promotionsFailed.set(false);
+    TestBed.configureTestingModule({
+      imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
       providers: [
-        provideRouter([]),
-        { provide: CategoryService, useValue: categoryServiceSpy },
-        { provide: ProductService, useValue: productServiceSpy },
+        provideRouter([
+          { path: 'home', component: HomePage },
+          { path: '**', component: StubComponent },
+        ]),
+        {
+          provide: CatalogStore,
+          useValue: {
+            status,
+            promotionsFailed,
+            products: signal(catalog.products),
+            models: computed(() => catalog.models),
+            catalogPricing: () => catalog.pricing,
+            priceItems: catalog.priceItems,
+            clock: () => NOW.getTime(),
+            ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
+            retry: jasmine.createSpy('retry').and.resolveTo(),
+          },
+        },
+        { provide: CategoryService, useValue: { getCategories: () => of(CATEGORIES) } },
+        { provide: CartService, useValue: { totalItemCount$: new BehaviorSubject(0) } },
+        { provide: StoreHoursService, useValue: { open: signal(true) } },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+    });
+  }
 
-    fixture = TestBed.createComponent(HomePage);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  it('cover: the Eco II cartridge with its available flavors and its link', async () => {
+    setUp();
+    await open();
+    expect(el().querySelector('h1')?.textContent).toContain('home.cover.title.many');
+    const link = el().querySelector('.home-cover__btn') as HTMLAnchorElement;
+    expect(link.getAttribute('href')).toBe('/product/38');
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('cover: without Eco II flavors it shows the first available featured model', async () => {
+    setUp(PRODUCTS.filter(p => !p.name.startsWith('Cartucho Life Pod Eco II')));
+    await open();
+    const link = el().querySelector('.home-cover__btn') as HTMLAnchorElement;
+    expect(['/product/617', '/product/690']).toContain(link.getAttribute('href')!);
+    expect(el().querySelector('h1')?.textContent).not.toContain('home.cover.title');
+  });
+
+  it('timed strip: the dated offer, with the same text as card and product', async () => {
+    setUp();
+    await open();
+    expect(texts('.home-strip__label')).toEqual(['home.strip.title']);
+    expect(texts('.home-strip__tag')).toEqual(['offer.until']);
+    expect(el().querySelector('.home-strip__card')?.getAttribute('href')).toBe('/product/147');
+  });
+
+  it('categories in the database order, each with a different photo', async () => {
+    setUp();
+    await open();
+    expect(texts('.home-category__name')).toEqual(['Desechables', 'Cartuchos y baterías', 'Recargables', 'Esencias']);
+    const photos = Array.from(el().querySelectorAll('.home-category__photo img')).map(i => i.getAttribute('src'));
+    expect(new Set(photos).size).toBe(photos.length);
+    const cover = Array.from(el().querySelectorAll('.home-cover__photos img')).map(i => i.getAttribute('src'));
+    photos.forEach(p => expect(cover).not.toContain(p));
+  });
+
+  it('kits of the app, a made-up one included, link to the cartridge with its battery', async () => {
+    const relx: Promotion = {
+      id: 99, name: 'Kit Relx inventado', kind: 'kit', kitPrice: 200, mode: null, value: null, start: new Date('2026-12-01T00:00:00Z'),
+      end: null, active: true, productIds: [],
+      groups: [
+        { id: 991, name: 'Batería Relx', quantity: 1, order: 1, productIds: [900] },
+        { id: 992, name: 'Cartucho Relx', quantity: 1, order: 2, productIds: [901] },
+      ],
+    };
+    const products = [...PRODUCTS, product(900, 'Batería Relx Infinity', 150), product(901, 'Cartucho Relx Pod (Mango)', 90)];
+    setUp(products, [...PROMOTIONS, relx]);
+    await open();
+    // Home shows the first two kits; the made-up one is listed by promotionList (tested there).
+    expect(el().querySelectorAll('app-kit-offer-card').length).toBe(2);
+    const first = el().querySelector('app-kit-offer-card a') as HTMLAnchorElement;
+    expect(first.getAttribute('href')).toMatch(/^\/product\/\d+\?battery=\d+$/);
+  });
+
+  it('durations link to the disposables of that range', async () => {
+    setUp();
+    await open();
+    const links = Array.from(el().querySelectorAll('.home-duration')).map(a => a.getAttribute('href'));
+    expect(links.length).toBeGreaterThan(0);
+    links.forEach(href => expect(href).toMatch(/^\/catalog\?categoryId=2&puffs=/));
+  });
+
+  it('brands link to the catalog filtered by brand', async () => {
+    setUp();
+    await open();
+    const links = Array.from(el().querySelectorAll('.home-brand')).map(a => a.getAttribute('href'));
+    expect(links.length).toBeGreaterThan(0);
+    links.forEach(href => expect(href).toMatch(/^\/catalog\?brand=[a-z0-9-]+$/));
+  });
+
+  it('featured models of the app', async () => {
+    setUp();
+    await open();
+    expect(el().querySelectorAll('.home-featured app-model-card').length).toBe(2);
+  });
+
+  it('catalog error: message and Reintentar', async () => {
+    setUp();
+    await open();
+    status.set('error');
+    harness.detectChanges();
+    expect(el().querySelector('.home-cover')?.textContent).toContain('catalog.loadError');
+    (el().querySelector('.home-cover button') as HTMLButtonElement).click();
+    expect(TestBed.inject(CatalogStore).retry).toHaveBeenCalled();
+  });
+
+  it('promotions failed: notice with Reintentar', async () => {
+    setUp();
+    await open();
+    promotionsFailed.set(true);
+    harness.detectChanges();
+    expect(el().querySelector('.home-notice')?.textContent).toContain('catalog.promotionsFailed');
+  });
+
+  it('own title and description, again on EN / ES', async () => {
+    setUp();
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', { meta: { home: { title: 'Inicio ES', description: 'Desc ES' } } });
+    translate.setTranslation('en', { meta: { home: { title: 'Home EN', description: 'Desc EN' } } });
+    translate.use('es');
+    await open();
+    expect(TestBed.inject(Title).getTitle()).toBe('Inicio ES');
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe('Desc ES');
+    TestBed.inject(LanguageService).setLanguage('en');
+    harness.detectChanges();
+    expect(TestBed.inject(Title).getTitle()).toBe('Home EN');
+    expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe('Desc EN');
   });
 });

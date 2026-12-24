@@ -1,172 +1,266 @@
 <app-header></app-header>
 
-<ion-content [fullscreen]="true" class="dk-page home-content">
+<ion-content class="dk-page home-content">
   <div class="dk-page__main">
-
-    <!-- ════════════════════════════════════════════════════════════════════════
-         HERO BANNER
-         ════════════════════════════════════════════════════════════════════════ -->
-    <section class="hero-section">
-      <swiper-container
-        slides-per-view="1"
-        loop="true"
-        autoplay-delay="5000"
-        autoplay-disable-on-interaction="false"
-        pagination="true"
-        pagination-clickable="true"
-        class="hero-swiper"
-      >
-        <swiper-slide>
-          <a (click)="goToCatalog()" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.viewCatalogAriaLabel' | translate">
-            <picture>
-              <source media="(min-width: 768px)" srcset="assets/images/hero-banner-desktop.png">
-              <img src="assets/images/hero-banner-mobile.png" [attr.alt]="'home.hero.bannerAlt' | translate" class="hero-banner-img">
-            </picture>
-            <span class="hero-banner-cta">
-              {{ 'common.viewMore' | translate }}
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
-          </a>
-        </swiper-slide>
-
-        <swiper-slide>
-          <a (click)="goToCatalog('Life Pod Eco II')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco2AriaLabel' | translate">
-            <picture>
-              <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-2-banner-desktop.png">
-              <img src="assets/images/life-pod-eco-2-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco2BannerAlt' | translate" class="hero-banner-img">
-            </picture>
-            <span class="hero-banner-cta">
-              {{ 'common.viewMore' | translate }}
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
-          </a>
-        </swiper-slide>
-
-        <swiper-slide>
-          <a (click)="goToCatalog('Life Pod Eco III')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco3AriaLabel' | translate">
-            <picture>
-              <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-3-banner-desktop.png">
-              <img src="assets/images/life-pod-eco-3-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco3BannerAlt' | translate" class="hero-banner-img">
-            </picture>
-            <span class="hero-banner-cta">
-              {{ 'common.viewMore' | translate }}
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
-          </a>
-        </swiper-slide>
-      </swiper-container>
-    </section>
-
-    <!-- ════════════════════════════════════════════════════════════════════════
-         CATEGORY TABS + PRODUCT GRID
-         ════════════════════════════════════════════════════════════════════════ -->
-    <section class="catalog-section">
-      <div class="section-header-dark">
-        <h2>{{ 'home.catalogSection.title' | translate }}</h2>
-        <p>{{ 'home.catalogSection.subtitle' | translate }}</p>
+  <main>
+    @if (store.promotionsFailed()) {
+      <div class="home-notice" role="status">
+        <span>{{ 'catalog.promotionsFailed' | translate }}</span>
+        <button type="button" class="home-link-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
       </div>
+    }
 
-      <ion-segment
-        [value]="selectedCategory"
-        (ionChange)="onCategoryChange($event)"
-        class="category-segment"
-        scrollable="true"
-      >
-        <ion-segment-button value="ALL"><ion-label>{{ 'home.catalogSection.allCategoriesLabel' | translate }}</ion-label></ion-segment-button>
-        <ion-segment-button
-          *ngFor="let category of categories$ | async"
-          [value]="category.id"
-        ><ion-label>{{ category.name | categoryName: category.id }}</ion-label></ion-segment-button>
-      </ion-segment>
-
-      <div class="products-grid">
-        <app-product-card
-          *ngFor="let product of filteredProducts$ | async"
-          [product]="product"
-          (productTap)="goToProduct($event)"
-        ></app-product-card>
-      </div>
-
-      <div class="view-all-wrap">
-        <ion-button expand="block" fill="outline" class="view-all-btn" (click)="goToCatalog()">
-          {{ 'home.catalogSection.viewAllButton' | translate }}
-          <ion-icon slot="end" name="grid-outline"></ion-icon>
-        </ion-button>
-      </div>
-    </section>
-
-    <!-- ════════════════════════════════════════════════════════════════════════
-         DISCOVER VAPING
-         ════════════════════════════════════════════════════════════════════════ -->
-    <section class="discover-section">
-      <div class="section-header-light">
-        <h2>{{ 'home.discoverSection.title' | translate }}</h2>
-        <p>{{ 'home.discoverSection.subtitle' | translate }}</p>
-      </div>
-      <div class="discover-grid">
-        <a class="discover-card dc-1" href="https://lifepodoficial.com/eco-3/" target="_blank" rel="noopener noreferrer">
-          <img class="discover-product-img" src="assets/images/life-pod-eco-3.png" [attr.alt]="'home.discoverSection.card1ImgAlt' | translate">
-          <div class="discover-overlay">
-            <span class="discover-tag">{{ 'home.discoverSection.card1Tag' | translate }}</span>
-            <h3>{{ 'home.discoverSection.card1Title' | translate }}</h3>
-            <span class="discover-link">
-              {{ 'common.viewMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
+    <!-- Cover: the Eco II cartridge (or the first featured model), from the data. -->
+    <section class="home-cover" aria-labelledby="home-cover-title">
+      <div class="home-cover__inner">
+        @if (cover(); as c) {
+          <div class="home-cover__text">
+            <h1 class="dk-title home-cover__title" id="home-cover-title">{{ coverTitle() }}</h1>
+            <p class="home-cover__sub">{{ coverText() }}</p>
+            <a class="dk-btn home-cover__btn" [routerLink]="['/product', c.model.productId]">{{ 'home.cover.choose' | translate }}</a>
           </div>
-        </a>
-        <a class="discover-card dc-2" routerLink="/guides/first-vape">
-          <img class="discover-product-img" src="assets/images/vape-display-collection.jpg" [attr.alt]="'common.vapeCollectionImgAlt' | translate">
-          <div class="discover-overlay">
-            <span class="discover-tag">{{ 'common.guidesTag' | translate }}</span>
-            <h3>{{ 'home.discoverSection.card2Title' | translate }}</h3>
-            <span class="discover-link">
-              {{ 'common.readMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
+          <div class="home-cover__photos" aria-hidden="true">
+            @for (photo of coverPhotos(); track photo; let i = $index) {
+              <img
+                [src]="photo"
+                alt=""
+                width="200"
+                height="260"
+                decoding="async"
+                [attr.fetchpriority]="i < 2 ? 'high' : null"
+                [style.--i]="i"
+              />
+            } @empty {
+              <span class="home-cover__no-photo">{{ c.model.name | productName }}</span>
+            }
           </div>
-        </a>
-        <a class="discover-card dc-3" routerLink="/guides/salt-vs-freebase">
-          <img class="discover-product-img" src="assets/images/KingCrest.jpg" [attr.alt]="'home.discoverSection.card3ImgAlt' | translate">
-          <div class="discover-overlay">
-            <span class="discover-tag">{{ 'home.discoverSection.card3Tag' | translate }}</span>
-            <h3>{{ 'common.salesVsFreebaseTitle' | translate }}</h3>
-            <span class="discover-link">
-              {{ 'common.readMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
-            </span>
+        } @else if (store.status() === 'error') {
+          <div class="home-cover__text">
+            <h1 class="dk-title home-cover__title" id="home-cover-title">{{ 'meta.home.heading' | translate }}</h1>
+            <p class="home-cover__sub">{{ 'catalog.loadError' | translate }}</p>
+            <button type="button" class="dk-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
           </div>
-        </a>
+        } @else {
+          <div class="home-cover__text" aria-busy="true">
+            <h1 class="dk-title home-cover__title" id="home-cover-title">{{ 'meta.home.heading' | translate }}</h1>
+            <span class="home-skeleton home-skeleton--line"></span>
+            <span class="home-skeleton home-skeleton--btn"></span>
+          </div>
+        }
       </div>
     </section>
 
-    <!-- ════════════════════════════════════════════════════════════════════════
-         INFORMATIONAL CARDS
-         ════════════════════════════════════════════════════════════════════════ -->
-    <section class="info-section">
-      <div class="info-card">
-        <div class="info-icon-wrap">
-          <ion-icon name="shield-checkmark-outline"></ion-icon>
-        </div>
-        <h3>{{ 'home.infoSection.storeTitle' | translate }}</h3>
-        <p>{{ 'home.infoSection.storeText' | translate }}</p>
-      </div>
-      <div class="info-card">
-        <div class="info-icon-wrap">
-          <ion-icon name="ribbon-outline"></ion-icon>
-        </div>
-        <h3>{{ 'home.infoSection.warrantyTitle' | translate }}</h3>
-        <p>{{ 'home.infoSection.warrantyText' | translate }}</p>
-      </div>
-      <div class="info-card">
-        <div class="info-icon-wrap">
-          <ion-icon name="qr-code-outline"></ion-icon>
-        </div>
-        <h3>{{ 'home.infoSection.verificationTitle' | translate }}</h3>
-        <p>{{ 'home.infoSection.verificationText' | translate }}</p>
-      </div>
-    </section>
+    <!-- "Por tiempo limitado": the offer with an end date that ends first (9.66). -->
+    @if (strip(); as s) {
+      <section class="home-strip" aria-labelledby="home-strip-title">
+        <a class="home-strip__card" [routerLink]="['/product', s.first.product.id]">
+          @if (stripPhoto(); as photo) {
+            <img class="home-strip__photo" [src]="photo" alt="" width="96" height="96" loading="lazy" decoding="async" />
+          }
+          <span class="home-strip__text">
+            <span class="home-strip__label" id="home-strip-title">{{ 'home.strip.title' | translate }}</span>
+            <span class="home-strip__tag">{{ text.offerUntil(s.first.offer!) }}</span>
+            <strong class="home-strip__name">{{ s.first.product.name | productName }}</strong>
+            <app-price class="home-strip__price" [amount]="s.first.price" [was]="s.first.was"></app-price>
+          </span>
+        </a>
+        @if (s.count > 1) {
+          <a class="home-link" routerLink="/promotions">{{ 'home.strip.more' | translate }}</a>
+        }
+      </section>
+    }
 
+    <ul class="home-trust" role="list">
+      <li>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z" fill="none" stroke="currentColor" stroke-width="1.8" /></svg>
+        {{ 'home.trust.qr' | translate }}
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+        {{ 'home.trust.warranty' | translate }}
+      </li>
+      <li>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>
+        {{ 'home.trust.whatsapp' | translate }}
+      </li>
+      <li class="dk-desktop-only">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z" fill="none" stroke="currentColor" stroke-width="1.8" /><circle cx="12" cy="10" r="2.2" fill="currentColor" /></svg>
+        {{ 'home.trust.store' | translate }}
+      </li>
+    </ul>
+
+    <div class="home">
+      <!-- Categories in the order of the database, each with its own photo. -->
+      <section class="home-section" aria-labelledby="home-categories">
+        <h2 class="dk-title home-h2" id="home-categories">{{ 'home.categories.title' | translate }}</h2>
+        <ul class="home-categories" role="list">
+          @for (card of categoryCards(); track card.category.id) {
+            <li>
+              <a class="home-category" [routerLink]="['/catalog']" [queryParams]="{ categoryId: card.category.id }">
+                @if (card.photo) {
+                  <span class="home-category__photo"><img [src]="card.photo" alt="" width="120" height="120" loading="lazy" decoding="async" /></span>
+                } @else {
+                  <span class="home-category__no-photo" aria-hidden="true">{{ card.category.name | categoryName: card.category.id }}</span>
+                }
+                <strong class="home-category__name">{{ card.category.name | categoryName: card.category.id }}</strong>
+                @if (card.helpKey) {
+                  <span class="home-category__help">{{ 'home.categories.help.' + card.helpKey | translate }}</span>
+                }
+              </a>
+            </li>
+          } @empty {
+            @for (i of skeletons; track i) {
+              <li><span class="home-skeleton home-skeleton--card"></span></li>
+            }
+          }
+        </ul>
+      </section>
+
+      <section class="home-finder" aria-labelledby="home-finder-title">
+        <div>
+          <h2 class="dk-title home-finder__title" id="home-finder-title">{{ 'home.finder.title' | translate }}</h2>
+          <p class="home-finder__text">{{ 'home.finder.text' | translate }}</p>
+        </div>
+        <a class="dk-btn dk-btn--kit" routerLink="/finder">{{ 'home.finder.button' | translate }}</a>
+      </section>
+
+      @if (lifePod().length || sealedKit()) {
+        <section class="home-section" aria-labelledby="home-lifepod">
+          <div class="home-section__head">
+            <div>
+              <h2 class="dk-title home-h2" id="home-lifepod">{{ 'home.lifePod.title' | translate }}</h2>
+              <p class="home-section__sub">{{ 'home.lifePod.text' | translate }}</p>
+            </div>
+            <a class="home-link dk-desktop-only" routerLink="/life-pod">{{ 'home.lifePod.compare' | translate }}</a>
+          </div>
+          <ul class="home-lifepod" role="list">
+            @for (col of lifePod(); track col.label) {
+              <li>
+                <a class="home-lifepod__card" [routerLink]="['/product', col.cartridge!.productId]">
+                  <span class="home-lifepod__photos" aria-hidden="true">
+                    @if (col.battery!.photo; as photo) {
+                      <img [src]="photo" alt="" width="90" height="110" loading="lazy" decoding="async" />
+                    }
+                    @if (col.cartridge!.photo; as photo) {
+                      <img [src]="photo" alt="" width="60" height="110" loading="lazy" decoding="async" />
+                    }
+                  </span>
+                  <span class="home-lifepod__text">
+                    <strong class="dk-title home-lifepod__name">{{ col.label }}</strong>
+                    <span class="home-lifepod__info">{{ text.info(col.cartridge!) }}</span>
+                    <span class="home-lifepod__prices">{{ 'home.lifePod.prices' | translate: { battery: bs(col.batteryPrice!), cartridge: bs(col.cartridgePrice!) } }}</span>
+                  </span>
+                </a>
+              </li>
+            }
+            @if (sealedKit(); as kit) {
+              <li class="home-lifepod__kit-item">
+                <a class="home-lifepod__card home-lifepod__card--kit" [routerLink]="['/product', kit.productId]">
+                  @if (kit.photo; as photo) {
+                    <span class="home-lifepod__photos" aria-hidden="true"><img [src]="photo" alt="" width="150" height="110" loading="lazy" decoding="async" /></span>
+                  }
+                  <span class="home-lifepod__text">
+                    <strong class="dk-title home-lifepod__name">{{ 'home.sealedKit.title' | translate }}</strong>
+                    <span class="home-lifepod__info">{{ 'home.sealedKit.text' | translate }}</span>
+                    <span class="home-lifepod__see">{{ 'home.sealedKit.see' | translate: { price: bs(kit.price) } }}</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+          <a class="home-link dk-phone-only" routerLink="/life-pod">{{ 'home.lifePod.compare' | translate }}</a>
+        </section>
+      }
+
+      <div class="home-pair">
+        @if (durations().length) {
+          <section class="home-section" aria-labelledby="home-durations">
+            <h2 class="dk-title home-h2" id="home-durations">{{ 'home.durations.title' | translate }}</h2>
+            <p class="home-section__sub">{{ 'home.durations.text' | translate }}</p>
+            <ul class="home-durations" role="list">
+              @for (d of durations(); track d.key) {
+                <li>
+                  <a class="home-duration" [routerLink]="['/catalog']" [queryParams]="{ categoryId: disposablesId, puffs: d.key }">
+                    <span class="home-duration__row">
+                      <strong class="dk-title home-duration__label">{{ 'home.durations.range.' + d.key | translate }}</strong>
+                      <span class="home-duration__from">{{ 'home.durations.from' | translate: { models: modelsCount(d.count), price: bs(d.from) } }}</span>
+                    </span>
+                    <span class="home-duration__bar" aria-hidden="true"><span [style.width.%]="d.share"></span></span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (kits().length) {
+          <section class="home-section" aria-labelledby="home-kits">
+            <div class="home-section__head">
+              <h2 class="dk-title home-h2" id="home-kits">{{ 'promotions.kitsTitle' | translate }}</h2>
+              <a class="home-link" routerLink="/promotions">{{ 'home.kits.all' | translate }}</a>
+            </div>
+            <ul class="home-kits" role="list">
+              @for (k of kits().slice(0, 2); track k.promotion.id; let odd = $odd) {
+                <li><app-kit-offer-card [offer]="k" [yellow]="odd"></app-kit-offer-card></li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+
+      @if (featured().length) {
+        <section class="home-section" aria-labelledby="home-featured">
+          <div class="home-section__head">
+            <h2 class="dk-title home-h2" id="home-featured">{{ 'home.featured.title' | translate }}</h2>
+            <a class="home-link" routerLink="/catalog">{{ 'home.featured.all' | translate }}</a>
+          </div>
+          <ul class="home-featured" role="list">
+            @for (m of featured(); track m.key) {
+              <li><app-model-card [model]="m"></app-model-card></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (brands().length) {
+        <section class="home-section" aria-labelledby="home-brands">
+          <h2 class="dk-title home-h2" id="home-brands">{{ 'home.brands.title' | translate }}</h2>
+          <ul class="home-brands" role="list">
+            @for (b of brands(); track b.slug) {
+              <li>
+                <a class="home-brand" [routerLink]="['/catalog']" [queryParams]="{ brand: b.slug }">
+                  <strong class="dk-title home-brand__name">{{ b.name }}</strong>
+                  <span class="home-brand__count">{{ modelsCount(b.count) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      <div class="home-pair">
+        <section class="home-section home-howto" aria-labelledby="home-howto">
+          <h2 class="dk-title home-h2" id="home-howto">{{ 'home.howTo.title' | translate }}</h2>
+          <ol class="home-howto__steps">
+            <li>{{ 'home.howTo.step1' | translate }}</li>
+            <li>{{ 'home.howTo.step2' | translate }}</li>
+            <li>{{ 'home.howTo.step3' | translate }}</li>
+          </ol>
+        </section>
+
+        <section class="home-section" aria-labelledby="home-guides">
+          <h2 class="dk-title home-h2" id="home-guides">{{ 'home.guides.title' | translate }}</h2>
+          <ul class="home-guides" role="list">
+            <li><a class="home-link" routerLink="/guides/first-vape">{{ 'home.guides.firstVape' | translate }}</a></li>
+            <li><a class="home-link" routerLink="/guides/salt-vs-freebase">{{ 'home.guides.saltVsFreebase' | translate }}</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+  </main>
   </div>
   <app-site-footer></app-site-footer>
-
 </ion-content>
 
 <app-bottom-nav></app-bottom-nav>

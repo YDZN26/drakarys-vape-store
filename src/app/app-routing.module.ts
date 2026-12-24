@@ -16,7 +16,7 @@ export const pageRoutes: Routes = [
     path: 'home',
     // Home is created behind the (opaque, inert) age check so search engines can read it.
     data: { ageGate: AGE_GATE_OVERLAY },
-    loadChildren: () => import('./home/home.module').then(m => m.HomePageModule),
+    loadComponent: () => import('./home/home.page').then(m => m.HomePage),
   },
   {
     path: 'catalog',

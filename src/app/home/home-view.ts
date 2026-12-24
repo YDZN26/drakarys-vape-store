@@ -13,6 +13,8 @@ import { modelByName } from '../product/product-view';
 
 /** The cover: the Life Pod Eco II cartridge (spec 09, 9.65). */
 export const COVER_MODEL = 'Cartucho Life Pod Eco II 10000 Puffs';
+/** How the cover calls it: "Life Pod Eco II en 36 sabores". */
+export const COVER_LABEL = 'Life Pod Eco II';
 export const SEALED_KIT_MODEL = 'Kit Life Pod Eco III';
 
 export interface HomeCover {

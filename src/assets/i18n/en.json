@@ -235,40 +235,6 @@
     "onlyCartridge": "Yes, I only want the cartridge",
     "addTheBattery": "No, add the battery"
   },
-  "home": {
-    "hero": {
-      "viewCatalogAriaLabel": "View full catalog",
-      "bannerAlt": "Drakarys Vape Store",
-      "lifePodEco2AriaLabel": "View Life Pod Eco II in catalog",
-      "lifePodEco2BannerAlt": "Life Pod Eco II",
-      "lifePodEco3AriaLabel": "View Life Pod Eco III in catalog",
-      "lifePodEco3BannerAlt": "Life Pod Eco III"
-    },
-    "catalogSection": {
-      "title": "Our Products",
-      "subtitle": "Guaranteed quality · Prices in Bs.",
-      "allCategoriesLabel": "All",
-      "viewAllButton": "View Full Catalog"
-    },
-    "discoverSection": {
-      "title": "Discover Vaping",
-      "subtitle": "Guides, news, and trends",
-      "card1ImgAlt": "Life Pod Eco 3",
-      "card1Tag": "NEWS",
-      "card1Title": "New Life Pod Eco 3 Coming Soon to Bolivia",
-      "card2Title": "How to Get Started With Your First Vape",
-      "card3ImgAlt": "Nicotine salt and freebase e-liquid bottles from Kings Crest",
-      "card3Tag": "TRENDING"
-    },
-    "infoSection": {
-      "storeTitle": "Our Store",
-      "storeText": "Sellers and distributors of vaping and smoke shop products in Sucre since 2023.",
-      "warrantyTitle": "Warranty",
-      "warrantyText": "Our products come with a 24-hour warranty covering factory defects or malfunctions. We're not responsible for damage caused by misuse.",
-      "verificationTitle": "Product Verification",
-      "verificationText": "All our products are 100% authentic and verifiable with an official QR code."
-    }
-  },
   "footer": {
     "logoAlt": "Drakarys",
     "tagline": "Vape Store · Bolivia",
@@ -490,5 +456,125 @@
   },
   "offer": {
     "until": "{{name}}, until {{date}}"
+  },
+  "home": {
+    "cover": {
+      "title": {
+        "one": "{{model}} in {{count}} flavor",
+        "many": "{{model}} in {{count}} flavors"
+      },
+      "text": "{{puffs}}-puff cartridges at {{price}}.",
+      "choose": "Choose a flavor"
+    },
+    "strip": {
+      "title": "Limited time",
+      "more": "See promotions"
+    },
+    "trust": {
+      "qr": "Originals with QR code",
+      "warranty": "24-hour warranty",
+      "whatsapp": "Order by WhatsApp",
+      "store": "Store in Sucre"
+    },
+    "categories": {
+      "title": "What are you looking for?",
+      "help": {
+        "disposables": "Ready to use",
+        "cartridges": "Just swap the cartridge",
+        "refillables": "You fill them with e-liquid",
+        "liquids": "Freebase and nic salts",
+        "parts": "Pods, coils and cotton",
+        "tobacco": "Blunts, rolling papers and strips"
+      }
+    },
+    "finder": {
+      "title": "Not sure which one?",
+      "text": "Answer two questions and we show you options from the store.",
+      "button": "Find mine"
+    },
+    "lifePod": {
+      "title": "Life Pod: keep the battery, change the flavor",
+      "text": "You buy the battery once. Then you only change the cartridge.",
+      "prices": "Battery {{battery}}, cartridge {{cartridge}}",
+      "compare": "Compare all three"
+    },
+    "sealedKit": {
+      "title": "Eco III Kit",
+      "text": "Battery and cartridge together, no adapter.",
+      "see": "See the kit for {{price}}"
+    },
+    "durations": {
+      "title": "Disposables by how long they last",
+      "text": "More puffs, longer use.",
+      "from": "{{models}} from {{price}}",
+      "range": {
+        "up-to-5000": "Up to 5,000 puffs",
+        "6000-12000": "6,000 to 12,000 puffs",
+        "13000-28000": "13,000 to 28,000 puffs",
+        "30000-plus": "30,000 puffs or more"
+      }
+    },
+    "kits": {
+      "all": "See promotions"
+    },
+    "models": {
+      "one": "{{count}} model",
+      "many": "{{count}} models"
+    },
+    "featured": {
+      "title": "Featured",
+      "all": "See the whole catalog"
+    },
+    "brands": {
+      "title": "Shop by brand"
+    },
+    "howTo": {
+      "title": "How to buy",
+      "step1": "Choose your model and flavor.",
+      "step2": "Send your cart by WhatsApp.",
+      "step3": "We confirm the stock and arrange the delivery."
+    },
+    "guides": {
+      "title": "Guides to get started",
+      "firstVape": "How to start with your first vape",
+      "saltVsFreebase": "Nic salts or freebase: which one suits you"
+    }
+  },
+  "promotions": {
+    "kitsTitle": "Kits: battery plus cartridge",
+    "chooseFlavor": "Choose a flavor",
+    "parts": {
+      "batteryCartridge": "Battery and one cartridge",
+      "batteryCartridgePuffs": "Battery and one {{puffs}}-puff cartridge",
+      "batteryAdapterCartridge": "Battery, adapter and one cartridge",
+      "batteryAdapterCartridgePuffs": "Battery, adapter and one {{puffs}}-puff cartridge"
+    }
+  },
+  "meta": {
+    "home": {
+      "heading": "Drakarys Vape Store",
+      "title": "Drakarys Vape Store: vapes and smoke shop in Sucre",
+      "description": "Disposable vapes, Life Pod, refillables, e-liquids and smoke shop in Sucre, Bolivia. Original products, 24-hour warranty and orders by WhatsApp."
+    },
+    "promotions": {
+      "title": "Promotions | Drakarys Vape Store",
+      "description": "Battery and cartridge kits and limited-time offers at Drakarys Vape Store, Sucre. The discount is applied automatically in your cart."
+    },
+    "finder": {
+      "title": "Find yours | Drakarys Vape Store",
+      "description": "Answer two questions and we show you vapes from the store by how you want to use it and how much you want to spend."
+    },
+    "catalog": {
+      "title": "Catalog | Drakarys Vape Store",
+      "description": "Disposables, cartridges and batteries, refillables, e-liquids, spare parts and smoke shop, with prices in bolivianos. Order by WhatsApp."
+    },
+    "product": {
+      "title": "{{name}} | Drakarys Vape Store",
+      "description": "{{name}}: {{price}} at Drakarys Vape Store, Sucre. Original product, 24-hour warranty and orders by WhatsApp."
+    },
+    "lifePod": {
+      "title": "Life Pod: compare Eco Pro, Eco II and Eco III | Drakarys Vape Store",
+      "description": "Compare the three Life Pods: puffs, flavors, battery and cartridge prices, and the Eco III kit. Keep the battery and change the flavor."
+    }
   }
 }

@@ -1,0 +1,143 @@
+// Kit and price offer cards (mockups PromocionesWeb / PromocionesMovil), shared with the home.
+:host {
+  display: block;
+}
+
+.kit-offer {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border-radius: var(--dk-radius-card);
+  background: #dfe6fb;
+  color: var(--dk-text);
+
+  &--yellow {
+    background: var(--dk-yellow);
+  }
+}
+
+.kit-offer__photos {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+
+  img {
+    width: 64px;
+    height: 96px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+
+    @media (min-width: 1024px) {
+      width: 84px;
+      height: 120px;
+    }
+  }
+}
+
+.kit-offer__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.kit-offer__name {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.05;
+}
+
+.kit-offer__parts {
+  margin: 0;
+  font-size: 15px;
+}
+
+.kit-offer__price {
+  font-size: 22px;
+}
+
+.kit-offer__btn {
+  margin-top: 4px;
+  min-height: 44px;
+}
+
+.price-offer {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--dk-radius-card);
+  background: var(--dk-card);
+  color: var(--dk-text);
+  text-decoration: none;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dk-focus);
+  }
+
+  &:hover .price-offer__name {
+    text-decoration: underline;
+  }
+}
+
+.price-offer__photo,
+.price-offer__no-photo {
+  aspect-ratio: 1;
+  border-radius: var(--dk-radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.price-offer__photo {
+  background: #ffffff;
+
+  img {
+    width: 82%;
+    height: 82%;
+    object-fit: contain;
+  }
+}
+
+.price-offer__no-photo {
+  padding: 12px;
+  background: var(--dk-no-photo);
+  color: #ffffff;
+  font-family: var(--dk-font-title);
+  font-size: 22px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.price-offer__tag {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--dk-red);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+
+  &--plain {
+    background: var(--dk-yellow);
+    color: var(--dk-text);
+  }
+}
+
+.price-offer__name {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.price-offer__price {
+  font-size: 19px;
+}
