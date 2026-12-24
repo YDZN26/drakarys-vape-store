@@ -1,5 +1,5 @@
 import { Product } from '../models/product.model';
-import { fragments, matchedVariantNames, scoreText, searchCatalog } from './catalog-search';
+import { containedWordCount, fragments, matchedVariantNames, scoreText, searchCatalog } from './catalog-search';
 import { groupByModel } from './model-grouping';
 import { buildModelViews } from './model-view';
 
@@ -138,6 +138,30 @@ describe('catalog search (spec 09, 4.6 and 9.42)', () => {
       expect(lanyard.hits.map(h => h.model.name)).toEqual(['Colgantes']);
       // Gippro (Grape) is sold out: "grape" shows the models in stock only.
       expect(searchCatalog(models, 'grape').hits.some(h => h.model.name.startsWith('Gippro'))).toBeFalse();
+    });
+
+    it('last resort, as the app: words found anywhere ("parecidos"), more words first, with the notice', () => {
+      // "eco 10": "10" is not exact anywhere, so there is no exact match; "eco" is found.
+      const eco = searchCatalog(models, 'eco 10');
+      expect(eco.similar).toBeTrue();
+      expect(eco.hits.map(h => h.model.name)).toEqual(['Batería Life Pod Eco II', 'Batería Life Pod Eco III + Adaptador Eco II']);
+      // "wa cre": "wa" is a short word that is not the last one, so no exact match; both words are found in the Waka Creator models.
+      const creator = searchCatalog(models, 'wa cre');
+      expect(creator.similar).toBeTrue();
+      expect(creator.hits.slice(0, 2).map(h => h.model.name)).toEqual([
+        'Cartucho Waka Creator 15000 Puffs', 'Waka Creator Pro Kit 15000 Puffs',
+      ]);
+      // The one-letter tolerance goes before: "graape" never reaches the last resort.
+      expect(searchCatalog(models, 'graape').hits.every(h => /grape/i.test(h.matchedVariants.map(v => v.name).join() + h.model.name))).toBeTrue();
+      // Nothing anywhere: "Producto no encontrado".
+      expect(searchCatalog(models, 'iqos').hits).toEqual([]);
+    });
+
+    it('counts the words found anywhere; numbers stay exact', () => {
+      expect(containedWordCount('cre wa', 'Cartucho Waka Creator 15000 Puffs (Fresa)')).toBe(2);
+      expect(containedWordCount('eco 10', 'Batería Life Pod Eco II')).toBe(1);
+      expect(containedWordCount('eco 10000', 'Waka Smash Air 10000 Puffs (Mint Ice)')).toBe(1);
+      expect(containedWordCount('iqos', 'Waka Smash Air 10000 Puffs (Mint Ice)')).toBe(0);
     });
 
     it('an empty search finds nothing', () => {

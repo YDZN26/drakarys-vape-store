@@ -284,17 +284,73 @@ function inStock(hit: SearchHit): boolean {
  * Searches the catalog: exact matches first; only if there are none, similar ones
  * (one letter). Sold-out models appear only when nothing in stock matches.
  */
+/**
+ * How many search words appear anywhere in a text, even inside another word (the
+ * app's "parecidos"). Numbers still have to be exact.
+ */
+export function containedWordCount(search: string, text: string, options: SearchOptions = {}): number {
+  const alternatives = options.alternatives ?? searchAlternatives;
+  const target = analyzeTarget(text);
+  return analyzeQuery(search).filter(item => {
+    if (item.kind === 'number') return numberQuality(item, target, false) !== null;
+    return [item.text, ...alternatives(item.text)].some(term => {
+      const joined = fragments(term).join('');
+      return !!joined && target.joined.includes(joined);
+    });
+  }).length;
+}
+
+/**
+ * Last resort, as the app: models whose name has enough of the search words anywhere
+ * (1 word for a search of 1 or 2 words, half of them otherwise); more words first.
+ */
+function containedHits(models: readonly ModelView[], search: string, options: SearchOptions): SearchHit[] {
+  const total = analyzeQuery(search).length;
+  const minimum = total <= 2 ? 1 : Math.ceil(total / 2);
+  const hits: SearchHit[] = [];
+  for (const model of models) {
+    const counted = model.variants.map(v => ({ v, n: containedWordCount(search, v.name, options) }));
+    const best = Math.max(0, ...counted.map(c => c.n));
+    if (best < minimum) continue;
+    const byName = containedWordCount(search, model.name, options) === best;
+    const matched = byName ? [] : counted.filter(c => c.n === best).map(c => c.v);
+    const productId = byName ? model.productId : (matched.filter(isAvailable)[0] ?? matched[0]).id;
+    // Lower score is better: more words found first.
+    hits.push({ model, matchedVariants: matched, byName, productId, score: total - best });
+  }
+  return hits;
+}
+
+/**
+ * Searches the catalog, in this order: exact matches; if none, one repeated or missing
+ * letter; if none, the app's "parecidos" (words found anywhere). The last two say so.
+ * Sold-out models appear only when nothing in stock matches.
+ */
 export function searchCatalog(models: readonly ModelView[], search: string, options: SearchOptions = {}): SearchResult {
   if (!hasSearchWords(search)) return { hits: [], similar: false, soldOutOnly: false };
   let similar = false;
+  let contained = false;
   let hits = hitsFor(models, search, { ...options, similar: false });
   if (!hits.length) {
     hits = hitsFor(models, search, { ...options, similar: true });
     similar = hits.length > 0;
   }
+  if (!hits.length) {
+    hits = containedHits(models, search, options);
+    similar = contained = hits.length > 0;
+  }
   const available = hits.filter(inStock);
   const soldOutOnly = hits.length > 0 && available.length === 0;
-  return { hits: sortHits(soldOutOnly ? hits : available), similar, soldOutOnly };
+  const shown = soldOutOnly ? hits : available;
+  return { hits: contained ? sortByWords(shown) : sortHits(shown), similar, soldOutOnly };
+}
+
+/** "Parecidos": more words found first, then as the other results. */
+function sortByWords(hits: SearchHit[]): SearchHit[] {
+  return hits
+    .map((hit, i) => ({ hit, i }))
+    .sort((a, b) => a.hit.score - b.hit.score || rank(a.hit) - rank(b.hit) || a.i - b.i)
+    .map(x => x.hit);
 }
 
 /** "Grape Ice, Grape y 3 más": the matched variants, for the result line. */
