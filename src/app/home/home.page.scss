@@ -520,6 +520,16 @@ button:focus-visible {
   font-size: 15px;
 }
 
+.home-lifepod__kit {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--dk-yellow);
+  color: var(--dk-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .home-lifepod__see {
   font-weight: 700;
   text-decoration: underline;

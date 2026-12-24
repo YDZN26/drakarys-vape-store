@@ -60,7 +60,8 @@
                       @if (o.model.photo) {
                         <img [src]="o.model.photo" alt="" width="56" height="56" loading="lazy" decoding="async" />
                       } @else {
-                        <span class="finder__no-photo" aria-hidden="true"></span>
+                        <!-- Without a photo: the brand inside, so the box is never empty. -->
+                        <span class="finder__no-photo" aria-hidden="true">{{ noPhotoLabel(o.model) }}</span>
                       }
                       <span class="finder__option-text">
                         <strong>

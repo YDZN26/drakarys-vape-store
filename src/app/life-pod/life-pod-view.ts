@@ -43,6 +43,8 @@ export interface LifePodColumn {
   start: number | null;
   /** That lowest price is a kit price (a kit promotion or the sealed kit): from the data. */
   startIsKit: boolean;
+  /** Battery + one cartridge with a kit of the app, priced by the engine; null when no kit can be built today. */
+  kitTotal: number | null;
 }
 
 type PriceItems = (items: readonly CartItemInput[]) => CartPricing;
@@ -61,12 +63,15 @@ export function lifePodColumns(models: readonly ModelView[], priceItems: PriceIt
     const cartridgePrice = cartridge?.available ? cartridge.price : null;
 
     const starts: { total: number; kit: boolean }[] = [];
+    let kitTotal: number | null = null;
     if (cartridgeProduct && batteryProduct) {
       const pricing = priceItems([
         { productId: batteryProduct.id, listPrice: batteryProduct.price, quantity: 1 },
         { productId: cartridgeProduct.id, listPrice: cartridgeProduct.price, quantity: 1 },
       ]);
-      starts.push({ total: pricing.total, kit: pricing.kits.some(k => k.type === 'kit') });
+      const kit = pricing.kits.some(k => k.type === 'kit');
+      starts.push({ total: pricing.total, kit });
+      if (kit) kitTotal = pricing.total;
     }
     const kitModel = line.starterKit ? modelByName(models, line.starterKit) : null;
     if (kitModel?.available) starts.push({ total: kitModel.price, kit: true });
@@ -83,6 +88,7 @@ export function lifePodColumns(models: readonly ModelView[], priceItems: PriceIt
       per1000: cartridgePrice !== null && puffs ? roundCents(cartridgePrice / (puffs / 1000)) : null,
       start: best?.total ?? null,
       startIsKit: best?.kit ?? false,
+      kitTotal,
     };
   });
 }

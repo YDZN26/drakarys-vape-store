@@ -506,7 +506,8 @@
       "title": "Life Pod: keep the battery, change the flavor",
       "text": "You buy the battery once. Then you only change the cartridge.",
       "prices": "Battery {{battery}}, cartridge {{cartridge}}",
-      "compare": "Compare all three"
+      "compare": "Compare all three",
+      "inKit": "As a kit: {{price}}"
     },
     "sealedKit": {
       "title": "Eco III Kit",
@@ -624,7 +625,7 @@
     "budgetQuestion": "How much do you want to spend to start?",
     "budget": {
       "0": "Up to {{low}}",
-      "1": "Over {{low}} up to {{high}}",
+      "1": "{{low}} to {{highNumber}}",
       "2": "Over {{high}}"
     },
     "results": "Options for you",

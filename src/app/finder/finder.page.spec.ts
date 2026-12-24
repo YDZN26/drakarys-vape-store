@@ -74,6 +74,18 @@ describe('FinderPage', () => {
     expect(el().querySelector('.finder__note')?.textContent).toContain('finder.note.cartridge');
   });
 
+  it('the middle range says "Bs. 150 a 300"; a card without a photo shows the brand inside', async () => {
+    const products = [...PRODUCTS, product(950, 'Waka Pocket 6000 Puffs (Menta)', 120, { categoryId: 2 })];
+    await open('/finder?use=disposable&budget=0', products);
+    const page = harness.routeDebugElement!.componentInstance as FinderPage;
+    spyOn(page.text, 'translateKey').and.callFake((key: string, params?: object) => `${key} ${JSON.stringify(params)}`);
+    expect(page.budgetLabel(1)).toContain('"highNumber":"300"');
+    expect(page.budgetLabel(1)).toMatch(/"low":"Bs.\s150"/);
+    const boxes = Array.from(el().querySelectorAll('.finder__no-photo')).map(b => b.textContent!.trim());
+    expect(boxes.length).toBeGreaterThan(0);
+    expect(boxes.every(b => b.length > 0)).toBeTrue();
+  });
+
   it('choosing changes the address without a new history entry', async () => {
     await open('/finder?use=cartridge&budget=1');
     const radio = el().querySelectorAll('input[name=finder-budget]')[2] as HTMLInputElement;

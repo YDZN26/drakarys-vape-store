@@ -157,6 +157,9 @@
                     <strong class="dk-title home-lifepod__name">{{ col.label }}</strong>
                     <span class="home-lifepod__info">{{ text.info(col.cartridge!) }}</span>
                     <span class="home-lifepod__prices">{{ 'home.lifePod.prices' | translate: { battery: bs(col.batteryPrice!), cartridge: bs(col.cartridgePrice!) } }}</span>
+                    @if (col.kitTotal !== null) {
+                      <span class="home-lifepod__kit">{{ 'home.lifePod.inKit' | translate: { price: bs(col.kitTotal) } }}</span>
+                    }
                   </span>
                 </a>
               </li>

@@ -5,7 +5,8 @@ import { IonicModule, ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BottomNavComponent } from '../core/bottom-nav/bottom-nav.component';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
-import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
+import { CatalogTextService, formatCount } from '../core/catalog-data/catalog-text.service';
+import { ModelView } from '../core/catalog-data/model-view';
 import { HeaderComponent } from '../core/header/header.component';
 import { ProductNamePipe } from '../core/pipes/product-name.pipe';
 import { LanguageService } from '../core/services/language.service';
@@ -96,10 +97,16 @@ export class FinderPage implements ViewWillEnter {
     return this.byUse().get(use)?.find(o => o.model.photo)?.model.photo ?? null;
   }
 
+  /** The brand, or the first word of the model when it has no known brand. */
+  noPhotoLabel(model: ModelView): string {
+    return model.brand ?? model.name.split(/\s+/)[0];
+  }
+
   budgetLabel(budget: Budget): string {
     const lang = this.lang();
     const [low, high] = BUDGET_LIMITS.map(n => formatBs(n, lang));
-    return this.text.translateKey(`finder.budget.${budget}`, { low, high });
+    // "Bs. 150 a 300": the middle range says "Bs." once (the limits do not change).
+    return this.text.translateKey(`finder.budget.${budget}`, { low, high, highNumber: formatCount(BUDGET_LIMITS[1], lang) });
   }
 
   bs(amount: number): string {

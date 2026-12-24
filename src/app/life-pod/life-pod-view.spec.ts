@@ -57,6 +57,13 @@ describe('Life Pod comparison (spec 09, 9.55)', () => {
     expect(now[0]).toEqual(jasmine.objectContaining({ start: 265, startIsKit: true }));
   });
 
+  it('home cards: "En kit: Bs. X" only when a kit can be built today, priced by the engine', () => {
+    expect(columns.map(c => c.kitTotal)).toEqual([null, 335, 435]);
+    const noBattery = CATALOG.map(x => (x.id === 36 ? { ...x, stock: 0 } : x));
+    const soldOut = lifePodColumns(buildModelViews(groupByModel(noBattery), { prices: null, kits: [] }, noBattery), priceItems, x => x.price);
+    expect(soldOut[1].kitTotal).toBeNull();
+  });
+
   it('Eco III kits: sealed (no adapter) and with the adapter, from the promotions', () => {
     const kits = ecoIIIKits(models, KITS);
     expect(kits.sealed).toEqual(jasmine.objectContaining({ price: 405, flavors: 2 }));
