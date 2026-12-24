@@ -7,6 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { CartNotice, CheckedLine, checkCart } from '../core/cart/cart-check';
 import { buildOrderMessage } from '../core/cart/cart-message';
 import { CartService } from '../core/cart/cart.service';
+import { EMPTY_DETAILS } from '../core/cart/order-details';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { whatsappUrl } from '../core/constants/store-info';
 import { CartPricing, priceCart } from '../core/pricing/pricing-engine';
@@ -139,9 +140,8 @@ export class CartPage implements ViewWillEnter {
         products: new Map(items.map(i => [i.product.id, i.product])),
         pricing: fresh.pricing,
         promotionsFailed: fresh.failed,
-        origin: this.document.location.origin,
+        details: EMPTY_DETAILS,
       },
-      (key, params) => this.translate.instant(key, params),
     );
     // Opened from a button, never from a link with the text (spec 09, 9.11).
     this.document.defaultView?.open(whatsappUrl(message), '_blank', 'noopener');

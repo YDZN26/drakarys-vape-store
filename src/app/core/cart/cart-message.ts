@@ -1,15 +1,11 @@
-// WhatsApp order message of the current cart page (spec 09, phase 4): same layout as
-// before, now with the kit discounts and the total of the pricing service. The final
-// format (always in Spanish, name and delivery) comes in phase 5.
-// Product names are always the exact names of the app.
+// WhatsApp order message (spec 09, 4.7). Always in Spanish and with the exact product
+// names of the app, whatever language the customer browses in: the store finds each
+// product without guessing. The preview on the cart page shows this same text.
 
 import { CartPricing, roundCents } from '../pricing/pricing-engine';
 import { Product } from '../models/product.model';
 import { CartLine } from './cart-storage';
-
-export type Translate = (key: string, params?: Record<string, unknown>) => string;
-
-const money = (amount: number) => amount.toFixed(2);
+import { NAME_MAX, OrderDetails, ZONE_MAX, cleanCustomerText } from './order-details';
 
 export interface OrderMessageInput {
   lines: readonly CartLine[];
@@ -17,45 +13,60 @@ export interface OrderMessageInput {
   /** Pricing with promotions, or (when they could not be read) with list prices only. */
   pricing: CartPricing;
   promotionsFailed: boolean;
-  origin: string;
+  details: OrderDetails;
 }
 
-export function buildOrderMessage(input: OrderMessageInput, t: Translate): string {
-  const blocks = input.lines
+/** "Bs. 185", "Bs. 1.250", "Bs. 20,50": no decimals unless there are cents. */
+export function messageAmount(amount: number): string {
+  const cents = Math.round(Math.abs(amount) * 100);
+  const whole = String(Math.floor(cents / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  const fraction = cents % 100;
+  return `Bs. ${whole}${fraction ? ',' + String(fraction).padStart(2, '0') : ''}`;
+}
+
+/** One line per kit; the same kit repeated is summed: "Descuento Life Pod Eco II Kit (x2): Bs. 70". */
+function kitLines(pricing: CartPricing): string[] {
+  const byPromotion = new Map<number, { name: string; count: number; discount: number }>();
+  for (const kit of pricing.kits) {
+    const entry = byPromotion.get(kit.promotionId) ?? { name: kit.name, count: 0, discount: 0 };
+    entry.count++;
+    entry.discount = roundCents(entry.discount + kit.discount);
+    byPromotion.set(kit.promotionId, entry);
+  }
+  return Array.from(byPromotion.values())
+    .filter(k => k.discount > 0)
+    .map(k => `*Descuento ${k.name}${k.count > 1 ? ` (x${k.count})` : ''}:* ${messageAmount(k.discount)}`);
+}
+
+export function buildOrderMessage(input: OrderMessageInput): string {
+  const charged = new Map(input.pricing.lines.map(l => [l.productId, l]));
+  const products = input.lines
     .map(line => ({ line, product: input.products.get(line.productId) }))
     .filter((x): x is { line: CartLine; product: Product } => !!x.product)
-    .map(({ line, product }) =>
-      [
-        `*${product.name}*`,
-        t('cart.whatsappMessage.quantityLabel', { quantity: line.quantity }),
-        t('cart.whatsappMessage.priceLabel', { price: money(product.price) }),
-        t('cart.whatsappMessage.urlLabel', { url: `${input.origin}/product/${product.id}` }),
-      ].join('\n'),
-    );
+    .map(({ line, product }) => {
+      // A product on promotion shows its promotion price (kits are discounted apart).
+      const unit = charged.get(product.id)?.unitPrice ?? product.price;
+      return `* ${line.quantity} x ${product.name}: ${messageAmount(unit * line.quantity)}`;
+    });
 
-  const discounts: string[] = [];
-  if (!input.promotionsFailed) {
-    for (const kit of input.pricing.kits) {
-      discounts.push(t('cart.whatsappMessage.kitDiscount', { name: kit.name, amount: money(kit.discount) }));
-    }
-    const priceSavings = roundCents(
-      input.pricing.lines.reduce((sum, l) => sum + (l.listPrice - l.unitPrice) * l.quantity, 0),
-    );
-    if (priceSavings > 0) discounts.push(t('cart.whatsappMessage.promoDiscount', { amount: money(priceSavings) }));
-  }
-
+  const discounts = input.promotionsFailed ? [] : kitLines(input.pricing);
   const total = input.promotionsFailed
-    ? t('cart.whatsappMessage.totalWithoutPromotions', { total: money(input.pricing.total) })
-    : t('cart.whatsappMessage.totalLabel', { total: money(input.pricing.total) });
+    ? `*Total sin promociones, por confirmar:* ${messageAmount(input.pricing.total)}`
+    : `*Total:* ${messageAmount(input.pricing.total)}`;
+
+  const name = cleanCustomerText(input.details.name, NAME_MAX);
+  const zone = cleanCustomerText(input.details.zone, ZONE_MAX);
+  const delivery = input.details.delivery === 'moto' ? `En moto${zone ? ', ' + zone : ''}` : 'Recojo en la tienda';
 
   return [
-    t('cart.whatsappMessage.greeting'),
+    '*Hola Drakarys, quiero hacer este pedido:*',
     '',
-    blocks.join('\n\n'),
+    ...products,
     '',
-    ...(discounts.length ? [...discounts, ''] : []),
+    ...discounts,
     total,
     '',
-    t('cart.whatsappMessage.thanks'),
+    ...(name ? [`*Nombre:* ${name}`] : []),
+    `*Entrega:* ${delivery}`,
   ].join('\n');
 }

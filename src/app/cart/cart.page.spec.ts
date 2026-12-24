@@ -157,6 +157,6 @@ describe('CartPage', () => {
     await fixture.componentInstance.sendWhatsAppOrder();
     expect(open).toHaveBeenCalledTimes(1);
     const url = open.calls.mostRecent().args[0] as string;
-    expect(decodeURIComponent(url)).toContain('*Batería Life Pod Eco II*');
+    expect(decodeURIComponent(url)).toContain('* 1 x Batería Life Pod Eco II: Bs. 185');
   });
 });
