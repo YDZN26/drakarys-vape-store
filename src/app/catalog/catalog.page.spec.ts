@@ -151,15 +151,68 @@ describe('CatalogPage', () => {
     expect(el().querySelector('.catalog-notice')?.textContent).toContain('catalog.promotionsFailed');
   });
 
-  it('the phone filter screen opens, and closes with Escape', async () => {
-    await open('/catalog?categoryId=2');
-    (el().querySelector('.catalog__filters-button') as HTMLButtonElement).click();
-    harness.detectChanges();
-    const sheet = el().querySelector('.sheet') as HTMLElement;
-    expect(sheet.getAttribute('role')).toBe('dialog');
-    sheet.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    harness.detectChanges();
-    expect(el().querySelector('.sheet')).toBeNull();
+  describe('phone filter screen', () => {
+    let back: jasmine.Spy;
+
+    beforeEach(() => {
+      spyOn(window.history, 'pushState').and.stub();
+      back = spyOn(window.history, 'back').and.callFake(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    });
+
+    // The filters reach the address right after the router handles the back button.
+    const afterRouter = async () => {
+      await new Promise(resolve => setTimeout(resolve));
+      harness.detectChanges();
+    };
+
+    const openSheet = async () => {
+      await open('/catalog?categoryId=2');
+      (el().querySelector('.catalog__filters-button') as HTMLButtonElement).click();
+      harness.detectChanges();
+      return el().querySelector('.sheet') as HTMLElement;
+    };
+    const tickWaka = () => {
+      const waka = Array.from(el().querySelectorAll('.sheet .filters__check')).find(l => /Waka/.test(l.textContent ?? ''))!;
+      (waka.querySelector('input') as HTMLInputElement).click();
+      harness.detectChanges();
+    };
+
+    it('opens as a dialog with its own history entry (same address)', async () => {
+      const sheet = await openSheet();
+      expect(sheet.getAttribute('role')).toBe('dialog');
+      expect(window.history.pushState).toHaveBeenCalledWith(jasmine.objectContaining({ dkFilterScreen: true }), '', jasmine.any(String));
+    });
+
+    it('the back button closes it, keeps the catalog and applies the filters chosen', async () => {
+      await openSheet();
+      const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+      tickWaka();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(el().querySelector('.sheet__footer .dk-btn:not(.dk-btn--secondary)')?.textContent).toContain('catalog.filters.see');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      await afterRouter();
+      expect(el().querySelector('.sheet')).toBeNull();
+      expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({ categoryId: '2', brand: 'waka' }));
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('X, Escape and "Ver N modelos" go back one entry, then apply the filters', async () => {
+      const navigate = spyOn(router, 'navigate').and.callThrough();
+      for (const close of [
+        () => (el().querySelector('.sheet__close') as HTMLButtonElement).click(),
+        () => el().querySelector('.sheet')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+        () => (el().querySelector('.sheet__footer .dk-btn:not(.dk-btn--secondary)') as HTMLButtonElement).click(),
+      ]) {
+        await openSheet();
+        navigate.calls.reset();
+        tickWaka();
+        close();
+        await afterRouter();
+        expect(el().querySelector('.sheet')).toBeNull();
+        expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({ brand: 'waka' }));
+      }
+      expect(back).toHaveBeenCalledTimes(3);
+    });
   });
 
   it('/catalog?search= shows the search results', async () => {

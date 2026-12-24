@@ -1,5 +1,5 @@
-import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { IonContent, IonicModule, ViewWillEnter } from '@ionic/angular';
@@ -9,6 +9,7 @@ import { BottomNavComponent } from '../core/bottom-nav/bottom-nav.component';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
 import {
   CatalogFilters,
+  NO_FILTERS,
   DurationKey,
   activeFilterCount,
   applyFilters,
@@ -87,7 +88,13 @@ export class CatalogPage implements ViewWillEnter {
   readonly categories = toSignal(inject(CategoryService).getCategories(), { initialValue: [] });
 
   readonly query = computed<CatalogQuery>(() => parseCatalogQuery(this.params()));
-  readonly filters = computed(() => this.query().filters);
+  /**
+   * While the phone filter screen is open, changes go to a draft and reach the address
+   * when it closes (X, "Ver N modelos", Escape or the back button), so the back button
+   * never loses them.
+   */
+  private readonly sheetDraft = signal<CatalogFilters | null>(null);
+  readonly filters = computed(() => this.sheetDraft() ?? this.query().filters);
   /** A category id that does not exist shows the whole catalog (9.48). */
   readonly category = computed(() => this.categories().find(c => c.id === this.query().categoryId) ?? null);
   readonly description = computed(() => {
@@ -109,6 +116,8 @@ export class CatalogPage implements ViewWillEnter {
   readonly searchResult = computed(() => (this.search() ? searchCatalog(this.store.models(), this.search()) : null));
 
   readonly sheetOpen = signal(false);
+  private readonly document = inject(DOCUMENT);
+  private sheetHistoryEntry = false;
   readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
   constructor() {
@@ -120,11 +129,23 @@ export class CatalogPage implements ViewWillEnter {
       if (last !== null && key !== last) {
         untracked(() => {
           void this.content()?.scrollToTop(0);
+          this.sheetDraft.set(null);
           this.sheetOpen.set(false);
         });
       }
       last = key;
     });
+
+    // The phone back button closes the filter screen, as in the search panel.
+    const win = this.document.defaultView;
+    const onPopState = () => {
+      if (this.sheetOpen()) {
+        this.sheetHistoryEntry = false;
+        this.finishSheet();
+      }
+    };
+    win?.addEventListener('popstate', onPopState);
+    inject(DestroyRef).onDestroy(() => win?.removeEventListener('popstate', onPopState));
   }
 
   ionViewWillEnter(): void {
@@ -132,6 +153,10 @@ export class CatalogPage implements ViewWillEnter {
   }
 
   update(patch: Partial<CatalogFilters>): void {
+    if (this.sheetDraft()) {
+      this.sheetDraft.set({ ...this.filters(), ...patch });
+      return;
+    }
     this.navigate({ ...this.query(), filters: { ...this.filters(), ...patch } });
   }
 
@@ -140,6 +165,10 @@ export class CatalogPage implements ViewWillEnter {
   }
 
   clearFilters(): void {
+    if (this.sheetDraft()) {
+      this.sheetDraft.set({ ...NO_FILTERS });
+      return;
+    }
     this.navigate({ ...emptyQuery(this.query().categoryId), sort: this.query().sort });
   }
 
@@ -149,13 +178,39 @@ export class CatalogPage implements ViewWillEnter {
   }
 
   openSheet(): void {
+    // A history entry with the SAME address: the back button closes the screen only.
+    const history = this.document.defaultView?.history;
+    if (history) {
+      history.pushState({ ...(history.state ?? {}), dkFilterScreen: true }, '', this.document.location.href);
+      this.sheetHistoryEntry = true;
+    }
+    this.sheetDraft.set(this.filters());
     this.sheetOpen.set(true);
     setTimeout(() => this.sheetTitle()?.nativeElement.focus());
   }
 
+  /** X, "Ver N modelos" and Escape: drop the extra history entry; popstate finishes. */
   closeSheet(): void {
+    if (!this.sheetOpen()) return;
+    if (this.sheetHistoryEntry) {
+      this.sheetHistoryEntry = false;
+      this.document.defaultView?.history.back();
+      return;
+    }
+    this.finishSheet();
+  }
+
+  /** Closes the screen and puts its filters in the address. */
+  private finishSheet(): void {
+    const draft = this.sheetDraft();
+    this.sheetDraft.set(null);
     this.sheetOpen.set(false);
-    setTimeout(() => this.filtersButton()?.nativeElement.focus());
+    // After the router has handled the back button (it starts its own navigation to
+    // the same address on popstate); otherwise that navigation would replace this one.
+    setTimeout(() => {
+      if (draft) this.navigate({ ...this.query(), filters: draft });
+      this.filtersButton()?.nativeElement.focus();
+    });
   }
 
   onSheetKey(event: KeyboardEvent): void {
