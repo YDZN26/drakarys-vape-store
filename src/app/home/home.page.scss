@@ -118,7 +118,8 @@ button:focus-visible {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  min-height: 170px;
+  // As tall as the photos: while loading, the empty box keeps their place.
+  min-height: 180px;
 
   img {
     width: 96px;
@@ -131,7 +132,7 @@ button:focus-visible {
 
   @media (min-width: 1024px) {
     align-self: flex-end;
-    min-height: 260px;
+    min-height: 290px;
 
     img {
       width: 190px;
@@ -142,7 +143,7 @@ button:focus-visible {
 
   // Photos are 1000 px tall: still sharp at this size.
   @media (min-width: 1440px) {
-    min-height: clamp(260px, 20vw, 400px);
+    min-height: clamp(290px, 20vw, 400px);
 
     img {
       width: clamp(190px, 13vw, 260px);
@@ -180,6 +181,20 @@ button:focus-visible {
   &--card {
     height: 190px;
     border-radius: var(--dk-radius-card);
+  }
+
+  // The height of the strip card on each screen.
+  &--strip {
+    height: 138px;
+    border-radius: var(--dk-radius-card);
+
+    @media (min-width: 768px) {
+      height: 111px;
+    }
+
+    @media (min-width: 1024px) {
+      height: 83px;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

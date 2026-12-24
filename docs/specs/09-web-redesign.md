@@ -358,3 +358,11 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
     | Producto: sabores | 3 | 4 | 4 | 5 |
 
     La portada crece hasta 80 px de título y 400 px de alto de fotos. Las guías y los textos largos se quedan en unos 75 caracteres por línea. Las fotos de productos son WebP de 1000 × 1000 (unos 12 KB): se ven nítidas a cualquiera de estos tamaños; el redimensionado de Supabase no está activo, así que no se piden versiones más chicas. Mientras una foto de categoría carga, o si falla, se ve la tarjeta de color; en el carrito, un producto sin foto muestra su marca.
+79. **Publicación (fase 8):**
+    - Nada se mueve cuando llegan los datos: el inicio reserva el lugar de las fotos de portada y de la franja "Por tiempo limitado"; el catálogo muestra la descripción desde la dirección y, en celular, guarda el lugar de los botones de duración; el producto, mientras carga, deja el pie de página debajo de la pantalla.
+    - El logo es un WebP de 640 × 320 (30 KB) en lugar del PNG de 1000 × 500 (473 KB), que competía con las fotos en la primera carga.
+    - Cabeceras en `netlify.toml`: nosniff, Referrer-Policy `strict-origin-when-cross-origin`, ninguna otra página puede mostrar la nuestra en un marco, y ubicación solo para nuestra página. Sin CSP por ahora.
+    - Vista previa al compartir: una sola tarjeta para todas las direcciones (WhatsApp, Instagram y Facebook no ejecutan la página), con título, dirección de la tienda e imagen de 1200 × 630 en `assets/images/share.jpg`.
+    - `robots.txt` y `sitemap.xml` con las páginas fijas. Las versiones de prueba de Netlify llevan `X-Robots-Tag: noindex`; el sitio real no.
+    - El sitio no usa service worker. Si una pestaña abierta con una versión anterior no encuentra un archivo de esa versión, abre la dirección otra vez (una sola vez) para cargar la nueva.
+    - En inglés, los avisos del carrito nombran el producto en inglés; el mensaje de WhatsApp sigue en español (4.7).

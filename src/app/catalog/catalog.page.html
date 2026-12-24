@@ -72,6 +72,8 @@
               [filters]="filters()"
               (changed)="update($event)"
             ></app-catalog-filters>
+          } @else if (keepDurationsPlace() && store.status() !== 'error') {
+            <span class="catalog__durations-skeleton dk-phone-only" aria-hidden="true"></span>
           }
         </aside>
 

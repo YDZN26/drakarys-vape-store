@@ -37,6 +37,12 @@ ion-content {
 
 .product-state {
   max-width: 640px;
+
+  // While loading, the footer stays below the screen instead of jumping down later.
+  &[aria-busy='true'] {
+    min-height: 100vh;
+  }
+
   margin: 0 auto;
   padding: 48px var(--dk-gutter);
   display: flex;

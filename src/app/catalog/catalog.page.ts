@@ -36,6 +36,8 @@ import { CategoryService } from './services/category.service';
 
 /** Categories with a description confirmed by Daniel (spec 09, 9.50). */
 const DESCRIBED_CATEGORIES = [2];
+/** Categories whose models have puff ranges: while loading, the phone keeps the place of the buttons. */
+const DURATION_CATEGORIES = [2];
 
 interface Chip {
   label: string;
@@ -98,10 +100,12 @@ export class CatalogPage implements ViewWillEnter {
   readonly filters = computed(() => this.sheetDraft() ?? this.query().filters);
   /** A category id that does not exist shows the whole catalog (9.48). */
   readonly category = computed(() => this.categories().find(c => c.id === this.query().categoryId) ?? null);
+  /** From the address, so it shows before the categories arrive (nothing moves later). */
   readonly description = computed(() => {
-    const id = this.category()?.id;
+    const id = this.query().categoryId;
     return id && DESCRIBED_CATEGORIES.includes(id) ? `catalog.description.${id}` : null;
   });
+  readonly keepDurationsPlace = computed(() => DURATION_CATEGORIES.includes(this.query().categoryId ?? 0));
 
   readonly scoped = computed(() => {
     const id = this.category()?.id;

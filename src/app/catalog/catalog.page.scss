@@ -135,6 +135,14 @@ ion-content {
   gap: 10px;
 }
 
+// Same height as the duration title and its two rows of buttons.
+.catalog__durations-skeleton {
+  display: block;
+  height: 151px;
+  border-radius: var(--dk-radius);
+  background: var(--dk-card);
+}
+
 .catalog__durations-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

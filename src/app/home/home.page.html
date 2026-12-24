@@ -46,6 +46,8 @@
             <span class="home-skeleton home-skeleton--line"></span>
             <span class="home-skeleton home-skeleton--btn"></span>
           </div>
+          <!-- Keeps the place of the photos, so nothing below moves when they arrive. -->
+          <div class="home-cover__photos" aria-hidden="true"></div>
         }
       </div>
     </section>
@@ -76,6 +78,9 @@
           </span>
         </a>
       </section>
+    } @else if (store.status() === 'idle' || store.status() === 'loading') {
+      <!-- Same place as the strip while the promotions load (most days there is one). -->
+      <div class="home-strip" aria-hidden="true"><span class="home-skeleton home-skeleton--strip"></span></div>
     }
 
     <ul class="home-trust" role="list">
