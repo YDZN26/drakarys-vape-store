@@ -46,6 +46,7 @@
   - Si a algún grupo le faltan unidades, el kit no se arma.
 - **Ahorro de un kit** = suma de los precios base de las unidades elegidas − precio del kit. Un kit solo se arma si ahorra más de medio centavo.
 - **Kits repetidos:** el motor repite un ciclo. En cada vuelta prueba todos los kits con las unidades que quedan, arma **el que más ahorra** y descuenta esas unidades. Termina cuando ningún kit ahorra. Así, 2 baterías + 2 cartuchos dan dos kits.
+- **Numeración de los kits:** un solo contador para todo el carrito, en el orden en que se arman los kits: 1, 2, 3... aunque sean de promociones distintas. Por ejemplo, cuatro kits Eco II y dos Eco III se numeran del 1 al 6, no 1–4 y 1–2. Se comprobó al comparar con el motor de la app (24 dic 2026).
 - **Empate entre kits:** si dos kits ahorran lo mismo, gana el de `promocion_id` menor. Uno nuevo tiene que ahorrar más de medio centavo para reemplazar al elegido.
 - **Producto que sirve para dos promociones:**
   - *Rebajado y kit:* el kit se compara con el precio ya rebajado y solo se arma si aún sale más barato. Las unidades que entran al kit pagan el precio del kit y pierden el rebajado. Las que quedan fuera conservan el rebajado.
