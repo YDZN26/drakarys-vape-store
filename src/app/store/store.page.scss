@@ -61,6 +61,10 @@ ion-content {
     gap: 48px;
     align-items: start;
   }
+
+  @media (min-width: 1360px) {
+    gap: 80px;
+  }
 }
 
 .store__side {
@@ -76,6 +80,8 @@ ion-content {
 
   p {
     margin: 0;
+    // Comfortable reading width on wide screens.
+    max-width: 75ch;
   }
 }
 
@@ -118,6 +124,10 @@ ion-content {
 
   @media (min-width: 1024px) {
     height: 320px;
+  }
+
+  @media (min-width: 1360px) {
+    height: 400px;
   }
 
   iframe {

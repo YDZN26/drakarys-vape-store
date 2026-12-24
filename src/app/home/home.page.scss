@@ -71,6 +71,10 @@ button:focus-visible {
     min-height: 300px;
     padding-top: 0;
   }
+
+  @media (min-width: 1440px) {
+    min-height: clamp(300px, 22vw, 440px);
+  }
 }
 
 .home-cover__text {
@@ -92,6 +96,11 @@ button:focus-visible {
 
   @media (min-width: 1024px) {
     font-size: 58px;
+  }
+
+  // Grows with the screen: 58 px at 1440, 80 px from 2000.
+  @media (min-width: 1440px) {
+    font-size: clamp(58px, 4vw, 80px);
   }
 }
 
@@ -128,6 +137,17 @@ button:focus-visible {
       width: 190px;
       height: 290px;
       margin: 0 -30px;
+    }
+  }
+
+  // Photos are 1000 px tall: still sharp at this size.
+  @media (min-width: 1440px) {
+    min-height: clamp(260px, 20vw, 400px);
+
+    img {
+      width: clamp(190px, 13vw, 260px);
+      height: clamp(290px, 20vw, 400px);
+      margin: 0 calc(-1 * clamp(30px, 2vw, 40px));
     }
   }
 }
@@ -187,6 +207,7 @@ button:focus-visible {
 
 .home-strip__card {
   flex: 1 1 320px;
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -198,6 +219,10 @@ button:focus-visible {
 
   &:hover .home-strip__name {
     text-decoration: underline;
+  }
+
+  @media (min-width: 1024px) {
+    padding-right: 240px;
   }
 }
 
@@ -244,6 +269,15 @@ button:focus-visible {
   width: 100%;
   color: var(--dk-blue);
   font-weight: 700;
+
+  // Desktop: on the right of the card, where there was empty space.
+  @media (min-width: 1024px) {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    width: auto;
+    transform: translateY(-50%);
+  }
 }
 
 // ── Guarantees ─────────────────────────────────────────────────────────────
@@ -319,6 +353,19 @@ button:focus-visible {
   }
 }
 
+// Durations and kits: wide screens give the kits two thirds, side by side.
+.home-pair--deals {
+  @media (min-width: 1360px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0 48px;
+  }
+
+  // Three kits from 1800 px: they get three quarters, about 430 px each.
+  @media (min-width: 1800px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+}
+
 // ── Categories ─────────────────────────────────────────────────────────────
 
 .home-categories {
@@ -365,8 +412,18 @@ button:focus-visible {
   justify-content: center;
 }
 
+// Lies over the color card; shown only once its photo has loaded (never a white box).
 .home-category__photo {
+  position: absolute;
+  inset: 0;
+  margin: 0;
   background: #ffffff;
+  opacity: 0;
+  transition: opacity 0.2s;
+
+  &--ready {
+    opacity: 1;
+  }
 
   img {
     width: 80%;
@@ -376,6 +433,8 @@ button:focus-visible {
 }
 
 .home-category__no-photo {
+  position: relative;
+  overflow: hidden;
   padding: 10px;
   background: var(--dk-no-photo);
   color: #ffffff;
@@ -596,6 +655,23 @@ button:focus-visible {
   list-style: none;
   display: grid;
   gap: 12px;
+
+  // Two kits below 1800 px, three from there.
+  li:nth-child(3) {
+    display: none;
+  }
+
+  @media (min-width: 1360px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1800px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    li:nth-child(3) {
+      display: block;
+    }
+  }
 }
 
 // ── Featured ───────────────────────────────────────────────────────────────
@@ -624,7 +700,8 @@ button:focus-visible {
     margin: 0;
     padding: 0;
     grid-auto-flow: row;
-    grid-template-columns: repeat(4, 1fr);
+    // As many columns of 200 px as fit, at most 6; a short row stays on the left.
+    grid-template-columns: repeat(auto-fill, minmax(max(200px, calc((100% - 5 * 12px) / 6)), 1fr));
     overflow: visible;
   }
 }

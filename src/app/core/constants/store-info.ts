@@ -22,6 +22,12 @@ export const STORE_HOURS: StoreHours = {
   utcOffsetMinutes: -240,
 };
 
+/** "21:00" → "9:00 p.m.": every English text shows the hours this way. */
+export function englishTime(hhmm: string): string {
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
+}
+
 export const STORE_STREET = 'Shopping Center, Calle Junín #558, Ambiente 6';
 export const STORE_ADDRESS = `${STORE_STREET}, Sucre`;
 export const STORE_CITY = 'Sucre, Bolivia';

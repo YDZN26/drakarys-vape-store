@@ -303,8 +303,10 @@ ion-content {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  // Desktop: as many columns of at least 190 px as fit, at most 6 (4 at 1280, 5 at 1440,
+  // 6 at 1920). Cards never grow past a sixth of the row.
   @media (min-width: 1024px) {
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(max(190px, calc((100% - 5 * 16px) / 6)), 1fr));
     gap: 30px 16px;
   }
 }

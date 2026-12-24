@@ -8,7 +8,7 @@ import { SiteFooterComponent, storeHoursText } from './site-footer.component';
 describe('storeHoursText', () => {
   it('builds the hours text from store-info in both languages', () => {
     expect(storeHoursText('es')).toBe('Lunes a sábado de 10:30 a 21:00');
-    expect(storeHoursText('en')).toBe('Monday to Saturday, 10:30 to 21:00');
+    expect(storeHoursText('en')).toBe('Monday to Saturday, 10:30 a.m. to 9:00 p.m.');
   });
 
   it('follows the store-info data (no hours written twice)', () => {
@@ -55,6 +55,6 @@ describe('SiteFooterComponent', () => {
     const fixture = TestBed.createComponent(SiteFooterComponent);
     lang$.next('en');
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Monday to Saturday, 10:30 to 21:00');
+    expect(fixture.nativeElement.textContent).toContain('Monday to Saturday, 10:30 a.m. to 9:00 p.m.');
   });
 });

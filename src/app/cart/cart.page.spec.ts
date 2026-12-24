@@ -166,6 +166,23 @@ describe('CartPage (spec 09, phase 5)', () => {
       });
     }
 
+    it('a product without a photo shows its brand in the box, never an empty square', () => {
+      show([[36, 1], [151, 1]]);
+      const boxes = Array.from(el().querySelectorAll('.cart-line__no-photo')).map(b => b.textContent?.trim());
+      expect(boxes).toEqual(['Life Pod', 'Maxbar']);
+    });
+
+    it('a photo that fails to load also shows the brand box', () => {
+      products.set(PRODUCTS.map(p => (p.id === 36 ? { ...p, imageUrl: 'https://example.invalid/x.webp' } : p)));
+      show([[36, 1]]);
+      expect(el().querySelector('.cart-line__photo img')).not.toBeNull();
+      page().photoFailed(36);
+      fixture.detectChanges();
+      expect(el().querySelector('.cart-line__photo img')).toBeNull();
+      expect(text('.cart-line__no-photo')).toBe('Life Pod');
+      products.set(PRODUCTS);
+    });
+
     it('the same kit twice: one discount line with (x2)', () => {
       show([[36, 2], [37, 1], [38, 1]]);
       expect(text('.cart-total__discount')).toBe('cart.kitDiscount (x2)−\u00a0Bs.\u00a070');

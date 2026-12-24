@@ -117,8 +117,9 @@ describe('HomePage', () => {
     const products = [...PRODUCTS, product(900, 'Batería Relx Infinity', 150), product(901, 'Cartucho Relx Pod (Mango)', 90)];
     setUp(products, [...PROMOTIONS, relx]);
     await open();
-    // Home shows the first two kits; the made-up one is listed by promotionList (tested there).
-    expect(el().querySelectorAll('app-kit-offer-card').length).toBe(2);
+    // Home renders the first three kits (the third shows only from 1800 px wide); the made-up
+    // one is listed by promotionList (tested there).
+    expect(el().querySelectorAll('app-kit-offer-card').length).toBe(3);
     const first = el().querySelector('app-kit-offer-card a') as HTMLAnchorElement;
     expect(first.getAttribute('href')).toMatch(/^\/product\/\d+\?battery=\d+$/);
   });

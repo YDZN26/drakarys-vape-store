@@ -47,7 +47,8 @@
   gap: 12px;
 
   @media (min-width: 1024px) {
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    // At most 4 per row (1920 and wider).
+    grid-template-columns: repeat(auto-fill, minmax(max(340px, calc((100% - 3 * 12px) / 4)), 1fr));
   }
 }
 

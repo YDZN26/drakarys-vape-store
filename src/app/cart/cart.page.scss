@@ -50,6 +50,10 @@ ion-content {
     align-items: flex-start;
     gap: 56px;
   }
+
+  @media (min-width: 1360px) {
+    gap: 72px;
+  }
 }
 
 .cart__main {
@@ -225,8 +229,20 @@ ion-content {
 .cart-line__no-photo {
   width: 100%;
   height: 100%;
+  padding: 4px;
+  box-sizing: border-box;
   border-radius: 6px;
   background: var(--dk-no-photo);
+  color: #ffffff;
+  font-family: var(--dk-font-title);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.05;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .cart-line__body {

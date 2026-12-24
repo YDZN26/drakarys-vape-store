@@ -64,26 +64,14 @@ ion-content {
   }
 }
 
-// Web: the first guide spans both columns, image beside the text.
-@media (min-width: 834px) {
-  .guide-card--first {
-    grid-column: 1 / -1;
-    flex-direction: row;
+// Desktop: the two guides are two equal cards side by side.
+@media (min-width: 1024px) {
+  .guide-card__body {
+    padding: 22px 24px 26px;
+  }
 
-    .guide-card__image {
-      flex: 0 0 50%;
-      aspect-ratio: auto;
-      min-height: 300px;
-    }
-
-    .guide-card__body {
-      justify-content: center;
-      padding: 28px 32px;
-    }
-
-    .guide-card__title {
-      font-size: 44px;
-    }
+  .guide-card__title {
+    font-size: 32px;
   }
 }
 

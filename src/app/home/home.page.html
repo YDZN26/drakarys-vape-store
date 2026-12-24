@@ -105,11 +105,15 @@
           @for (card of categoryCards(); track card.category.id) {
             <li>
               <a class="home-category" [routerLink]="['/catalog']" [queryParams]="{ categoryId: card.category.id }">
-                @if (card.photo) {
-                  <span class="home-category__photo"><img [src]="card.photo" alt="" width="120" height="120" loading="lazy" decoding="async" /></span>
-                } @else {
-                  <span class="home-category__no-photo" aria-hidden="true">{{ card.category.name | categoryName: card.category.id }}</span>
-                }
+                <!-- The color card is always there: the photo covers it only once it has loaded. -->
+                <span class="home-category__no-photo" aria-hidden="true">
+                  {{ card.category.name | categoryName: card.category.id }}
+                  @if (card.photo) {
+                    <span class="home-category__photo" [class.home-category__photo--ready]="loadedPhotos().has(card.photo)">
+                      <img [src]="card.photo" alt="" width="120" height="120" loading="lazy" decoding="async" (load)="photoLoaded(card.photo)" />
+                    </span>
+                  }
+                </span>
                 <strong class="home-category__name">{{ card.category.name | categoryName: card.category.id }}</strong>
                 @if (card.helpKey) {
                   <span class="home-category__help">{{ 'home.categories.help.' + card.helpKey | translate }}</span>
@@ -183,7 +187,7 @@
         </section>
       }
 
-      <div class="home-pair">
+      <div class="home-pair home-pair--deals">
         @if (durations().length) {
           <section class="home-section" aria-labelledby="home-durations">
             <h2 class="dk-title home-h2" id="home-durations">{{ 'home.durations.title' | translate }}</h2>
@@ -211,7 +215,8 @@
               <a class="home-link" routerLink="/promotions">{{ 'home.kits.all' | translate }}</a>
             </div>
             <ul class="home-kits" role="list">
-              @for (k of kits().slice(0, 2); track k.promotion.id; let odd = $odd) {
+              <!-- The third kit shows only on wide screens (three per row). -->
+              @for (k of kits().slice(0, 3); track k.promotion.id; let odd = $odd) {
                 <li><app-kit-offer-card [offer]="k" [yellow]="odd"></app-kit-offer-card></li>
               }
             </ul>

@@ -5,7 +5,8 @@ ion-content {
 }
 
 .guide {
-  max-width: 720px;
+  // About 75 characters per line at every width (the side margin is added outside).
+  max-width: calc(660px + 2 * var(--dk-gutter));
   margin: 0 auto;
   padding: 20px var(--dk-gutter) 40px;
   box-sizing: border-box;

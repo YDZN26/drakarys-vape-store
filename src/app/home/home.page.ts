@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular';
@@ -78,6 +78,13 @@ export class HomePage implements ViewWillEnter {
     return first ? first.product.imageUrl || first.product.images?.find(Boolean) || first.model.photo : null;
   });
   /** Each category with its own photo, none from the section just before (cover and strip). */
+  /** Category photos that finished loading: until then (or if one fails) the color card shows. */
+  readonly loadedPhotos = signal<ReadonlySet<string>>(new Set());
+
+  photoLoaded(src: string): void {
+    this.loadedPhotos.update(set => new Set(set).add(src));
+  }
+
   readonly categoryCards = computed(() => categoryCards(this.categories(), this.models(), [...this.coverPhotos(), this.stripPhoto()]));
   readonly lifePod = computed(() => {
     const prices = this.store.catalogPricing().prices;

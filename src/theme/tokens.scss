@@ -35,15 +35,20 @@
   --dk-radius-card: 10px;
   --dk-radius-pill: 22px;
   --dk-tap: 44px;               // minimum touch target
-  --dk-max-width: 1200px;
+  // Page width, the only place it is set (spec 09, 9.78): the content is at most
+  // 1760 px wide; --dk-max-width adds the side margins, so header, menu, content and
+  // footer line up at every width.
+  --dk-content-max: 1760px;
   --dk-gutter: 16px;
+  --dk-max-width: calc(var(--dk-content-max) + 2 * var(--dk-gutter));
   --dk-focus: 0 0 0 3px #ffffff, 0 0 0 5px var(--dk-blue);
 
   // Layout heights (used by the search panel to sit under the header)
   --dk-header-height: 68px;
 
   @media (min-width: 1024px) {
-    --dk-gutter: 24px;
+    // 32 px at 1024 up to 80 px from 2000 px wide.
+    --dk-gutter: clamp(32px, 4vw, 80px);
     --dk-header-height: 86px;
   }
 }

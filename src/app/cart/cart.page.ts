@@ -21,6 +21,7 @@ import {
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
 import { splitName } from '../core/catalog-data/model-grouping';
+import { brandOf } from '../core/config/product-attributes';
 import { whatsappUrl } from '../core/constants/store-info';
 import { HeaderComponent } from '../core/header/header.component';
 import { localizedProductName } from '../core/i18n/product-glossary';
@@ -151,6 +152,12 @@ export class CartPage implements ViewWillEnter {
   readonly orderOpened = signal(this.session?.getItem(ORDER_OPENED_KEY) === '1');
   /** "No tenemos más unidades disponibles por ahora" under that product. */
   readonly limitReached = signal<number | null>(null);
+  /** Products whose photo failed to load: they show the brand box instead. */
+  readonly failedPhotos = signal<ReadonlySet<number>>(new Set());
+
+  photoFailed(id: number): void {
+    this.failedPhotos.update(set => new Set(set).add(id));
+  }
 
   private lastOpenedAt = -Infinity;
   readonly canSend = computed(() => this.items().length > 0 && !this.hasSoldOut() && this.sendState() !== 'checking');
@@ -227,7 +234,13 @@ export class CartPage implements ViewWillEnter {
   }
 
   photo(item: CheckedLine): string | null {
-    return item.product.imageUrl;
+    return item.product.imageUrl || item.product.images?.find(Boolean) || null;
+  }
+
+  /** Without a photo: the brand (or the first word) inside the box, as in /finder. */
+  noPhotoLabel(item: CheckedLine): string {
+    const model = splitName(item.product.name).model;
+    return brandOf(model) ?? model.split(/\s+/)[0];
   }
 
   // ── Lines ───────────────────────────────────────────────────────────────────

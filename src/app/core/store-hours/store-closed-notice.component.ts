@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { STORE_HOURS, StoreHours } from '../constants/store-info';
+import { STORE_HOURS, StoreHours, englishTime } from '../constants/store-info';
 import { LanguageService } from '../services/language.service';
 import { CatalogTextService } from '../catalog-data/catalog-text.service';
 import { StoreHoursService } from './store-hours.service';
@@ -9,10 +9,6 @@ const DAYS: Record<'es' | 'en', string[]> = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 };
 
-function englishTime(hhmm: string): string {
-  const [h, m] = hhmm.split(':').map(Number);
-  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'a.m.' : 'p.m.'}`;
-}
 
 /** "de lunes a sábado, de 10:30 a 21:00" / "Monday to Saturday, 10:30 a.m. to 9:00 p.m.", from store-info. */
 export function hoursText(lang: 'es' | 'en', hours: StoreHours = STORE_HOURS): string {

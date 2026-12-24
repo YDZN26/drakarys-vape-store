@@ -344,3 +344,17 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
 75. **Control de edad (fase 7):** diseño de EdadMovil / EdadWeb a pantalla completa. Se mantienen la clave `drakarys_age_verified`, la página de atrás inerte, la dirección pedida y el "No" de hoy (sale del sitio). Al abrirse, el foco va a la pregunta; Tab y Shift+Tab solo recorren las dos respuestas.
 76. **Página no encontrada (fase 7):** cualquier dirección desconocida abre "Esta página no existe" con "Ir al inicio" y "Buscar un producto" (abre el buscador), sin indexar (`noindex`). Un producto que no existe usa el mismo diseño con sus propios textos.
 77. **Títulos y descripciones (completa 9.70):** también carrito, la tienda, guías, cada guía y página no encontrada, en español e inglés.
+78. **Ancho en pantallas grandes (fase 8):** un solo ancho para toda la página, definido en `tokens.scss`: contenido de hasta 1.760 px y márgenes laterales de 32 a 80 px (4 % del ancho) desde 1024 px; encabezado, menú, contenido y pie quedan alineados. En celular (16 px) y tablet nada cambia. Las rejillas suman columnas según el espacio, sin pasar de un máximo y sin estirar tarjetas; una fila incompleta queda a la izquierda.
+
+    | Página | 1280 | 1366 | 1440 | 1920 y 2560 |
+    |---|---|---|---|---|
+    | Catálogo (con filtros a la izquierda) | 4 | 4 | 5 | 6 |
+    | Resultados de búsqueda | 3 | 3 | 3 | 4 |
+    | /promotions: kits y combos | 2 | 3 | 3 | 3 |
+    | /promotions: ofertas | hasta 5 | hasta 5 | hasta 5 | hasta 6 |
+    | Inicio: categorías / destacados / marcas | 6 / hasta 5 / 8 | 6 / hasta 5 / 8 | 6 / hasta 6 / 8 | 6 / hasta 6 / 8 |
+    | Inicio: kits (junto a las duraciones) | 1 | 2 | 2 | 3 |
+    | /finder: opciones | 1 | 2 | 2 | 2 |
+    | Producto: sabores | 3 | 4 | 4 | 5 |
+
+    La portada crece hasta 80 px de título y 400 px de alto de fotos. Las guías y los textos largos se quedan en unos 75 caracteres por línea. Las fotos de productos son WebP de 1000 × 1000 (unos 12 KB): se ven nítidas a cualquiera de estos tamaños; el redimensionado de Supabase no está activo, así que no se piden versiones más chicas. Mientras una foto de categoría carga, o si falla, se ve la tarjeta de color; en el carrito, un producto sin foto muestra su marca.

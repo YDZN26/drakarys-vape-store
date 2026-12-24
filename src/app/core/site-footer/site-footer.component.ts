@@ -9,6 +9,7 @@ import {
   STORE_INSTAGRAM_URL,
   STORE_MAPS_URL,
   STORE_STREET,
+  englishTime,
   whatsappDisplay,
   whatsappUrl,
 } from '../constants/store-info';
@@ -19,13 +20,13 @@ const DAY_NAMES: Record<SupportedLang, string[]> = {
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 };
 
-/** "Lunes a sábado de 10:30 a 21:00" / "Monday to Saturday, 10:30 to 21:00", from store-info. */
+/** "Lunes a sábado de 10:30 a 21:00" / "Monday to Saturday, 10:30 a.m. to 9:00 p.m.", from store-info. */
 export function storeHoursText(lang: SupportedLang, hours = STORE_HOURS): string {
   const names = DAY_NAMES[lang];
   const first = names[hours.days[0]];
   const last = names[hours.days[hours.days.length - 1]];
   const text = lang === 'en'
-    ? `${first} to ${last}, ${hours.opens} to ${hours.closes}`
+    ? `${first} to ${last}, ${englishTime(hours.opens)} to ${englishTime(hours.closes)}`
     : `${first} a ${last} de ${hours.opens} a ${hours.closes}`;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

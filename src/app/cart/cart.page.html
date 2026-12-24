@@ -61,9 +61,13 @@
                       <!-- The photo repeats the name link: out of the keyboard order and hidden from screen readers. -->
                       <a class="cart-line__photo" [routerLink]="['/product', item.product.id]" tabindex="-1" aria-hidden="true">
                         @if (photo(item); as src) {
-                          <img [src]="src" alt="" loading="lazy" />
+                          @if (!failedPhotos().has(item.product.id)) {
+                            <img [src]="src" alt="" loading="lazy" (error)="photoFailed(item.product.id)" />
+                          } @else {
+                            <span class="cart-line__no-photo" aria-hidden="true">{{ noPhotoLabel(item) }}</span>
+                          }
                         } @else {
-                          <span class="cart-line__no-photo" aria-hidden="true"></span>
+                          <span class="cart-line__no-photo" aria-hidden="true">{{ noPhotoLabel(item) }}</span>
                         }
                       </a>
                       <div class="cart-line__body">

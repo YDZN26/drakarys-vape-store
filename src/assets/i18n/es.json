@@ -257,7 +257,7 @@
     "primerVape": {
       "title": "Guía completa: Cómo empezar en el vapeo y elegir tu dispositivo ideal",
       "intro": {
-        "paragraph1": "Dar el primer paso en el mundo del vapeo suele generar dudas debido a la gran variedad de formatos, potencias y tipos de líquidos. Si fumás y buscás una alternativa de menor impacto, organismos de salud pública como el Servicio Nacional de Salud del Reino Unido (NHS) señalan que vapear es significativamente menos dañino que fumar tabaco por combustión. Sin embargo, no es una práctica libre de riesgos ni está pensada para personas que nunca han fumado.",
+        "paragraph1": "Dar el primer paso en el mundo del vapeo suele generar dudas debido a la gran variedad de formatos, potencias y tipos de líquidos. Si fumas y buscas una alternativa de menor impacto, organismos de salud pública como el Servicio Nacional de Salud del Reino Unido (NHS) señalan que vapear es significativamente menos dañino que fumar tabaco por combustión. Sin embargo, no es una práctica libre de riesgos ni está pensada para personas que nunca han fumado.",
         "paragraph2": "Para hacer una transición informada, es clave conocer cómo se clasifican los dispositivos y qué tipo de líquido corresponde a cada uno."
       },
       "section1": {
@@ -303,14 +303,14 @@
       },
       "section4": {
         "title": "Cuidados básicos del equipo",
-        "item1": "Usá cargadores estándar o puertos USB de computadora; evitá cargadores ultrarrápidos de celular para no degradar la batería.",
-        "item2": "Mantené los dispositivos lejos de fuentes de calor directo o del interior de vehículos para prevenir filtraciones.",
+        "item1": "Usa cargadores estándar o puertos USB de computadora; evita cargadores ultrarrápidos de celular para no degradar la batería.",
+        "item2": "Mantén los dispositivos lejos de fuentes de calor directo o del interior de vehículos para prevenir filtraciones.",
         "item3": "Da caladas suaves y pausadas para permitir que el algodón se rehidrate adecuadamente entre caladas."
       }
     },
     "salesVsFreebase": {
       "heroImgAlt": "Botellas de líquido base libre 100ml y sales de nicotina 30ml Kings Crest",
-      "intro": "Elegir el líquido equivocado para tu dispositivo no es solo una cuestión de sabor — puede arruinarte la experiencia por completo, o directamente hacerte sentir mal. Acá te explicamos por qué, según el ohmiaje de tu equipo.",
+      "intro": "Elegir el líquido equivocado para tu dispositivo no es solo una cuestión de sabor — puede arruinarte la experiencia por completo, o directamente hacerte sentir mal. Aquí te explicamos por qué, según el ohmiaje de tu equipo.",
       "section1": {
         "title": "¿Qué son las sales de nicotina?",
         "body1": "Químicamente, son la misma nicotina que la base libre, pero tratada con un ácido (generalmente benzoico) que baja su pH. Ese cambio hace dos cosas clave: suaviza muchísimo la sensación en la garganta —incluso en concentraciones altas, de 20mg a 50mg— y hace que la nicotina llegue más rápido al cuerpo.",
@@ -322,12 +322,12 @@
         "body2": "Funciona mejor en dispositivos de resistencia baja (0.5Ω o menos) y potencia alta (30W en adelante) — los mods y sub-ohm, pensados para calada directa a pulmón y mucha nube."
       },
       "section3": {
-        "title": "Si le ponés sales a un dispositivo de alta potencia (sub-ohm)",
-        "body": "Doble problema. Primero, las sales suelen venir en concentraciones altas (30-50mg) — a alta potencia, cada calada vaporiza mucho más líquido de una sola vez, así que terminás inhalando una cantidad de nicotina muy por encima de lo que tu cuerpo puede procesar cómodamente. El resultado: mareos, náuseas, dolor de cabeza, taquicardia. No es raro, es una reacción química esperable."
+        "title": "Si le pones sales a un dispositivo de alta potencia (sub-ohm)",
+        "body": "Doble problema. Primero, las sales suelen venir en concentraciones altas (30-50mg) — a alta potencia, cada calada vaporiza mucho más líquido de una sola vez, así que terminas inhalando una cantidad de nicotina muy por encima de lo que tu cuerpo puede procesar cómodamente. El resultado: mareos, náuseas, dolor de cabeza, taquicardia. No es raro, es una reacción química esperable."
       },
       "section4": {
-        "title": "Si le ponés base libre a un pod chico (baja potencia)",
-        "body": "Acá el problema es al revés: como la base libre suele venir en concentraciones bajas (3-6mg) y un pod chico ya de por sí genera poco vapor por calada, es difícil sentir satisfacción — vas a terminar dando muchas más caladas de las que darías con sales, sin lograr el mismo efecto. Además, la base libre suele ser más espesa, y en una resistencia chica sin buen flujo puede saturar la mecha más rápido, dejándote sabor a quemado antes de tiempo."
+        "title": "Si le pones base libre a un pod chico (baja potencia)",
+        "body": "Aquí el problema es al revés: como la base libre suele venir en concentraciones bajas (3-6mg) y un pod chico ya de por sí genera poco vapor por calada, es difícil sentir satisfacción — vas a terminar dando muchas más caladas de las que darías con sales, sin lograr el mismo efecto. Además, la base libre suele ser más espesa, y en una resistencia chica sin buen flujo puede saturar la mecha más rápido, dejándote sabor a quemado antes de tiempo."
       },
       "section5": {
         "title": "La regla simple",

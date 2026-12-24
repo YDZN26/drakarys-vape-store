@@ -8,7 +8,7 @@
 
       <ul class="guides__list" role="list">
         @for (g of guides; track g.path; let first = $first) {
-          <li class="guide-card" [class.guide-card--first]="first">
+          <li class="guide-card">
             <div class="guide-card__image" [class.guide-card__image--first]="first">
               <img [src]="g.image" alt="" loading="lazy" />
             </div>
