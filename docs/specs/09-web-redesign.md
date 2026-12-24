@@ -106,8 +106,8 @@ Los importes salen de los precios del 23 dic 2026. Daniel confirma los mismos ca
 ```
 *Hola Drakarys, quiero hacer este pedido:*
 
-* 1 x Cartucho Life Pod Eco II, Blueberry Mint: Bs. 185
 * 1 x Batería Life Pod Eco II: Bs. 185
+* 1 x Cartucho Life Pod Eco II 10000 Puffs (Coconut Water Ice): Bs. 185
 
 *Descuento Life Pod Eco II Kit:* Bs. 35
 *Total:* Bs. 335
@@ -115,12 +115,14 @@ Los importes salen de los precios del 23 dic 2026. Daniel confirma los mismos ca
 *Nombre:* Carla
 *Entrega:* Recojo en la tienda
 ```
-- El nombre del descuento es el de la promoción en la app.
-- **Nombre:** opcional. Si queda vacío, la línea no aparece y el pedido se envía igual.
-- **Entrega:** "Recojo en la tienda" (marcado al inicio) o "Entrega en moto". Con moto aparece "Zona o dirección", opcional, y el aviso de que el costo se confirma por WhatsApp. En el mensaje: `En moto, Zona Garcilazo`.
-- Del texto que escribe el cliente se quitan `*`, `_`, `~`, comillas invertidas y saltos de línea, para que no rompa el formato.
-- Nombre y dirección no se guardan en la base ni se envían a Google Analytics.
-- **El mensaje siempre llega en español y con el nombre exacto del producto en la app**, aunque el cliente navegue en inglés. Así el empleado lo encuentra sin adivinar.
+- **Producto:** nombre exacto de la app, con la variante entre paréntesis como está en la app. El importe es el total de la línea (cantidad × precio cobrado). Un producto rebajado muestra su precio rebajado, sin línea de descuento aparte.
+- **Descuentos:** una línea por kit, con el nombre de la promoción en la app. Si el mismo kit se repite, se suma en una línea: `*Descuento Life Pod Eco II Kit (x2):* Bs. 70`.
+- **Importes:** sin decimales, salvo que tengan centavos (`Bs. 20,50`).
+- **Nombre:** opcional, hasta 40 caracteres. Si queda vacío, la línea no aparece y el pedido se envía igual.
+- **Entrega:** "Recojo en la tienda" (marcado al inicio) o "Entrega en moto". Con moto aparece "Zona o dirección", opcional, hasta 120 caracteres, y el aviso de que el costo se confirma por WhatsApp. En el mensaje: `En moto, Zona Garcilazo`. El costo de la moto no va en el mensaje.
+- Del texto que escribe el cliente se quitan `*`, `_`, `~`, comillas invertidas, saltos de línea y caracteres de control, y se juntan los espacios repetidos, para que no rompa el formato.
+- Nombre y dirección no se guardan en la base, en el almacenamiento permanente del navegador ni en Google Analytics. Viven en `sessionStorage`: siguen al recargar y se borran al cerrar la pestaña. La dirección de WhatsApp con el mensaje no se escribe en registros ni en la consola.
+- **El mensaje siempre llega en español y con el nombre exacto del producto en la app**, aunque el cliente navegue en inglés. La vista previa "Así nos llega tu mensaje" muestra el mismo texto que se envía.
 
 ### 4.8 Mapa
 Mapa interactivo de Google insertado en "La tienda". Se carga solo cuando el cliente llega a esa parte, para no hacer lenta la página. El botón "Cómo llegar" funciona aunque el mapa no cargue.
@@ -301,3 +303,10 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
 54. **Contenido por modelo (aprobado el 24 dic 2026):** compatibilidad de los cartuchos Life Pod, Waka Creator y Relx; qué incluyen la batería Eco II (gomita adaptadora para Eco Pro), la batería Eco III + Adaptador (el adaptador) y el Maxbar Jupiter 20.000 (batería y dos cartuchos de 10.000 puffs); nicotina 5% en los cartuchos Eco Pro, Eco II y Eco III, 3% y 5% en los Waka Creator 15.000, 2% en UMO 7000 y 7% en Waka Pro 30000; USB-C en las tres baterías Life Pod, indicador LED en Eco I y Eco II, 650 mAh en Eco II; "Cómo funciona" en los cartuchos Eco Pro, Eco II y Eco III; garantía de 24 horas en todos; "Para usarlo necesitas esencia. No viene con líquido." en todos los recargables; el Recargable Eco III se llena con sales de nicotina. Nunca se muestran ml. La descripción de los cartuchos Eco II de la base no se muestra (su compatibilidad ya no es exacta). "Repuestos para este vape" queda fuera hasta tener una lista.
 55. **/life-pod:** tabla calculada con la base y el servicio de precios; "Para empezar" del Eco Pro con la batería Eco I; preguntas frecuentes corregidas (existe el Cartucho Life Pod Eco III Recargable).
 56. **Carrito (adelantado a la fase 4):** `drakarys_cart_v2` guarda solo `productId` y `quantity`. El carrito antiguo se convierte y su clave se borra solo después de guardar bien la nueva; uno dañado no rompe la página. Si no se puede leer el catálogo, nunca se vacía el carrito: se ofrece "Reintentar"; un producto se quita solo cuando la lectura funcionó y ya no está activo. Si el stock bajó, se ajusta la cantidad o se marca agotado y se avisa; no se puede enviar con productos agotados. Si fallan las promociones, se puede enviar: el carrito y el mensaje dicen "Total sin promociones, por confirmar". WhatsApp siempre se abre desde un botón.
+57. **Envío del pedido (fase 5):** si precios y stock se leyeron hace menos de 1 minuto, WhatsApp se abre directamente. Si no, se abre al tocar una ventana con "Abriendo WhatsApp…", se vuelven a leer productos y promociones y, si nada cambió, la ventana pasa a WhatsApp. Si algo cambió, la ventana se cierra y el carrito avisa. Si la lectura tarda más de 8 segundos, la ventana se cierra y se ofrece "Reintentar". Un doble toque no abre dos ventanas.
+58. **Ventana bloqueada (navegadores de Instagram y Facebook):** "Reintentar" abre WhatsApp en la misma pestaña; al volver, el carrito, el nombre y la entrega siguen ahí. También se puede copiar el mensaje.
+59. **Después de abrir WhatsApp** el carrito no se vacía solo: "Ya envié mi pedido, vaciar carrito".
+60. **Aviso de batería faltante:** solo con las compatibilidades confirmadas (9.53). Se ofrece la batería disponible que sube menos el total; "Agregar batería por Bs. X" es lo que sube el total según el servicio. "Ya la tengo" lo cierra hasta cerrar la pestaña.
+61. **Tienda cerrada:** "La tienda está cerrada ahora. Puedes enviar tu pedido igual. Te respondemos de lunes a sábado, de 10:30 a 21:00", en catálogo y carrito; días y horas salen de `store-info.ts` y se recalcula cada minuto. **Pendiente para la Spec 10:** modo feriado.
+62. **Kits en /life-pod:** ningún texto da por hecho qué modelos tienen kit; sale de las promociones vigentes (la app agregó "Kit Life pod Eco I" el 24 dic 2026).
+63. **Glosario:** las palabras iguales en los dos idiomas cuentan como conocidas (kiwi, mango, cola, chocolate, tropical, papaya, triple); cool y fresh = fresco, icy = helado, mixed = surtido, sakura = flor de cerezo. Los sabores dobles conservan la barra: "Ácido · Manzana · Helado / Uva · Helado".
