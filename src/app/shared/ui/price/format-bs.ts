@@ -2,7 +2,8 @@ export type PriceLang = 'es' | 'en';
 
 /**
  * "Bs. 1.325" / "Bs. 92,50" in Spanish and "Bs. 1,325" / "Bs. 92.50" in English.
- * Cents are shown only when the amount has them.
+ * Cents are shown only when the amount has them. "Bs." and the number are joined by a
+ * no-break space, so they never split across two lines.
  */
 export function formatBs(amount: number, lang: PriceLang = 'es'): string {
   const thousands = lang === 'en' ? ',' : '.';
@@ -16,5 +17,5 @@ export function formatBs(amount: number, lang: PriceLang = 'es'): string {
   const sign = amount < 0 && cents > 0 ? '−' : '';
   const decimals = fraction ? `${decimal}${String(fraction).padStart(2, '0')}` : '';
 
-  return `Bs. ${sign}${grouped}${decimals}`;
+  return `Bs.\u00a0${sign}${grouped}${decimals}`;
 }

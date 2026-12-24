@@ -22,7 +22,7 @@
           </ion-thumbnail>
           <ion-label>
             <h3>{{ item.product.name | productName }}</h3>
-            <p>Bs. {{ item.product.price | number: '1.2-2' }} {{ 'cart.pricePerUnitSuffix' | translate }}</p>
+            <p>Bs.&nbsp;{{ item.product.price | number: '1.2-2' }} {{ 'cart.pricePerUnitSuffix' | translate }}</p>
             <div class="qty-controls">
               <ion-button fill="clear" size="small" class="qty-btn" (click)="decrease(item)">
                 <ion-icon slot="icon-only" name="remove-circle-outline"></ion-icon>
@@ -34,7 +34,7 @@
             </div>
           </ion-label>
           <div slot="end" class="item-end">
-            <p class="line-subtotal">Bs. {{ lineSubtotal(item) | number: '1.2-2' }}</p>
+            <p class="line-subtotal">Bs.&nbsp;{{ lineSubtotal(item) | number: '1.2-2' }}</p>
             <ion-button
               fill="clear"
               color="danger"
@@ -51,7 +51,7 @@
       <div class="cart-summary">
         <div class="total-row">
           <span>{{ 'cart.total' | translate }}</span>
-          <span class="total-value">Bs. {{ (totalPrice$ | async) | number: '1.2-2' }}</span>
+          <span class="total-value">Bs.&nbsp;{{ (totalPrice$ | async) | number: '1.2-2' }}</span>
         </div>
         <ion-button
           expand="block"

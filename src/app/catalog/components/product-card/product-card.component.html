@@ -19,7 +19,7 @@
   <ion-card-content>
     <p class="brand" *ngIf="product.productType">{{ product.productType }}</p>
     <h3 class="name">{{ product.name | productName }}</h3>
-    <p class="price">Bs. {{ product.price | number: '1.2-2' }}</p>
+    <p class="price">Bs.&nbsp;{{ product.price | number: '1.2-2' }}</p>
     <ion-button
       expand="block"
       fill="solid"
