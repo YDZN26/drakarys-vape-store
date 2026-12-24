@@ -30,8 +30,7 @@ export const pageRoutes: Routes = [
   },
   {
     path: 'product/:id',
-    loadChildren: () =>
-      import('./product-detail/product-detail.module').then(m => m.ProductDetailModule),
+    loadComponent: () => import('./product/product.page').then(m => m.ProductPage),
   },
   {
     path: 'guias/primer-vape',

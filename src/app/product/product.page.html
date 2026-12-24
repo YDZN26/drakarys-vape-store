@@ -1,0 +1,286 @@
+<app-header backHref="/catalog"></app-header>
+
+<ion-content class="dk-page product-content">
+  <div class="dk-page__main">
+    @if (store.promotionsFailed()) {
+      <div class="product-notice" role="status">
+        <span>{{ 'catalog.promotionsFailed' | translate }}</span>
+        <button type="button" class="product-link-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+      </div>
+    }
+
+    @switch (store.status()) {
+      @case ('error') {
+        <div class="product-state" role="alert">
+          <h1 class="dk-title">{{ 'product.loadError' | translate }}</h1>
+          <p>{{ 'search.errorText' | translate }}</p>
+          <button type="button" class="dk-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+        </div>
+      }
+      @case ('ready') {
+        @if (model(); as m) {
+          @let v = selected()!;
+          <main class="product">
+            <div class="product__media">
+              @if (v.product.imageUrl) {
+                <img class="product__photo" [src]="v.product.imageUrl" [alt]="v.product.name | productName" />
+              } @else {
+                <div class="product__no-photo" aria-hidden="true">{{ m.name | productName }}</div>
+              }
+            </div>
+
+            <div class="product__info">
+              <h1 class="dk-title product__title">{{ m.name | productName }}</h1>
+              @if (price(); as p) {
+                <div class="product__price-row">
+                  <app-price class="product__price" [amount]="p.price" [was]="p.promotionId !== null ? p.listPrice : null"></app-price>
+                  <span class="product__stock" [class.product__stock--out]="!v.available">
+                    {{ (v.available ? 'product.available' : 'catalog.soldOut') | translate }}
+                  </span>
+                </div>
+              }
+              @if (promotionEndsText(); as until) {
+                <p class="product__until">{{ until }}</p>
+              }
+
+              <dl class="product__specs">
+                @if (text.puffs(m); as puffs) {
+                  <div><dt>{{ 'product.specs.duration' | translate }}</dt><dd>{{ puffs }}</dd></div>
+                }
+                @if (content().nicotine; as nicotine) {
+                  <div><dt>{{ 'product.specs.nicotine' | translate }}</dt><dd>{{ nicotine }}</dd></div>
+                }
+                @if (content().charging; as charging) {
+                  <div><dt>{{ 'product.specs.charging' | translate }}</dt><dd>{{ charging }}</dd></div>
+                }
+                @if (content().capacity; as capacity) {
+                  <div><dt>{{ 'product.specs.capacity' | translate }}</dt><dd>{{ capacity }}</dd></div>
+                }
+                @if (content().ledIndicator) {
+                  <div><dt>{{ 'product.specs.indicator' | translate }}</dt><dd>{{ 'product.specs.led' | translate }}</dd></div>
+                }
+              </dl>
+
+              @if (hasVariants()) {
+                <section class="product__variants" [attr.aria-label]="'product.choose.' + m.variantWord | translate">
+                  <div class="product__variants-head">
+                    <h2 class="product__h2">{{ 'product.choose.' + m.variantWord | translate }}</h2>
+                    <span class="product__count" aria-live="polite">{{ text.variants(m) }}</span>
+                  </div>
+                  @if (manyFlavors()) {
+                    <input
+                      class="product__variant-search"
+                      type="search"
+                      [value]="variantSearch()"
+                      (input)="selectVariantSearch($any($event.target).value)"
+                      [attr.aria-label]="'product.searchFlavor' | translate"
+                      [placeholder]="'product.searchFlavorPlaceholder' | translate"
+                    />
+                    <div class="product__types" role="group" [attr.aria-label]="'catalog.filters.flavor' | translate">
+                      <button type="button" class="product__type" [attr.aria-pressed]="variantType() === null" (click)="toggleType(null)">
+                        {{ 'product.allFlavors' | translate }}
+                      </button>
+                      @for (type of variantTypes(); track type) {
+                        <button type="button" class="product__type" [attr.aria-pressed]="variantType() === type" (click)="toggleType(type)">
+                          {{ 'catalog.flavor.' + type | translate }}
+                        </button>
+                      }
+                    </div>
+                  }
+                  <div class="product__variant-grid" [class.product__variant-grid--colors]="m.variantWord === 'colors'">
+                    @for (option of shownVariants(); track option.product.id) {
+                      <button
+                        type="button"
+                        class="product__variant"
+                        [class.product__variant--out]="!option.available"
+                        [attr.aria-pressed]="option.product.id === v.product.id"
+                        (click)="choose(option)"
+                      >
+                        @if (option.swatch) {
+                          <span class="product__swatch" [style.background]="option.swatch" aria-hidden="true"></span>
+                        }
+                        <span class="product__variant-text">
+                          <span class="product__variant-name">{{ variantLabel(option) }}</span>
+                          @if (spanishUnder(option); as es) {
+                            <span class="product__variant-es">{{ es }}</span>
+                          }
+                          @if (!option.available) {
+                            <span class="product__variant-out">{{ 'catalog.soldOut' | translate }}</span>
+                          }
+                        </span>
+                      </button>
+                    }
+                  </div>
+                  @if (!filteredVariants().length) {
+                    <p class="product__none">{{ 'product.noFlavor' | translate }}</p>
+                  }
+                  @if (browsing() && filteredVariants().length > shownVariants().length) {
+                    <button type="button" class="product__more" (click)="showAllVariants.set(true)">
+                      {{ 'product.seeAll.' + m.variantWord | translate: { count: variants().length } }}
+                    </button>
+                  }
+                </section>
+              }
+
+              @if (!m.available) {
+                <div class="product__sold-out" role="status">
+                  <p>{{ 'product.allSoldOut' | translate }}</p>
+                  <button type="button" class="dk-btn" (click)="askOnWhatsApp(v.product)">{{ 'search.askWhatsApp' | translate }}</button>
+                </div>
+              } @else if (!v.available) {
+                <div class="product__sold-out" role="status">
+                  <p>{{ 'product.variantSoldOut' | translate: { name: variantLabel(v) } }}</p>
+                  <button type="button" class="dk-btn dk-btn--secondary" (click)="askOnWhatsApp(v.product)">{{ 'search.askWhatsApp' | translate }}</button>
+                </div>
+              } @else {
+                @if (options().batteryInCart) {
+                  <p class="product__battery-in-cart">{{ 'product.batteryInCart' | translate }}</p>
+                }
+                @if (options().offers.length) {
+                  <fieldset class="product__offers">
+                    <legend class="product__h2">{{ 'product.addWith' | translate }}</legend>
+                    <label class="product__offer">
+                      <input type="radio" name="add-choice" [checked]="choice() === 'alone'" (change)="setChoice('alone')" />
+                      <span>{{ 'product.onlyThis' | translate }}</span>
+                    </label>
+                    @if (batteryOffer(); as offer) {
+                      <label class="product__offer">
+                        <input type="radio" name="add-choice" [checked]="choice() === 'battery'" (change)="setChoice('battery')" />
+                        <span class="product__offer-text">
+                          <strong>{{ 'product.withBattery' | translate: { battery: (offer.battery.name | productName) } }}</strong>
+                          <span>
+                            {{ 'product.togetherPay' | translate: { total: bs(offer.total) } }}
+                            @if (offer.savings > 0) {
+                              {{ 'product.andSave' | translate: { savings: bs(offer.savings) } }}
+                            }
+                          </span>
+                          @if (fittingNotice(offer); as notice) {
+                            <span class="product__fitting">{{ notice }}</span>
+                          }
+                        </span>
+                      </label>
+                      @if (choice() === 'battery' && offer.batteryChoices.length > 1) {
+                        <label class="product__battery-choice">
+                          <span>{{ 'product.batteryColor' | translate }}</span>
+                          <select (change)="chosenBatteryId.set(+$any($event.target).value)">
+                            @for (b of offer.batteryChoices; track b.id) {
+                              <option [value]="b.id" [selected]="b.id === battery()?.id">{{ b.name | productName }}</option>
+                            }
+                          </select>
+                        </label>
+                      }
+                    }
+                    @if (sealedKitOffer(); as kit) {
+                      <label class="product__offer">
+                        <input type="radio" name="add-choice" [checked]="choice() === 'sealedKit'" (change)="setChoice('sealedKit')" />
+                        <span class="product__offer-text">
+                          <strong>{{ 'product.sealedKit' | translate: { name: (kit.kit.name | productName) } }}</strong>
+                          <span>{{ 'product.sealedKitPrice' | translate: { total: bs(kit.total) } }}</span>
+                        </span>
+                      </label>
+                    }
+                  </fieldset>
+                }
+
+                @if (selection(); as s) {
+                  <div class="product__bar">
+                    <div class="product__qty" role="group" [attr.aria-label]="'product.quantity' | translate">
+                      <button type="button" class="product__qty-btn" (click)="less()" [attr.aria-label]="'cart.less' | translate">−</button>
+                      <span class="product__qty-value" aria-live="polite">{{ quantity() }}</span>
+                      <button type="button" class="product__qty-btn" (click)="more()" [attr.aria-label]="'cart.more' | translate">+</button>
+                    </div>
+                    <button type="button" class="dk-btn product__add" (click)="add()">
+                      {{ 'product.addFor' | translate: { total: bs(s.total) } }}
+                    </button>
+                  </div>
+                  @if (limitReached()) {
+                    <p class="product__limit" role="status">{{ 'cart.noMoreStock' | translate }}</p>
+                  }
+                }
+              }
+
+              @if (cartridgeLinks().length) {
+                <section class="product__block">
+                  <h2 class="product__h2">{{ 'product.chooseCartridge' | translate }}</h2>
+                  @if (m.kit; as kit) {
+                    <p>{{ text.kitNotice(kit) }}</p>
+                  }
+                  <ul class="product__links">
+                    @for (c of cartridgeLinks(); track c.key) {
+                      <li><a [routerLink]="['/product', c.productId]">{{ c.name | productName }}</a></li>
+                    }
+                  </ul>
+                </section>
+              }
+            </div>
+
+            <div class="product__content">
+              @if (content().includes; as includes) {
+                <section class="product__block">
+                  <h2 class="product__h2">{{ 'product.includes' | translate }}</h2>
+                  <p>{{ t(includes) }}</p>
+                </section>
+              }
+              @if (content().worksWith; as worksWith) {
+                <section class="product__block">
+                  <h2 class="product__h2">{{ (m.name.startsWith('Batería') ? 'product.worksWithCartridges' : 'product.worksWith') | translate }}</h2>
+                  <p>{{ t(worksWith) }}</p>
+                </section>
+              }
+              @if (content().liquid; as liquid) {
+                <section class="product__block">
+                  <h2 class="product__h2">{{ 'product.liquid' | translate }}</h2>
+                  <p>{{ t(liquid) }}</p>
+                </section>
+              }
+              @if (isRefillable()) {
+                <section class="product__block product__block--notice">
+                  <p>{{ needsELiquid() }}</p>
+                </section>
+              }
+              @if (content().howItWorks; as how) {
+                <details class="product__details" open>
+                  <summary>{{ 'product.howItWorks' | translate }}</summary>
+                  <p>{{ t(how) }}</p>
+                </details>
+              }
+              <details class="product__details">
+                <summary>{{ 'product.warranty' | translate }}</summary>
+                <p>{{ warranty() }}</p>
+              </details>
+
+              @if (otherLifePods().length) {
+                <section class="product__block">
+                  <h2 class="product__h2">{{ 'product.otherLifePods' | translate }}</h2>
+                  <ul class="product__others">
+                    @for (o of otherLifePods(); track o.key) {
+                      <li>
+                        <a [routerLink]="['/product', o.productId]">
+                          <strong>{{ o.name | productName }}</strong>
+                          <app-price [amount]="o.price" [from]="o.from" [was]="o.was"></app-price>
+                        </a>
+                      </li>
+                    }
+                  </ul>
+                  <a class="product__compare" routerLink="/life-pod">{{ 'product.compareLifePods' | translate }}</a>
+                </section>
+              }
+            </div>
+          </main>
+        } @else {
+          <div class="product-state">
+            <h1 class="dk-title">{{ 'product.notFound' | translate }}</h1>
+            <p>{{ 'product.notFoundText' | translate }}</p>
+            <a class="dk-btn" routerLink="/catalog">{{ 'common.backToCatalog' | translate }}</a>
+          </div>
+        }
+      }
+      @default {
+        <div class="product-state" aria-busy="true">
+          <p>{{ 'search.loading' | translate }}</p>
+        </div>
+      }
+    }
+  </div>
+  <app-site-footer></app-site-footer>
+</ion-content>

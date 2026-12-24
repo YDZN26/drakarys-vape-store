@@ -1,0 +1,297 @@
+import { DOCUMENT, Location } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IonicModule, ToastController, ViewWillEnter } from '@ionic/angular';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { HeaderComponent } from '../core/header/header.component';
+import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
+import { CartService } from '../core/cart/cart.service';
+import { CatalogStore } from '../core/catalog-data/catalog-store.service';
+import { scoreText } from '../core/catalog-data/catalog-search';
+import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
+import { FlavorType, FLAVOR_TYPES } from '../core/config/product-attributes';
+import { whatsappUrl } from '../core/constants/store-info';
+import { localizedProductName, spanishLine } from '../core/i18n/product-glossary';
+import { Product } from '../core/models/product.model';
+import { ProductNamePipe } from '../core/pipes/product-name.pipe';
+import { BasePrice } from '../core/pricing/pricing-engine';
+import { LanguageService } from '../core/services/language.service';
+import { PriceComponent } from '../shared/ui/price/price.component';
+import { formatBs } from '../shared/ui/price/format-bs';
+import { BATTERY_CARTRIDGES, FITTING_NOTICE } from './content/compatibility';
+import { NEEDS_E_LIQUID, REFILLABLE_CATEGORY_ID, Text, WARRANTY, contentOf } from './content/model-content';
+import {
+  BatteryOffer,
+  SealedKitOffer,
+  VariantView,
+  addOptions,
+  boliviaDate,
+  modelByName,
+  modelOfProduct,
+  promotionEnd,
+  variantsOf,
+} from './product-view';
+
+/** Variants shown before "Ver los N sabores" (mockup ProductoMovil). */
+export const VARIANTS_FIRST = 9;
+
+const LIFE_POD_CARTRIDGES = [
+  'Cartucho Life Pod Eco Pro 8000 Puffs',
+  'Cartucho Life Pod Eco II 10000 Puffs',
+  'Cartucho Life Pod Eco III 20000 Puffs',
+];
+const LIFE_POD_MODELS = [...LIFE_POD_CARTRIDGES, 'Batería Life Pod Eco I', 'Batería Life Pod Eco II', 'Batería Life Pod Eco III + Adaptador Eco II', 'Kit Life Pod Eco III'];
+
+type AddChoice = 'alone' | 'battery' | 'sealedKit';
+
+/**
+ * Product page, one per model (spec 09, phase 4; mockups ProductoWeb, ProductoMovil,
+ * ProductoColorWeb and ProductoColorMovil). /product/:id opens that variant.
+ */
+@Component({
+  selector: 'app-product',
+  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent],
+  templateUrl: './product.page.html',
+  styleUrls: ['./product.page.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class ProductPage implements ViewWillEnter {
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
+  private readonly document = inject(DOCUMENT);
+  private readonly cart = inject(CartService);
+  private readonly toastCtrl = inject(ToastController);
+  private readonly translate = inject(TranslateService);
+  private readonly language = inject(LanguageService);
+  readonly store = inject(CatalogStore);
+  readonly text = inject(CatalogTextService);
+
+  /** Product of the address; the variant chosen on the page replaces it. */
+  readonly selectedId = signal(Number(this.route.snapshot.paramMap.get('id')));
+
+  readonly model = computed(() => modelOfProduct(this.store.models(), this.selectedId()));
+  readonly variants = computed(() => (this.model() ? variantsOf(this.model()!) : []));
+  readonly selected = computed(() => this.variants().find(v => v.product.id === this.selectedId()) ?? null);
+  readonly hasVariants = computed(() => this.variants().some(v => v.name));
+  readonly content = computed(() => (this.model() ? contentOf(this.model()!.name) : {}));
+
+  // ── Variant picker ──────────────────────────────────────────────────────────
+  readonly variantSearch = signal('');
+  readonly variantType = signal<FlavorType | null>(null);
+  readonly showAllVariants = signal(false);
+  /** Search and flavor types only with many flavors. */
+  readonly manyFlavors = computed(() => this.model()?.variantWord === 'flavors' && this.variants().length > VARIANTS_FIRST);
+  readonly variantTypes = computed(() =>
+    FLAVOR_TYPES.filter(t => this.variants().some(v => v.flavorTypes.includes(t))),
+  );
+  readonly filteredVariants = computed(() => {
+    const term = this.variantSearch().trim();
+    const type = this.variantType();
+    // Available ones first, then the sold-out ones (marked), each in the app order.
+    return this.variants()
+      .filter(v => (!type || v.flavorTypes.includes(type)) && (!term || scoreText(term, v.name ?? v.product.name) !== null))
+      .sort((a, b) => Number(b.available) - Number(a.available));
+  });
+  readonly browsing = computed(() => this.manyFlavors() && !this.variantSearch().trim() && !this.variantType() && !this.showAllVariants());
+  readonly shownVariants = computed(() => {
+    const list = this.filteredVariants();
+    if (!this.browsing()) return list;
+    const first = list.slice(0, VARIANTS_FIRST);
+    const chosen = this.selected();
+    return chosen && !first.includes(chosen) ? [...first, chosen] : first;
+  });
+
+  // ── Price ──────────────────────────────────────────────────────────────────
+  readonly price = computed<BasePrice | null>(() => {
+    const variant = this.selected();
+    if (!variant) return null;
+    return this.store.catalogPricing().prices?.get(variant.product.id) ?? { price: variant.product.price, listPrice: variant.product.price, promotionId: null };
+  });
+  readonly promotionEndsText = computed(() => {
+    const end = promotionEnd(this.price()?.promotionId ?? null, this.store.catalogPricing().promotions ?? []);
+    if (!end) return null;
+    return this.text.translateKey('product.promotionUntil', { date: boliviaDate(end, this.lang()) });
+  });
+
+  // ── Add ────────────────────────────────────────────────────────────────────
+  readonly quantity = signal(1);
+  readonly choice = signal<AddChoice>('alone');
+  readonly chosenBatteryId = signal<number | null>(null);
+  readonly limitReached = signal(false);
+
+  readonly options = computed(() => {
+    const model = this.model();
+    const variant = this.selected();
+    if (!model || !variant) return { offers: [], batteryInCart: false };
+    const prices = this.store.catalogPricing().prices;
+    return addOptions(model, variant, this.quantity(), {
+      models: this.store.models(),
+      cart: this.cart.lines(),
+      priceItems: items => this.store.priceItems(items),
+      basePrice: p => prices?.get(p.id)?.price ?? p.price,
+      promotionsFailed: this.store.promotionsFailed(),
+    });
+  });
+  readonly batteryOffer = computed(() => this.options().offers.find((o): o is BatteryOffer => o.kind === 'battery') ?? null);
+  readonly sealedKitOffer = computed(() => this.options().offers.find((o): o is SealedKitOffer => o.kind === 'sealedKit') ?? null);
+  /** The battery to add: the one offered, or another available color of it. */
+  readonly battery = computed<Product | null>(() => {
+    const offer = this.batteryOffer();
+    if (!offer) return null;
+    return offer.batteryChoices.find(b => b.id === this.chosenBatteryId()) ?? offer.battery;
+  });
+
+  /** What "Agregar" adds, priced by the same engine as the cart. */
+  readonly selection = computed(() => {
+    const variant = this.selected();
+    if (!variant) return null;
+    const qty = this.quantity();
+    const choice = this.choice();
+    const kit = this.sealedKitOffer();
+    const battery = this.battery();
+    const items =
+      choice === 'sealedKit' && kit
+        ? [{ product: kit.kit, quantity: qty }]
+        : choice === 'battery' && battery
+          ? [{ product: variant.product, quantity: qty }, { product: battery, quantity: 1 }]
+          : [{ product: variant.product, quantity: qty }];
+    const pricing = this.store.priceItems(items.map(i => ({ productId: i.product.id, listPrice: i.product.price, quantity: i.quantity })));
+    return { items, total: pricing.total };
+  });
+
+  /** Highest quantity: the stock of what is added (never shown as a number). */
+  readonly maxQuantity = computed(() => {
+    const variant = this.selected();
+    if (!variant) return 0;
+    const main = this.choice() === 'sealedKit' && this.sealedKitOffer() ? this.sealedKitOffer()!.kit : variant.product;
+    return Math.max(0, main.stock - this.cart.quantityOf(main.id));
+  });
+
+  // ── Other pieces ───────────────────────────────────────────────────────────
+  readonly cartridgeLinks = computed(() => {
+    const model = this.model();
+    if (!model) return [];
+    return (BATTERY_CARTRIDGES[model.name] ?? [])
+      .map(name => modelByName(this.store.models(), name))
+      .filter((m): m is NonNullable<typeof m> => !!m && m.available);
+  });
+  readonly otherLifePods = computed(() => {
+    const model = this.model();
+    if (!model || !LIFE_POD_MODELS.includes(model.name)) return [];
+    return LIFE_POD_CARTRIDGES.filter(name => name !== model.name)
+      .map(name => modelByName(this.store.models(), name))
+      .filter((m): m is NonNullable<typeof m> => !!m);
+  });
+  readonly isRefillable = computed(() => this.model()?.categoryId === REFILLABLE_CATEGORY_ID);
+
+  constructor() {
+    // The page reads its product id once; later variants replace the address.
+  }
+
+  ionViewWillEnter(): void {
+    void this.store.ensureFresh();
+  }
+
+  lang(): 'es' | 'en' {
+    this.language.textVersion();
+    return this.language.lang() === 'en' ? 'en' : 'es';
+  }
+
+  t(text: Text): string {
+    return text[this.lang()];
+  }
+
+  warranty(): string {
+    return this.t(WARRANTY);
+  }
+
+  needsELiquid(): string {
+    return this.t(NEEDS_E_LIQUID);
+  }
+
+  fittingNotice(offer: BatteryOffer): string | null {
+    return offer.fitting ? this.t(FITTING_NOTICE[offer.fitting]) : null;
+  }
+
+  /** Variant name in the current language. */
+  variantLabel(variant: VariantView): string {
+    if (!variant.name) return localizedProductName(variant.product.name, this.lang());
+    const local = localizedProductName(variant.product.name, this.lang());
+    const match = local.match(/\(([^()]*)\)\s*$/);
+    return match ? match[1] : variant.name;
+  }
+
+  /** Spanish page: the Spanish words under an English variant ("Sandía · Helado"). */
+  spanishUnder(variant: VariantView): string | null {
+    return this.lang() === 'es' ? spanishLine(variant.name) : null;
+  }
+
+  bs(amount: number): string {
+    return formatBs(amount, this.lang());
+  }
+
+  choose(variant: VariantView): void {
+    this.selectedId.set(variant.product.id);
+    this.quantity.set(1);
+    this.limitReached.set(false);
+    if (this.choice() === 'sealedKit') this.choice.set('alone');
+    // Replaces the address without a new history entry (spec 09, 9.51).
+    this.location.replaceState(`/product/${variant.product.id}`);
+  }
+
+  setChoice(choice: AddChoice): void {
+    this.choice.set(choice);
+    this.quantity.set(Math.min(this.quantity(), Math.max(1, this.maxQuantity())));
+  }
+
+  less(): void {
+    this.limitReached.set(false);
+    this.quantity.set(Math.max(1, this.quantity() - 1));
+  }
+
+  more(): void {
+    if (this.quantity() >= this.maxQuantity()) {
+      this.limitReached.set(true);
+      return;
+    }
+    this.quantity.set(this.quantity() + 1);
+  }
+
+  async add(): Promise<void> {
+    const selection = this.selection();
+    const variant = this.selected();
+    if (!selection || !variant?.available) return;
+    let added = 0;
+    for (const item of selection.items) added += this.cart.add(item.product.id, item.quantity, item.product.stock);
+    const name = localizedProductName(selection.items[0].product.name, this.lang());
+    const toast = await this.toastCtrl.create({
+      message: this.translate.instant(added ? 'product.addedToCartToast' : 'cart.noMoreStock', { productName: name }),
+      duration: 1800,
+      position: 'bottom',
+      color: added ? 'success' : 'warning',
+    });
+    await toast.present();
+    if (added) {
+      this.quantity.set(1);
+      this.choice.set('alone');
+    }
+  }
+
+  /** Always in Spanish, with the exact name of the app (spec 09, 4.7). */
+  askOnWhatsApp(product: Product): void {
+    const message = `Hola Drakarys, ¿cuándo llega ${product.name}?`;
+    this.document.defaultView?.open(whatsappUrl(message), '_blank', 'noopener');
+  }
+
+  retry(): void {
+    void this.store.retry();
+  }
+
+  selectVariantSearch(value: string): void {
+    this.variantSearch.set(value);
+  }
+
+  toggleType(type: FlavorType | null): void {
+    this.variantType.set(this.variantType() === type ? null : type);
+  }
+}

@@ -151,7 +151,56 @@
       "lowStock": "Disponible",
       "outOfStock": "No disponible"
     },
-    "addedToCartToast": "{{productName}} agregado al carrito"
+    "addedToCartToast": "{{productName}} agregado al carrito",
+    "loadError": "No pudimos cargar el producto",
+    "notFound": "Este producto no está disponible",
+    "notFoundText": "Puede que ya no lo vendamos. Mira lo que tenemos en el catálogo.",
+    "available": "Disponible",
+    "promotionUntil": "Promoción hasta el {{date}}",
+    "specs": {
+      "duration": "Duración",
+      "nicotine": "Nicotina",
+      "charging": "Carga",
+      "capacity": "Batería",
+      "indicator": "Indicador",
+      "led": "LED"
+    },
+    "choose": {
+      "flavors": "Elige tu sabor",
+      "colors": "Elige tu color",
+      "options": "Elige una opción"
+    },
+    "searchFlavor": "Buscar sabor",
+    "searchFlavorPlaceholder": "Busca un sabor: uva, menta, sandía",
+    "allFlavors": "Todos",
+    "noFlavor": "No tenemos ese sabor en este modelo. Prueba con otra palabra o toca Todos.",
+    "seeAll": {
+      "flavors": "Ver los {{count}} sabores",
+      "colors": "Ver los {{count}} colores",
+      "options": "Ver las {{count}} opciones"
+    },
+    "allSoldOut": "Este producto está agotado por ahora. Pregúntanos cuándo llega.",
+    "variantSoldOut": "{{name}} está agotado. Elige otra opción o pregúntanos cuándo llega.",
+    "batteryInCart": "Ya tienes la batería en tu carrito.",
+    "addWith": "Agregar",
+    "onlyThis": "Solo este producto",
+    "withBattery": "Con {{battery}}",
+    "togetherPay": "Juntos pagas {{total}}",
+    "andSave": "y ahorras {{savings}}",
+    "batteryColor": "Batería:",
+    "sealedKit": "{{name}}, sellado",
+    "sealedKitPrice": "{{total}}. No trae adaptador.",
+    "quantity": "Cantidad",
+    "addFor": "Agregar por {{total}}",
+    "chooseCartridge": "Elige tu cartucho",
+    "includes": "Qué incluye",
+    "worksWith": "Con qué batería funciona",
+    "worksWithCartridges": "Con qué cartuchos funciona",
+    "liquid": "Líquido",
+    "howItWorks": "Cómo funciona",
+    "warranty": "Garantía de 24 horas",
+    "otherLifePods": "Otros Life Pod",
+    "compareLifePods": "Comparar los tres"
   },
   "home": {
     "hero": {
