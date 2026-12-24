@@ -28,7 +28,9 @@ describe('product glossary (spec 09, 4.9)', () => {
       ['Filtros OCB Virgin Slim 6mm bolsa x150', 'OCB Virgin Slim Filters 6mm Bag x150'],
       ['Algodón COTN Paquete', 'COTN Cotton Pack'],
       ['Tabaco Tres Cruces 40grs', 'Tres Cruces Tobacco 40grs'],
-      ['Repuesto para zippo', 'zippo Replacement Part'],
+      ['Repuesto para zippo', 'Zippo Replacement Part'],
+      ['Papelillos Zomo + Filtro Perfect Pack Large', 'Zomo Rolling Papers + Filter Perfect Pack Large'],
+      ['Liquido Zippo', 'Zippo Lighter Fluid'],
     ];
     for (const [spanish, english] of cases) {
       it(`${spanish} → ${english}`, () => expect(englishProductName(spanish)).toBe(english));
@@ -41,6 +43,12 @@ describe('product glossary (spec 09, 4.9)', () => {
     expect(englishProductName('Papelillos Saborizados Fumanchu')).toBe('Fumanchu Flavored Rolling Papers');
     expect(englishProductName('Grinders pequeños de Colores')).toBe('Small Colored Grinders');
     expect(englishProductName('Cartucho Life Pod Eco III Recargable')).toBe('Life Pod Eco III Refillable Cartridge');
+  });
+
+  it('a one-word brand in lowercase gets its usual spelling; other spellings stay', () => {
+    expect(englishProductName('Repuesto para zippo')).toBe('Zippo Replacement Part');
+    expect(englishProductName('Resistencia SMOK LP1 Coil Meshed 0.8 ohm')).toBe('SMOK LP1 Coil Meshed 0.8 ohm');
+    expect(englishProductName('Resistencias Mi-pod Pro')).toBe('Mi-pod Pro Coils');
   });
 
   it('lanyards: "Colgantes" and "Colgante"', () => {

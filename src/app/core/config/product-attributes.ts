@@ -66,6 +66,19 @@ export const BRANDS: readonly BrandConfig[] = [
   { name: 'Vplay' },
   { name: 'Zippo' },
   { name: 'Efest' },
+  { name: 'Drakarys' },
+  { name: 'Lost Angel' },
+  { name: 'SWFT' },
+  { name: 'Nexa' },
+  { name: 'Doze' },
+  { name: 'Funky Lands' },
+  { name: 'One Use' },
+  { name: 'Mi-Pod' },
+  { name: 'Hiiio' },
+  { name: 'Zenn' },
+  { name: 'G-Pulse' },
+  { name: 'Vape IQ' },
+  { name: 'Ade' },
 ];
 
 export type FlavorType = 'fruity' | 'ice' | 'menthol' | 'bubblegum' | 'drink';

@@ -1,3 +1,5 @@
+import { BRANDS } from '../config/product-attributes';
+
 // Spanish–English glossary for product names (spec 09, 4.9 and 9.34).
 // The names in the database are never changed: they are translated only when shown
 // in English. The same glossary is the search dictionary, so there is one list to keep.
@@ -314,6 +316,7 @@ function startsMeasure(keys: string[], i: number): boolean {
     (key === '1' && next === '1/4') ||
     key === '1/4' ||
     ((key === 'king' || key === 'long') && next === 'size') ||
+    (key === 'perfect' && next === 'pack') ||
     /^x\d+$/.test(key) ||
     PACKAGING.includes(key)
   );
@@ -397,10 +400,22 @@ function translateModelPart(part: string): string {
   return [model, ...adjectives.map(m => m.translation.text), ...typeWords, measures].filter(Boolean).join(' ');
 }
 
+/** One-word brands written in lowercase in the database get their usual spelling ("zippo" → "Zippo"). */
+const BRAND_SPELLING = new Map(
+  BRANDS.filter(brand => !brand.name.includes(' ')).map(brand => [brand.name.toLowerCase(), brand.name] as [string, string]),
+);
+
+function spellBrands(text: string): string {
+  return text
+    .split(' ')
+    .map(token => (token === token.toLowerCase() && BRAND_SPELLING.get(token)) || token)
+    .join(' ');
+}
+
 function translateModel(model: string): string {
   return model
     .split(/\s*\+\s*/)
-    .map(translateModelPart)
+    .map(part => spellBrands(translateModelPart(part)))
     .join(' + ');
 }
 

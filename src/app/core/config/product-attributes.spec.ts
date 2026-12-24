@@ -12,6 +12,27 @@ describe('product attributes (spec 09, 4.4)', () => {
     expect(brandOf('Maxbar Jupiter By Vapengin 20000 Puffs')).toBe('Maxbar');
   });
 
+  it('brands added on 24 Dec 2026', () => {
+    const cases: [string, string][] = [
+      ['Esencias Drakarys Premium 10ml', 'Drakarys'],
+      ['Lost Angel 30000 Puffs', 'Lost Angel'],
+      ['SWFT Meta 25000 Puffs', 'SWFT'],
+      ['Nexa Ultra 50000 Puffs', 'Nexa'],
+      ['Doze Up 12000 Puffs', 'Doze'],
+      ['Funky Lands 15000 Puffs', 'Funky Lands'],
+      ['One Use 9000 Puffs', 'One Use'],
+      ['Cartucho Mi-Pod 2ml', 'Mi-Pod'],
+      ['Resistencias Mi-pod Pro', 'Mi-Pod'],
+      ['Bolsitas de nicotina Hiiio Masking', 'Hiiio'],
+      ['Bolsitas de nicotina Zenn Masking', 'Zenn'],
+      ['Bolsitas de nicotina G-Pulse', 'G-Pulse'],
+      ['Vape IQ', 'Vape IQ'],
+      ['Ade Nano Kit', 'Ade'],
+    ];
+    for (const [model, brand] of cases) expect(brandOf(model)).withContext(model).toBe(brand);
+    expect(brandOf('Resistencia Smok Vape Pen')).toBe('Smok');
+  });
+
   it('a model without a known brand has none (nothing is made up)', () => {
     expect(brandOf('Colgantes')).toBeNull();
     expect(brandOf('Pipas Pequeñas')).toBeNull();
