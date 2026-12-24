@@ -48,6 +48,13 @@ describe('Life Pod comparison (spec 09, 9.55)', () => {
 
   it('"Para empezar": Eco Pro with the Eco I battery, Eco II with its kit, Eco III the sealed kit', () => {
     expect(columns.map(c => c.start)).toEqual([310, 335, 405]);
+    expect(columns.map(c => c.startIsKit)).toEqual([false, true, true]);
+  });
+
+  it('a new kit in the app (Eco I, 24 Dec 2026) changes "Para empezar" and marks it as a kit', () => {
+    const withEcoI = [...KITS, kit(10, 265, [[35], [56, 57]])];
+    const now = lifePodColumns(models, items => priceCart(items, withEcoI), x => x.price);
+    expect(now[0]).toEqual(jasmine.objectContaining({ start: 265, startIsKit: true }));
   });
 
   it('Eco III kits: sealed (no adapter) and with the adapter, from the promotions', () => {

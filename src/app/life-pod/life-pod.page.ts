@@ -29,6 +29,15 @@ export class LifePodPage implements ViewWillEnter {
     return lifePodColumns(this.store.models(), items => this.store.priceItems(items), p => prices?.get(p.id)?.price ?? p.price);
   });
   readonly kits = computed(() => ecoIIIKits(this.store.models(), this.store.promotionsFailed() ? [] : this.store.catalogPricing().kits));
+  /** "En Eco Pro, Eco II y Eco III el precio es el del kit", only with the models that have one today. */
+  readonly kitNote = computed(() => {
+    const lang = this.lang();
+    const labels = this.columns().filter(c => c.startIsKit).map(c => c.label);
+    if (!labels.length) return null;
+    const and = lang === 'en' ? ' and ' : ' y ';
+    const models = labels.length > 1 ? labels.slice(0, -1).join(', ') + and + labels[labels.length - 1] : labels[0];
+    return this.text.translateKey('lifePod.kitNote', { models });
+  });
   readonly ecoII = computed(() => this.columns().find(c => c.label === 'Eco II')?.cartridge ?? null);
 
   ionViewWillEnter(): void {

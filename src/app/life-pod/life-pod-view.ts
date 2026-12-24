@@ -41,6 +41,8 @@ export interface LifePodColumn {
   per1000: number | null;
   /** Lowest price to start: battery + one cartridge (with its kit), or the sealed kit. */
   start: number | null;
+  /** That lowest price is a kit price (a kit promotion or the sealed kit): from the data. */
+  startIsKit: boolean;
 }
 
 type PriceItems = (items: readonly CartItemInput[]) => CartPricing;
@@ -58,17 +60,17 @@ export function lifePodColumns(models: readonly ModelView[], priceItems: PriceIt
     const batteryProduct = cheapest(battery, basePrice);
     const cartridgePrice = cartridge?.available ? cartridge.price : null;
 
-    const starts: number[] = [];
+    const starts: { total: number; kit: boolean }[] = [];
     if (cartridgeProduct && batteryProduct) {
-      starts.push(
-        priceItems([
-          { productId: batteryProduct.id, listPrice: batteryProduct.price, quantity: 1 },
-          { productId: cartridgeProduct.id, listPrice: cartridgeProduct.price, quantity: 1 },
-        ]).total,
-      );
+      const pricing = priceItems([
+        { productId: batteryProduct.id, listPrice: batteryProduct.price, quantity: 1 },
+        { productId: cartridgeProduct.id, listPrice: cartridgeProduct.price, quantity: 1 },
+      ]);
+      starts.push({ total: pricing.total, kit: pricing.kits.length > 0 });
     }
     const kitModel = line.starterKit ? modelByName(models, line.starterKit) : null;
-    if (kitModel?.available) starts.push(kitModel.price);
+    if (kitModel?.available) starts.push({ total: kitModel.price, kit: true });
+    const best = starts.sort((a, b) => a.total - b.total)[0] ?? null;
 
     return {
       label: line.label,
@@ -79,7 +81,8 @@ export function lifePodColumns(models: readonly ModelView[], priceItems: PriceIt
       batteryPrice: battery?.available ? battery.price : null,
       cartridgePrice,
       per1000: cartridgePrice !== null && puffs ? roundCents(cartridgePrice / (puffs / 1000)) : null,
-      start: starts.length ? Math.min(...starts) : null,
+      start: best?.total ?? null,
+      startIsKit: best?.kit ?? false,
     };
   });
 }

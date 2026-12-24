@@ -432,7 +432,7 @@
     "eachCartridge": "Cada cartucho",
     "per1000": "Cada 1.000 puffs",
     "toStart": "Para empezar",
-    "toStartNote": "Para empezar necesitas una batería y un cartucho. Cuando hay kit, ya tiene el precio del kit.",
+    "toStartNote": "Para empezar necesitas una batería y un cartucho.",
     "withoutAdapter": "Sin adaptador",
     "withoutAdapterText": "{{count}} sabores. Usa solo cartuchos Eco III.",
     "withAdapter": "Con adaptador",
@@ -445,6 +445,7 @@
       "refillA": "Los cartuchos Eco Pro, Eco II y Eco III vienen sellados: cuando se acaban, los cambias. Si quieres rellenarlo, existe el Cartucho Life Pod Eco III Recargable, que se llena con sales de nicotina.",
       "originalQ": "¿Cómo sé que es original?",
       "originalA": "Cada producto se verifica con su código QR oficial."
-    }
+    },
+    "kitNote": "En {{models}} el precio es el del kit."
   }
 }

@@ -107,7 +107,12 @@
                 </tbody>
               </table>
             </div>
-            <p class="lp-note">{{ 'lifePod.toStartNote' | translate }}</p>
+            <p class="lp-note">
+              {{ 'lifePod.toStartNote' | translate }}
+              @if (kitNote(); as note) {
+                {{ note }}
+              }
+            </p>
           </section>
 
           <div class="lp-columns">
