@@ -221,8 +221,10 @@ export class CartPage implements ViewWillEnter {
 
   noticeText(notice: CartNotice): string {
     if (notice.kind === 'removed') return this.t('cart.notices.removed');
-    if (notice.kind === 'reduced') return this.t('cart.notices.reduced', { name: notice.name, quantity: notice.quantity });
-    return this.t('cart.notices.soldOut', { name: notice.name });
+    // The name is the one of the app (Spanish): shown in the visitor's language.
+    const name = localizedProductName(notice.name, this.lang());
+    if (notice.kind === 'reduced') return this.t('cart.notices.reduced', { name, quantity: notice.quantity });
+    return this.t('cart.notices.soldOut', { name });
   }
 
   batteryTitle(m: MissingBattery): string {

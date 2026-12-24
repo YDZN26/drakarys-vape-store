@@ -482,6 +482,17 @@ describe('CartPage (spec 09, phase 5)', () => {
       expect(JSON.stringify(calls)).not.toContain('wa.me');
     });
 
+    it('English page: the notice names the product in English', () => {
+      lang.set('en');
+      show([[36, 1]]);
+      const page = fixture.componentInstance;
+      const spy = spyOn(page, 't').and.callThrough();
+      page.noticeText({ kind: 'soldOut', name: 'Cartucho Life Pod Eco II 10000 Puffs (Love 66)' } as never);
+      const name = String((spy.calls.mostRecent().args[1] as { name: string }).name);
+      expect(name).toContain('Cartridge');
+      expect(name).not.toContain('Cartucho');
+    });
+
     it('a sold-out product blocks sending', () => {
       products.set(PRODUCTS.map(p => (p.id === 37 ? { ...p, stock: 0 } : p)));
       show([[36, 1], [37, 1]]);
