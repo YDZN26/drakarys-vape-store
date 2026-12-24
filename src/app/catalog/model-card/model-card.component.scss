@@ -1,0 +1,148 @@
+// Card from CatalogoWeb / CatalogoMovil (spec 09). Phone sizes up to 1023 px.
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: 100%;
+  color: var(--dk-text);
+  text-decoration: none;
+  border-radius: var(--dk-radius);
+
+  &:hover .card__name {
+    text-decoration: underline;
+  }
+}
+
+.card__photo {
+  display: block;
+  margin-bottom: 6px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--dk-card);
+
+  img {
+    display: block;
+    width: 100%;
+    height: 138px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  @media (min-width: 1024px) {
+    margin-bottom: 8px;
+    padding: 16px;
+
+    img {
+      height: 178px;
+    }
+  }
+}
+
+.card__no-photo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  height: 162px;
+  margin-bottom: 6px;
+  padding: 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--dk-no-photo);
+  color: #ffffff;
+  font-family: var(--dk-font-title);
+  font-weight: 700;
+
+  @media (min-width: 1024px) {
+    height: 210px;
+    margin-bottom: 8px;
+    padding: 18px;
+  }
+}
+
+.card__no-photo-name {
+  font-size: 28px;
+  line-height: 0.95;
+  overflow-wrap: anywhere;
+  // Long names ("Life Pod Eco III Battery + Eco II Adapter") stop at 4 lines.
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  @media (min-width: 1024px) {
+    font-size: 36px;
+  }
+}
+
+.card__no-photo-puffs {
+  flex: none;
+  color: var(--dk-yellow);
+  font-size: 20px;
+  line-height: 1;
+
+  @media (min-width: 1024px) {
+    font-size: 23px;
+  }
+}
+
+.card__name {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+
+  @media (min-width: 1024px) {
+    font-size: 17px;
+  }
+}
+
+.card__info {
+  font-size: 14px;
+  color: var(--dk-text-2);
+
+  @media (min-width: 1024px) {
+    font-size: 15px;
+  }
+}
+
+.card__tag {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+
+  &--kit {
+    background: var(--dk-yellow);
+    color: var(--dk-text);
+  }
+
+  &--promo {
+    background: var(--dk-notice);
+    color: var(--dk-text);
+  }
+
+  &--sold-out {
+    background: var(--dk-card);
+    color: var(--dk-text-2);
+  }
+}
+
+.card__price {
+  margin-top: 2px;
+  font-size: 19px;
+
+  @media (min-width: 1024px) {
+    font-size: 21px;
+  }
+}

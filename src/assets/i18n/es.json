@@ -62,7 +62,10 @@
         "one": "{{count}} opción",
         "many": "{{count}} opciones"
       }
-    }
+    },
+    "kitNotice": "Entra en el kit {{name}} · {{price}}",
+    "partialPromotion": "Algunas opciones en promoción",
+    "soldOut": "Agotado por ahora"
   },
   "cart": {
     "title": "Mi Carrito",

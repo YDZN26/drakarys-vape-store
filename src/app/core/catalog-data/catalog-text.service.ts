@@ -4,7 +4,8 @@ import { localizedProductName } from '../i18n/product-glossary';
 import { Product } from '../models/product.model';
 import { LanguageService } from '../services/language.service';
 import { splitName } from './model-grouping';
-import { ModelView } from './model-view';
+import { KitNotice, ModelView } from './model-view';
+import { formatBs } from '../../shared/ui/price/format-bs';
 
 /** "6.000" in Spanish, "6,000" in English. */
 export function formatCount(value: number, lang: string): string {
@@ -37,6 +38,12 @@ export class CatalogTextService {
   info(model: ModelView): string {
     this.language.lang();
     return [this.puffs(model), this.variants(model)].filter(Boolean).join(', ');
+  }
+
+  /** "Entra en el kit Life Pod Eco II Kit · Bs. 335". The kit name is the app's. */
+  kitNotice(kit: KitNotice): string {
+    const lang = this.language.lang();
+    return this.translate.instant('catalog.kitNotice', { name: kit.name, price: formatBs(kit.price, lang === 'en' ? 'en' : 'es') });
   }
 
   /** The variant part of a product name, in the current language ("Strawberry"). */

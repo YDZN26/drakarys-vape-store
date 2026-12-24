@@ -1,0 +1,30 @@
+@let m = model();
+<a class="card" [routerLink]="link()">
+  @if (m.photo && !photoFailed()) {
+    <span class="card__photo">
+      <img [src]="m.photo" alt="" loading="lazy" decoding="async" (error)="photoFailed.set(true)" />
+    </span>
+  } @else {
+    <!-- Same name as below: hidden from screen readers so it is not read twice. -->
+    <span class="card__no-photo" aria-hidden="true">
+      <span class="card__no-photo-name">{{ m.name | productName }}</span>
+      @if (text.puffs(m); as puffs) {
+        <span class="card__no-photo-puffs">{{ puffs }}</span>
+      }
+    </span>
+  }
+  <strong class="card__name">{{ m.name | productName }}</strong>
+  @if (line() ?? text.info(m); as info) {
+    <span class="card__info">{{ info }}</span>
+  }
+  @if (m.kit; as kit) {
+    <span class="card__tag card__tag--kit">{{ text.kitNotice(kit) }}</span>
+  }
+  @if (m.partialPromotion) {
+    <span class="card__tag card__tag--promo">{{ 'catalog.partialPromotion' | translate }}</span>
+  }
+  @if (!m.available) {
+    <span class="card__tag card__tag--sold-out">{{ 'catalog.soldOut' | translate }}</span>
+  }
+  <app-price class="card__price" [amount]="m.price" [from]="m.from" [was]="m.was"></app-price>
+</a>

@@ -62,7 +62,10 @@
         "one": "{{count}} option",
         "many": "{{count}} options"
       }
-    }
+    },
+    "kitNotice": "Part of the {{name}} · {{price}}",
+    "partialPromotion": "Some options on sale",
+    "soldOut": "Sold out for now"
   },
   "cart": {
     "title": "My Cart",
