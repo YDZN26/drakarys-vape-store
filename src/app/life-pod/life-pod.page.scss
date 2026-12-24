@@ -139,13 +139,17 @@ ion-content {
   }
 }
 
+// The three columns fit on a 360 px phone without sliding: smaller photos and padding
+// first, the text keeps its size and wraps.
 .lp-table-wrap {
-  overflow-x: auto;
+  @media (max-width: 599px) {
+    margin: 0 -8px;
+  }
 }
 
 .lp-table {
   width: 100%;
-  min-width: 520px;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 17px;
   line-height: 1.25;
@@ -155,10 +159,20 @@ ion-content {
   td {
     padding: 12px 10px;
     border-bottom: 1px solid var(--dk-border);
+
+    @media (max-width: 599px) {
+      padding: 10px 4px;
+    }
   }
 
   thead th {
     width: 25%;
+
+    &:first-child {
+      @media (max-width: 599px) {
+        width: 28%;
+      }
+    }
     vertical-align: bottom;
     font-weight: 600;
 
@@ -166,6 +180,11 @@ ion-content {
       display: block;
       width: 64px;
       height: 80px;
+
+      @media (max-width: 599px) {
+        width: 36px;
+        height: 48px;
+      }
       margin: 0 auto 6px;
       object-fit: contain;
       mix-blend-mode: multiply;
@@ -183,7 +202,11 @@ ion-content {
 
   td {
     font-weight: 500;
-    white-space: nowrap;
+
+
+    @media (min-width: 600px) {
+      white-space: nowrap;
+    }
   }
 
   tbody tr:nth-child(odd) td {
