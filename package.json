@@ -11,7 +11,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "glossary:check": "node scripts/glossary-missing-words.js"
   },
   "private": true,
   "dependencies": {
