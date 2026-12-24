@@ -105,6 +105,11 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   f(['ácido', 'acido'], ['Sour']),
   f(['helado'], ['Ice']),
   f(['helado'], ['Frost']),
+  // Added by Daniel's decision (24 Dec 2026).
+  f(['helado'], ['Icy']),
+  f(['fresco'], ['Cool']),
+  f(['fresco'], ['Fresh']),
+  f(['surtido'], ['Mixed']),
   f(['hielo'], ['Ice']),
   f(['chicle', 'chiclete'], ['Bubblegum']),
   f(['carambola'], ['Star Fruit']),
@@ -523,16 +528,26 @@ function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase('es') + text.slice(1);
 }
 
+/** Words written the same in both languages: known, shown as they are (Daniel, 24 Dec 2026). */
+const SAME_IN_BOTH = new Set(['kiwi', 'mango', 'cola', 'chocolate', 'tropical', 'papaya', 'triple']);
+
 /**
- * "Watermelon Ice" → "Sandía · Helado". Only when every word is known; null otherwise
- * (and for names already in Spanish or proper names such as "Love 66").
+ * "Watermelon Ice" → "Sandía · Helado"; a double flavor keeps its "/":
+ * "Sour Apple Ice/Grape Ice" → "Ácido · Manzana · Helado / Uva · Helado". Only when every
+ * word is known; null otherwise (and for names already in Spanish or proper names such as
+ * "Love 66").
  */
 export function spanishLine(variant: string | null): string | null {
   if (!variant) return null;
   const pieces = piecesOf(variant);
-  const parts: string[] = [];
+  const groups: string[][] = [[]];
+  let parts = groups[0];
   for (let i = 0; i < pieces.length; ) {
     if (!pieces[i].word) {
+      if (pieces[i].text.includes('/') && parts.length) {
+        parts = [];
+        groups.push(parts);
+      }
       i++;
       continue;
     }
@@ -544,12 +559,15 @@ export function spanishLine(variant: string | null): string | null {
       const translation = EN_TO_ES_DISPLAY.get(phrase.key);
       if (translation) found = { text: translation.text, end: phrase.end };
     }
+    if (!found && SAME_IN_BOTH.has(glossaryKey(pieces[i].text))) found = { text: pieces[i].text, end: i };
     if (!found) return null;
     parts.push(capitalize(found.text));
     i = found.end + 1;
   }
-  const line = parts.join(' · ');
-  return parts.length && glossaryKey(line.replace(/ · /g, ' ')) !== glossaryKey(variant) ? line : null;
+  const filled = groups.filter(g => g.length);
+  const line = filled.map(g => g.join(' · ')).join(' / ');
+  const plain = (text: string) => glossaryKey(text).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return filled.length && plain(line) !== plain(variant) ? line : null;
 }
 
 /** Swatch colors approved by Daniel (24 Dec 2026), by the English name of the color. */

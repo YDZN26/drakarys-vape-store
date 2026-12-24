@@ -161,11 +161,30 @@ describe('Spanish line and color swatches (spec 09, 9.52 and 9.6)', () => {
   });
 
   it('nothing when a word is unknown, for proper names and for Spanish names', () => {
-    expect(spanishLine('Strawberry Kiwi')).toBeNull();
     expect(spanishLine('Love 66')).toBeNull();
     expect(spanishLine('Miami Mint')).toBeNull();
     expect(spanishLine('Fresa')).toBeNull();
     expect(spanishLine(null)).toBeNull();
+  });
+
+  it('a double flavor keeps its "/"', () => {
+    expect(spanishLine('Sour Apple Ice/Grape Ice')).toBe('Ácido · Manzana · Helado / Uva · Helado');
+    expect(spanishLine('Strawberry Kiwi Ice/Sakura Grape Ice')).toBeNull();
+  });
+
+  it('words written the same in both languages count as known', () => {
+    expect(spanishLine('Strawberry Kiwi')).toBe('Fresa · Kiwi');
+    expect(spanishLine('Mango Ice')).toBe('Mango · Helado');
+    expect(spanishLine('Triple Berry')).toBe(`Triple · ${spanishLine('Berry')}`);
+    expect(spanishLine('Mango')).toBeNull();
+    expect(spanishLine('Tropical Papaya')).toBeNull();
+  });
+
+  it('cool and fresh = fresco, icy = helado, mixed = surtido', () => {
+    expect(spanishLine('Cool Mint')).toBe(`Fresco · ${spanishLine('Mint')}`);
+    expect(spanishLine('Fresh Lemon')).toBe('Fresco · Limón');
+    expect(spanishLine('Icy Grape')).toBe('Helado · Uva');
+    expect(spanishLine('Mixed Berry')).toBe(`Surtido · ${spanishLine('Berry')}`);
   });
 
   it('a swatch only for a whole known color', () => {
