@@ -136,13 +136,6 @@
       "soldOut": "{{name}} está agotado por ahora."
     }
   },
-  "productDetail": {
-    "title": "Detalle del producto",
-    "selectQuantity": "Selecciona una cantidad",
-    "descriptionTitle": "Descripción",
-    "noDescription": "Sin descripción",
-    "notFound": "Producto no encontrado"
-  },
   "product": {
     "noImageAlt": "Sin imagen",
     "viewDetails": "Ver Detalles",
@@ -422,8 +415,7 @@
     "text": "Muy pronto la vas a encontrar aquí. Mientras tanto, mira el catálogo o escríbenos por WhatsApp.",
     "home": "Ir al inicio",
     "catalog": "Ver el catálogo",
-    "finder": "Encuentra el tuyo",
-    "lifePod": "Life Pod"
+    "finder": "Encuentra el tuyo"
   },
   "lifePod": {
     "title": "Life Pod Eco: una batería, muchos sabores",

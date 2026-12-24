@@ -139,33 +139,5 @@ describe('ProductService', () => {
     expect(products[0].id).toBe(1);
   });
 
-  it('getProductById returns the mapped product when it exists and is active', async () => {
-    const { supabaseClient, builder } = createMockClient({
-      data: makeRow({ producto_id: 5, nombre: 'Vaporesso XROS 3' }),
-      error: null,
-    });
-    const scopedService = new ProductService({ client: supabaseClient } as any);
-
-    const product = await firstValueFrom(scopedService.getProductById(5));
-
-    expect(builder.eq).toHaveBeenCalledWith('producto_id', 5);
-    expect(builder.eq).toHaveBeenCalledWith('estado', true);
-    expect(product).toEqual(
-      jasmine.objectContaining({ id: 5, name: 'Vaporesso XROS 3' })
-    );
-  });
-
-  it('getProductById returns null when the product does not exist or is inactive', async () => {
-    const { supabaseClient } = createMockClient({
-      data: null,
-      error: { code: 'PGRST116', message: 'No rows found' },
-    });
-    const scopedService = new ProductService({ client: supabaseClient } as any);
-
-    const product = await firstValueFrom(scopedService.getProductById(999));
-
-    expect(product).toBeNull();
-  });
-
 });
 

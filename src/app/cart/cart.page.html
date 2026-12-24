@@ -36,12 +36,14 @@
               } @else {
                 <p>Bs.&nbsp;{{ item.product.price | number: '1.2-2' }} {{ 'cart.pricePerUnitSuffix' | translate }}</p>
                 <div class="qty-controls">
-                  <ion-button fill="clear" size="small" class="qty-btn" (click)="decrease(item)" [attr.aria-label]="'cart.less' | translate">
-                    <ion-icon slot="icon-only" name="remove-circle-outline"></ion-icon>
+                  <ion-button fill="clear" size="small" class="qty-btn" (click)="decrease(item)">
+                    <ion-icon slot="icon-only" name="remove-circle-outline" aria-hidden="true"></ion-icon>
+                    <span class="dk-visually-hidden">{{ 'cart.less' | translate }}</span>
                   </ion-button>
                   <span class="qty-value">{{ item.line.quantity }}</span>
-                  <ion-button fill="clear" size="small" class="qty-btn" (click)="increase(item)" [attr.aria-label]="'cart.more' | translate">
-                    <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+                  <ion-button fill="clear" size="small" class="qty-btn" (click)="increase(item)">
+                    <ion-icon slot="icon-only" name="add-circle-outline" aria-hidden="true"></ion-icon>
+                    <span class="dk-visually-hidden">{{ 'cart.more' | translate }}</span>
                   </ion-button>
                 </div>
               }
@@ -50,8 +52,9 @@
               @if (!item.soldOut) {
                 <p class="line-subtotal">Bs.&nbsp;{{ item.product.price * item.line.quantity | number: '1.2-2' }}</p>
               }
-              <ion-button fill="clear" color="danger" size="small" class="remove-btn" (click)="removeItem(item.product.id)" [attr.aria-label]="'cart.remove' | translate">
-                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+              <ion-button fill="clear" color="danger" size="small" class="remove-btn" (click)="removeItem(item.product.id)">
+                <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
+                <span class="dk-visually-hidden">{{ 'cart.remove' | translate }}</span>
               </ion-button>
             </div>
           </ion-item>

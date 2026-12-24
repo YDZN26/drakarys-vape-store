@@ -11,8 +11,8 @@ const PRODUCT_COLUMNS =
   'producto_id, nombre, descripcion, precio, stock, estado, imagen, images, flavor, nicotine_mg, product_type, featured, categoria_id';
 
 /**
- * Product reads still used by the home page (phase 6) and the product page (phase 4).
- * The catalog and the search use ProductCatalogService and the catalog search (spec 09, phase 3).
+ * Product reads still used by the home page (phase 6). The catalog, the search and the
+ * product page use ProductCatalogService (spec 09, phases 3 and 4).
  */
 @Injectable({ providedIn: 'root' })
 export class ProductService {
@@ -45,26 +45,6 @@ export class ProductService {
       catchError(error => {
         console.error('[ProductService] Failed to load products', error);
         return of([]);
-      })
-    );
-  }
-
-  getProductById(id: number): Observable<Product | null> {
-    return from(
-      this.supabaseService.client
-        .from('producto')
-        .select(PRODUCT_COLUMNS)
-        .eq('producto_id', id)
-        .eq('estado', true)
-        .single()
-    ).pipe(
-      map(({ data, error }) => {
-        if (error || !data) return null;
-        return mapToProduct(data);
-      }),
-      catchError(error => {
-        console.error('[ProductService] Failed to load product by id', error);
-        return of(null);
       })
     );
   }

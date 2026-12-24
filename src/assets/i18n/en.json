@@ -136,13 +136,6 @@
       "soldOut": "{{name}} is sold out for now."
     }
   },
-  "productDetail": {
-    "title": "Product Detail",
-    "selectQuantity": "Select a quantity",
-    "descriptionTitle": "Description",
-    "noDescription": "No description available",
-    "notFound": "Product not found"
-  },
   "product": {
     "noImageAlt": "No image available",
     "viewDetails": "View Details",
@@ -422,8 +415,7 @@
     "text": "It will be here very soon. Meanwhile, browse the catalog or message us on WhatsApp.",
     "home": "Go to home",
     "catalog": "See the catalog",
-    "finder": "Find yours",
-    "lifePod": "Life Pod"
+    "finder": "Find yours"
   },
   "lifePod": {
     "title": "Life Pod Eco: one battery, many flavors",
