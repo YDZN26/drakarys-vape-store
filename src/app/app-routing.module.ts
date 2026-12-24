@@ -4,10 +4,8 @@ import { AGE_GATE_OVERLAY, ageGuard } from './core/age-gate/age.guard';
 
 /** Addresses of the spec 09 sections and the i18n key of their name. */
 export const COMING_SOON_SECTIONS: [path: string, sectionKey: string][] = [
-  ['promotions', 'header.promotions'],
   ['guides', 'header.guides'],
   ['store', 'header.store'],
-  ['finder', 'comingSoon.finder'],
 ];
 
 /** Every page sits under one parent so the age check covers all of them. */
@@ -33,6 +31,14 @@ export const pageRoutes: Routes = [
   {
     path: 'life-pod',
     loadComponent: () => import('./life-pod/life-pod.page').then(m => m.LifePodPage),
+  },
+  {
+    path: 'promotions',
+    loadComponent: () => import('./promotions/promotions.page').then(m => m.PromotionsPage),
+  },
+  {
+    path: 'finder',
+    loadComponent: () => import('./finder/finder.page').then(m => m.FinderPage),
   },
   {
     path: 'guias/primer-vape',

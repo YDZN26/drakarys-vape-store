@@ -417,8 +417,7 @@
     "title": "We're preparing this section",
     "text": "It will be here very soon. Meanwhile, browse the catalog or message us on WhatsApp.",
     "home": "Go to home",
-    "catalog": "See the catalog",
-    "finder": "Find yours"
+    "catalog": "See the catalog"
   },
   "lifePod": {
     "title": "Life Pod Eco: one battery, many flavors",
@@ -548,7 +547,14 @@
       "batteryCartridgePuffs": "Battery and one {{puffs}}-puff cartridge",
       "batteryAdapterCartridge": "Battery, adapter and one cartridge",
       "batteryAdapterCartridgePuffs": "Battery, adapter and one {{puffs}}-puff cartridge"
-    }
+    },
+    "title": "Promotions",
+    "subtitle": "The discount is applied automatically in your cart.",
+    "othersTitle": "More offers",
+    "empty": "No promotions today.",
+    "toCatalog": "See the catalog",
+    "failed": "We couldn't load the promotions. Please try again.",
+    "note": "Promotions can't be combined. The best one for you is applied automatically. While stock lasts."
   },
   "meta": {
     "home": {
@@ -576,5 +582,44 @@
       "title": "Life Pod: compare Eco Pro, Eco II and Eco III | Drakarys Vape Store",
       "description": "Compare the three Life Pods: puffs, flavors, battery and cartridge prices, and the Eco III kit. Keep the battery and change the flavor."
     }
+  },
+  "finder": {
+    "title": "Find yours",
+    "subtitle": "Two questions. The options change as you choose.",
+    "useQuestion": "How do you prefer to use it?",
+    "use": {
+      "disposable": {
+        "name": "Disposable",
+        "help": "Ready to use. When it runs out, you buy another."
+      },
+      "cartridge": {
+        "name": "Change only the cartridge",
+        "help": "Keep the battery and pick a new flavor each time."
+      },
+      "refill": {
+        "name": "Fill it myself",
+        "help": "Refill it with the e-liquid you like."
+      }
+    },
+    "budgetQuestion": "How much do you want to spend to start?",
+    "budget": {
+      "0": "Up to {{low}}",
+      "1": "Over {{low}} up to {{high}}",
+      "2": "Over {{high}}"
+    },
+    "results": "Options for you",
+    "loading": "Looking for options…",
+    "pickUse": "Choose how you prefer to use it and we show you options from the store.",
+    "withBattery": "{{name}} with battery",
+    "more": "See all {{count}} options",
+    "none": "No options in this range. Prices start at {{price}}.",
+    "noneCartridge": "With a swappable cartridge you start from {{price}}, battery included.",
+    "nothing": "No options available today. Message us on WhatsApp and we'll help you.",
+    "note": {
+      "cartridge": "The price includes the battery and the first cartridge.",
+      "disposable": "Disposables need nothing else.",
+      "refill": "E-liquid is sold separately."
+    },
+    "warning": "If you don't smoke or vape, we don't recommend starting. Nicotine is addictive."
   }
 }

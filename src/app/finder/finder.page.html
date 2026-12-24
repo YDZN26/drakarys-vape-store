@@ -1,0 +1,107 @@
+<app-header backHref="/home"></app-header>
+
+<ion-content class="dk-page finder-content">
+  <div class="dk-page__main">
+    <main class="finder">
+      <h1 class="dk-title finder__title">{{ 'finder.title' | translate }}</h1>
+      <p class="finder__sub">{{ 'finder.subtitle' | translate }}</p>
+
+      <div class="finder__layout">
+        <div class="finder__questions">
+          <fieldset class="finder__q">
+            <legend class="finder__legend">{{ 'finder.useQuestion' | translate }}</legend>
+            @for (use of uses; track use) {
+              <label class="finder__use" [class.finder__use--on]="choice().use === use">
+                <input type="radio" name="finder-use" [value]="use" [checked]="choice().use === use" (change)="choose({ use })" />
+                @if (photoOf(use); as photo) {
+                  <img class="finder__use-photo" [src]="photo" alt="" width="48" height="48" loading="lazy" decoding="async" />
+                }
+                <span>
+                  <strong class="finder__use-name">{{ 'finder.use.' + use + '.name' | translate }}</strong>
+                  <span class="finder__use-help">{{ 'finder.use.' + use + '.help' | translate }}</span>
+                </span>
+              </label>
+            }
+          </fieldset>
+
+          <fieldset class="finder__q">
+            <legend class="finder__legend">{{ 'finder.budgetQuestion' | translate }}</legend>
+            <div class="finder__budgets">
+              @for (b of budgets; track b) {
+                <label class="finder__budget" [class.finder__budget--on]="choice().budget === b">
+                  <input type="radio" name="finder-budget" [value]="b" [checked]="choice().budget === b" (change)="choose({ budget: b })" />
+                  {{ budgetLabel(b) }}
+                </label>
+              }
+            </div>
+          </fieldset>
+        </div>
+
+        <section class="finder__panel" aria-labelledby="finder-results" aria-live="polite">
+          <h2 class="dk-title finder__h2" id="finder-results">{{ 'finder.results' | translate }}</h2>
+
+          @if (store.status() === 'error') {
+            <p>{{ 'catalog.loadError' | translate }}</p>
+            <button type="button" class="dk-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+          } @else if (store.status() !== 'ready') {
+            <p class="finder__hint" aria-busy="true">{{ 'finder.loading' | translate }}</p>
+          } @else if (result(); as r) {
+            @if (store.promotionsFailed()) {
+              <p class="finder__warn" role="status">
+                {{ 'catalog.promotionsFailed' | translate }}
+                <button type="button" class="finder__link-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+              </p>
+            }
+            @if (r.options.length) {
+              <ul class="finder__options" role="list">
+                @for (o of shown(); track o.productId) {
+                  <li>
+                    <a class="finder__option" [routerLink]="['/product', o.productId]" [queryParams]="o.batteryId ? { battery: o.batteryId } : null">
+                      @if (o.model.photo) {
+                        <img [src]="o.model.photo" alt="" width="56" height="56" loading="lazy" decoding="async" />
+                      } @else {
+                        <span class="finder__no-photo" aria-hidden="true"></span>
+                      }
+                      <span class="finder__option-text">
+                        <strong>
+                          @if (o.batteryId) {
+                            {{ 'finder.withBattery' | translate: { name: (o.model.name | productName) } }}
+                          } @else {
+                            {{ o.model.name | productName }}
+                          }
+                        </strong>
+                        <span class="finder__option-info">{{ text.info(o.model) }}</span>
+                        <app-price [amount]="o.start"></app-price>
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+              @if (r.options.length > shown().length) {
+                <button type="button" class="dk-btn dk-btn--secondary dk-btn--block" (click)="showAll.set(true)">
+                  {{ 'finder.more' | translate: { count: r.options.length } }}
+                </button>
+              }
+            } @else if (r.lowest; as low) {
+              <p>
+                {{ (choice().use === 'cartridge' ? 'finder.noneCartridge' : 'finder.none') | translate: { price: bs(low.start) } }}
+              </p>
+              @if (low.budget !== choice().budget) {
+                <button type="button" class="dk-btn" (click)="choose({ budget: low.budget })">{{ budgetLabel(low.budget) }}</button>
+              }
+            } @else {
+              <p>{{ 'finder.nothing' | translate }}</p>
+            }
+            <p class="finder__note">{{ 'finder.note.' + choice().use | translate }}</p>
+          } @else {
+            <p class="finder__hint">{{ 'finder.pickUse' | translate }}</p>
+          }
+          <p class="finder__note">{{ 'finder.warning' | translate }}</p>
+        </section>
+      </div>
+    </main>
+  </div>
+  <app-site-footer></app-site-footer>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>

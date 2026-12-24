@@ -141,3 +141,10 @@
 .price-offer__price {
   font-size: 19px;
 }
+
+// On yellow the blend would tint the product: white tiles instead.
+.kit-offer--yellow .kit-offer__photos img {
+  mix-blend-mode: normal;
+  background: #ffffff;
+  border-radius: var(--dk-radius);
+}

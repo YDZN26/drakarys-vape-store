@@ -1,0 +1,90 @@
+// /promotions from PromocionesWeb / PromocionesMovil (spec 09).
+
+ion-content {
+  --background: var(--dk-surface);
+}
+
+.promos-content {
+  font-family: var(--dk-font);
+  color: var(--dk-text);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.promos {
+  max-width: var(--dk-max-width);
+  margin: 0 auto;
+  padding: 24px var(--dk-gutter) 40px;
+}
+
+.promos__title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.05;
+}
+
+.promos__sub {
+  margin: 4px 0 0;
+  color: var(--dk-text-2);
+}
+
+.promos__section {
+  margin-top: 28px;
+}
+
+.promos__h2 {
+  margin: 0 0 12px;
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.promos__kits,
+.promos__grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.promos__kits {
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.promos__grid {
+  grid-template-columns: repeat(2, 1fr);
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.promos__note {
+  margin: 28px 0 0;
+  font-size: 15px;
+  color: var(--dk-text-2);
+}
+
+.promos__state {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: var(--dk-radius-card);
+  background: var(--dk-card);
+
+  p {
+    margin: 0 0 12px;
+  }
+}
+
+.promos__skeleton {
+  display: block;
+  height: 260px;
+  border-radius: var(--dk-radius-card);
+  background: var(--dk-card);
+}

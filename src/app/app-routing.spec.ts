@@ -27,7 +27,7 @@ describe('App routes', () => {
     return { text: harness.routeNativeElement?.textContent ?? '', path: TestBed.inject(Location).path() };
   };
 
-  for (const path of ['/promotions', '/guides', '/store', '/finder']) {
+  for (const path of ['/guides', '/store']) {
     it(`${path} opens the temporary "coming soon" page`, async () => {
       expect((await open(path)).text).toBe('coming-soon');
     });
@@ -45,6 +45,13 @@ describe('App routes', () => {
     expect((await open('/guias/sales-vs-base-libre')).text).toBe('page:guides/salt-vs-freebase');
   });
 
+  it('/promotions and /finder open their pages; the home keeps the age check data', async () => {
+    expect((await open('/promotions')).text).toBe('page:promotions');
+    TestBed.resetTestingModule();
+    expect((await open('/finder?use=cartridge&budget=1')).text).toBe('page:finder');
+    expect(pageRoutes.find(r => r.path === 'home')?.data?.['ageGate']).toBeTruthy();
+  });
+
   it('/life-pod opens the Life Pod page', async () => {
     expect((await open('/life-pod')).text).toBe('page:life-pod');
   });
@@ -60,7 +67,7 @@ describe('App routes', () => {
   });
 
   it('each temporary section has a name to show', () => {
-    expect(COMING_SOON_SECTIONS.map(([path]) => path)).toEqual(['promotions', 'guides', 'store', 'finder']);
+    expect(COMING_SOON_SECTIONS.map(([path]) => path)).toEqual(['guides', 'store']);
     COMING_SOON_SECTIONS.forEach(([, key]) => expect(key).toMatch(/^[a-zA-Z]+\.[a-zA-Z]+$/));
   });
 });

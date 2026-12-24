@@ -417,8 +417,7 @@
     "title": "Estamos preparando esta sección",
     "text": "Muy pronto la vas a encontrar aquí. Mientras tanto, mira el catálogo o escríbenos por WhatsApp.",
     "home": "Ir al inicio",
-    "catalog": "Ver el catálogo",
-    "finder": "Encuentra el tuyo"
+    "catalog": "Ver el catálogo"
   },
   "lifePod": {
     "title": "Life Pod Eco: una batería, muchos sabores",
@@ -548,7 +547,14 @@
       "batteryCartridgePuffs": "Batería y un cartucho de {{puffs}} puffs",
       "batteryAdapterCartridge": "Batería, adaptador y un cartucho",
       "batteryAdapterCartridgePuffs": "Batería, adaptador y un cartucho de {{puffs}} puffs"
-    }
+    },
+    "title": "Promociones",
+    "subtitle": "El descuento se aplica automáticamente en tu carrito.",
+    "othersTitle": "Más ofertas",
+    "empty": "Hoy no hay promociones.",
+    "toCatalog": "Ver el catálogo",
+    "failed": "No pudimos cargar las promociones. Inténtalo de nuevo.",
+    "note": "Las promociones no se suman entre sí. Se aplica la que más te conviene. Válido hasta agotar stock."
   },
   "meta": {
     "home": {
@@ -576,5 +582,44 @@
       "title": "Life Pod: compara Eco Pro, Eco II y Eco III | Drakarys Vape Store",
       "description": "Compara las tres Life Pod: puffs, sabores, precio de la batería y del cartucho, y el kit Eco III. Guardas la batería y cambias el sabor."
     }
+  },
+  "finder": {
+    "title": "Encuentra el tuyo",
+    "subtitle": "Dos preguntas. Las opciones cambian según lo que toques.",
+    "useQuestion": "¿Cómo prefieres usarlo?",
+    "use": {
+      "disposable": {
+        "name": "Desechable",
+        "help": "Listo para usar. Cuando se acaba, compras otro."
+      },
+      "cartridge": {
+        "name": "Cambiar solo el cartucho",
+        "help": "Guardas la batería y eliges un sabor nuevo cada vez."
+      },
+      "refill": {
+        "name": "Llenarlo yo",
+        "help": "Rellenas con la esencia que quieras."
+      }
+    },
+    "budgetQuestion": "¿Cuánto quieres gastar para empezar?",
+    "budget": {
+      "0": "Hasta {{low}}",
+      "1": "Más de {{low}} hasta {{high}}",
+      "2": "Más de {{high}}"
+    },
+    "results": "Opciones para ti",
+    "loading": "Buscando opciones…",
+    "pickUse": "Elige cómo prefieres usarlo y te mostramos opciones de la tienda.",
+    "withBattery": "{{name}} con batería",
+    "more": "Ver las {{count}} opciones",
+    "none": "En este rango no hay opciones. Se empieza desde {{price}}.",
+    "noneCartridge": "Con cartucho cambiable se empieza desde {{price}}, contando la batería.",
+    "nothing": "Hoy no hay opciones disponibles. Escríbenos por WhatsApp y te ayudamos.",
+    "note": {
+      "cartridge": "El precio incluye batería y primer cartucho.",
+      "disposable": "Los desechables no necesitan nada más.",
+      "refill": "La esencia se compra aparte."
+    },
+    "warning": "Si no fumas ni vapeas, no te recomendamos empezar. La nicotina es adictiva."
   }
 }

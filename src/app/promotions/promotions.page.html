@@ -1,0 +1,72 @@
+<app-header backHref="/home"></app-header>
+
+<ion-content class="dk-page promos-content">
+  <div class="dk-page__main">
+    <main class="promos">
+      <h1 class="dk-title promos__title">{{ 'promotions.title' | translate }}</h1>
+      <p class="promos__sub">{{ 'promotions.subtitle' | translate }}</p>
+
+      @if (store.status() === 'error') {
+        <div class="promos__state" role="alert">
+          <p>{{ 'catalog.loadError' | translate }}</p>
+          <button type="button" class="dk-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+        </div>
+      } @else if (store.promotionsFailed()) {
+        <!-- Without promotions there is nothing true to list. -->
+        <div class="promos__state" role="alert">
+          <p>{{ 'promotions.failed' | translate }}</p>
+          <button type="button" class="dk-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+        </div>
+      } @else if (list(); as l) {
+        @if (empty()) {
+          <div class="promos__state">
+            <p>{{ 'promotions.empty' | translate }}</p>
+            <a class="dk-btn" routerLink="/catalog">{{ 'promotions.toCatalog' | translate }}</a>
+          </div>
+        }
+        @if (l.kits.length) {
+          <section class="promos__section" aria-labelledby="promos-kits">
+            <h2 class="dk-title promos__h2" id="promos-kits">{{ 'promotions.kitsTitle' | translate }}</h2>
+            <ul class="promos__kits" role="list">
+              @for (k of l.kits; track k.promotion.id; let odd = $odd) {
+                <li><app-kit-offer-card [offer]="k" [yellow]="odd"></app-kit-offer-card></li>
+              }
+            </ul>
+          </section>
+        }
+        @if (l.timed.length) {
+          <section class="promos__section" aria-labelledby="promos-timed">
+            <h2 class="dk-title promos__h2" id="promos-timed">{{ 'home.strip.title' | translate }}</h2>
+            <ul class="promos__grid" role="list">
+              @for (o of l.timed; track o.model.key + o.offer?.promotionId) {
+                <li><app-price-offer-card [offer]="o"></app-price-offer-card></li>
+              }
+            </ul>
+          </section>
+        }
+        @if (l.others.length) {
+          <section class="promos__section" aria-labelledby="promos-others">
+            <h2 class="dk-title promos__h2" id="promos-others">{{ 'promotions.othersTitle' | translate }}</h2>
+            <ul class="promos__grid" role="list">
+              @for (o of l.others; track o.model.key + o.promotionName) {
+                <li><app-price-offer-card [offer]="o"></app-price-offer-card></li>
+              }
+            </ul>
+          </section>
+        }
+        @if (!empty()) {
+          <p class="promos__note">{{ 'promotions.note' | translate }}</p>
+        }
+      } @else {
+        <ul class="promos__grid" role="list" aria-busy="true">
+          @for (i of skeletons; track i) {
+            <li><span class="promos__skeleton"></span></li>
+          }
+        </ul>
+      }
+    </main>
+  </div>
+  <app-site-footer></app-site-footer>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>

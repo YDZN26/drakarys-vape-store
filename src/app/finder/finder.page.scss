@@ -1,0 +1,222 @@
+// /finder from GuiaWeb / GuiaMovil (spec 09).
+
+ion-content {
+  --background: var(--dk-surface);
+}
+
+.finder-content {
+  font-family: var(--dk-font);
+  color: var(--dk-text);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.finder {
+  max-width: var(--dk-max-width);
+  margin: 0 auto;
+  padding: 24px var(--dk-gutter) 40px;
+}
+
+.finder__title {
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.05;
+}
+
+.finder__sub {
+  margin: 4px 0 0;
+  color: var(--dk-text-2);
+}
+
+.finder__layout {
+  margin-top: 20px;
+  display: grid;
+  gap: 24px;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: start;
+  }
+}
+
+.finder__q {
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.finder__legend {
+  padding: 0;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.finder__use {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 72px;
+  margin-bottom: 10px;
+  padding: 10px 16px;
+  border: 1px solid var(--dk-border-strong);
+  border-radius: var(--dk-radius-card);
+  cursor: pointer;
+
+  &--on {
+    border: 2px solid var(--dk-blue);
+    background: var(--dk-card-2);
+  }
+
+  &:focus-within {
+    box-shadow: var(--dk-focus);
+  }
+}
+
+.finder__use-photo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.finder__use-name {
+  display: block;
+}
+
+.finder__use-help {
+  font-size: 15px;
+  color: var(--dk-text-2);
+}
+
+.finder__budgets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.finder__budget {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 4px 8px;
+  border: 1px solid var(--dk-border-strong);
+  border-radius: var(--dk-radius);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+
+  &--on {
+    background: var(--dk-blue);
+    border-color: var(--dk-blue);
+    color: var(--dk-on-dark);
+  }
+
+  &:focus-within {
+    box-shadow: var(--dk-focus);
+  }
+}
+
+.finder__panel {
+  padding: 20px;
+  border-radius: var(--dk-radius-card);
+  background: var(--dk-card);
+}
+
+.finder__h2 {
+  margin: 0 0 12px;
+  font-size: 28px;
+}
+
+.finder__hint {
+  color: var(--dk-text-2);
+}
+
+.finder__warn {
+  padding: 10px 12px;
+  border-radius: var(--dk-radius);
+  background: var(--dk-notice);
+  font-size: 15px;
+}
+
+.finder__link-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dk-blue);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.finder__options {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.finder__option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: var(--dk-radius);
+  background: var(--dk-surface);
+  color: var(--dk-text);
+  text-decoration: none;
+
+  img,
+  .finder__no-photo {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+  }
+
+  .finder__no-photo {
+    border-radius: var(--dk-radius);
+    background: var(--dk-no-photo);
+  }
+
+  &:hover strong {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dk-focus);
+  }
+}
+
+.finder__option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.finder__option-info {
+  font-size: 14px;
+  color: var(--dk-text-2);
+}
+
+.finder__note {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--dk-text-2);
+}
