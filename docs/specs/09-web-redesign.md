@@ -79,7 +79,7 @@ Un único servicio calcula los precios para tarjetas, producto, promociones y ca
 - La base solo entrega las promociones vigentes. Se vuelven a leer al abrir el carrito y justo antes de enviar el pedido. Si una venció, se avisa y se actualiza el total.
 - Las horas de la base están en UTC. "Hasta el…" se muestra en hora de Bolivia (UTC−4).
 
-**Riesgo principal:** la app ya hace este cálculo en su propio código. Si la web calcula distinto, el cliente llega con un total y la tienda le cobra otro. La lógica se copia de la app, no se escribe de memoria, y se prueba con estos casos:
+**Riesgo principal:** la app ya hace este cálculo en su propio código. Si la web calcula distinto, el cliente llega con un total y la tienda le cobra otro. La lógica se escribe a partir de las reglas de `docs/plans/09-pos-pricing-notes.md`, sin copiar código de la app (este repositorio es público). Se comprueba comparando con el motor de la app en una carpeta temporal fuera de los repositorios, y con estos casos:
 
 | Carrito | Total esperado |
 |---|---|
@@ -273,3 +273,11 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
 26. **Categorías en memoria:** se guardan solo si la consulta salió bien; si falla, se vuelve a intentar.
 27. **Buscador:** una respuesta lenta de un texto anterior nunca reemplaza a la del texto actual. Si falla la conexión, se muestra un error con "Reintentar", no "Producto no encontrado".
 28. **Guías:** `/guides` es provisional en la fase 1, pero `/guides/first-vape`, `/guides/salt-vs-freebase` y sus direcciones en español siguen abriendo las guías.
+29. **Nombres en inglés: posición del tipo.** El tipo de producto se quita de donde esté y va después del modelo y antes de las medidas (ml, mg, ohm, Puffs, mAh y tamaños de papel como `1 1/4`): "BTV Nic Salt 30ml 20mg", "OCB Organic Hemp Rolling Papers 1 1/4", "Moon Rolling Papers Kit 1 1/4 + Filter". En nombres con "+", cada parte se traduce por separado. Si el nombre ya tiene la palabra en inglés, no se repite.
+30. **Motor de precios:** se escribe a partir de las reglas de las notas, sin copiar código de la app. Se compara con el motor de la app en una carpeta temporal fuera de los repositorios, con al menos 1.000 carritos generados. Si un carrito da distinto, se detiene y se revisa; la prueba no se ajusta para que pase.
+31. **Empate entre precios rebajados:** gana la promoción más nueva (`promocion_id` mayor), como en la app. La web pide las promociones con ese orden explícito y no depende del orden en que responda la base.
+32. **Vigencia:** la base decide qué promociones están vigentes. La hora del dispositivo solo sirve para detectar que una venció con la página abierta.
+33. **Error al leer promociones:** el servicio de precios avisa del error. Nunca devuelve precios normales como si no hubiera promociones.
+34. **Glosario en los dos sentidos:** español–inglés para mostrar en inglés, e inglés–español para la búsqueda y la línea "Fresa y kiwi" de la fase 4. Correcciones de Daniel: frost = helado, honeydew = melón verde, "tutti fruity chiclete" = "Tutti Frutti Bubblegum", colgante = lanyard (colgantes = lanyards), Maracumango = "Mango Passion" en inglés.
+35. **Nombres propios de sabores que no se traducen:** Piña Colada, Don Juan Reserve, Scandalo, Mentinha Doce, Manga Brisa, Manga Vibe, Bombaianinho y Mery Berry, además de las excepciones de 4.9.
+36. **Fase 2 visible:** con EN elegido, los nombres traducidos en tarjetas, producto, carrito y sugerencias, sin recargar. En español se ven los nombres originales. El mensaje de WhatsApp lleva siempre el nombre exacto de la app. Los precios en pantalla no cambian hasta la fase 3, aunque haya promociones vigentes.
