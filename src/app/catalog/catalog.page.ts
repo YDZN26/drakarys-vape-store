@@ -26,6 +26,7 @@ import { StoreClosedNoticeComponent } from '../core/store-hours/store-closed-not
 import { FlavorType } from '../core/config/product-attributes';
 import { HeaderComponent } from '../core/header/header.component';
 import { CategoryNamePipe } from '../core/pipes/category-name.pipe';
+import { PageMetaService } from '../core/services/page-meta.service';
 import { LanguageService } from '../core/services/language.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { formatBs } from '../shared/ui/price/format-bs';
@@ -122,7 +123,10 @@ export class CatalogPage implements ViewWillEnter {
   private sheetHistoryEntry = false;
   readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
+  private readonly pageMeta = inject(PageMetaService);
+
   constructor() {
+    effect(() => this.pageMeta.set('catalog'));
     // A new category or search (header, strip, panel) starts at the top; coming back
     // from a product keeps the page as it was (Ionic keeps it in its stack).
     let last: string | null = null;

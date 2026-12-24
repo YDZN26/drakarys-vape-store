@@ -16,6 +16,7 @@ import { localizedProductName, spanishLine } from '../core/i18n/product-glossary
 import { Product } from '../core/models/product.model';
 import { ProductNamePipe } from '../core/pipes/product-name.pipe';
 import { BasePrice } from '../core/pricing/pricing-engine';
+import { PageMetaService } from '../core/services/page-meta.service';
 import { LanguageService } from '../core/services/language.service';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { formatBs } from '../shared/ui/price/format-bs';
@@ -192,7 +193,16 @@ export class ProductPage implements ViewWillEnter {
   });
   readonly isRefillable = computed(() => this.model()?.categoryId === REFILLABLE_CATEGORY_ID);
 
+  private readonly pageMeta = inject(PageMetaService);
+
   constructor() {
+    // Title and description with the name and price of the model (ES / EN).
+    effect(() => {
+      const model = this.model();
+      if (!model) return;
+      const lang = this.lang();
+      this.pageMeta.set('product', { name: localizedProductName(model.name, lang), price: formatBs(model.price, lang) });
+    });
     // The page reads its product id once; later variants replace the address.
     // A battery asked in the address is marked once, when its offer exists.
     effect(() => {

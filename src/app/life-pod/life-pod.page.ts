@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonicModule, ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -6,6 +6,7 @@ import { BottomNavComponent } from '../core/bottom-nav/bottom-nav.component';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { CatalogTextService, formatCount } from '../core/catalog-data/catalog-text.service';
 import { HeaderComponent } from '../core/header/header.component';
+import { PageMetaService } from '../core/services/page-meta.service';
 import { LanguageService } from '../core/services/language.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { formatBs } from '../shared/ui/price/format-bs';
@@ -23,6 +24,11 @@ export class LifePodPage implements ViewWillEnter {
   readonly store = inject(CatalogStore);
   private readonly language = inject(LanguageService);
   readonly text = inject(CatalogTextService);
+  private readonly pageMeta = inject(PageMetaService);
+
+  constructor() {
+    effect(() => this.pageMeta.set('lifePod'));
+  }
 
   readonly columns = computed(() => {
     const prices = this.store.catalogPricing().prices;
