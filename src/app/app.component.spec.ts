@@ -98,6 +98,8 @@ describe('AppComponent', () => {
         Promise.reject(new Error('ChunkLoadError')),
         Promise.resolve({ location: { nativeElement: element } }),
       );
+      // Which element received focus() (document.activeElement depends on the test window having focus).
+      const focus = spyOn(HTMLElement.prototype, 'focus').and.callThrough();
       const fixture = TestBed.createComponent(AppComponent);
       fixture.detectChanges();
 
@@ -107,7 +109,7 @@ describe('AppComponent', () => {
       fixture.detectChanges();
       expect(notice(fixture)?.querySelector('[role="alert"]')).not.toBeNull();
       expect(retryButton(fixture)?.textContent).toContain('search.retry');
-      expect(document.activeElement).toBe(retryButton(fixture));
+      expect(focus.calls.mostRecent().object as unknown).toBe(retryButton(fixture));
       // The page behind stays inert, as with the panel.
       expect(fixture.nativeElement.querySelector('ion-router-outlet').hasAttribute('inert')).toBeTrue();
 
