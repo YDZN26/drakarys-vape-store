@@ -311,11 +311,8 @@
             </div>
           </main>
         } @else {
-          <div class="product-state">
-            <h1 class="dk-title">{{ 'product.notFound' | translate }}</h1>
-            <p>{{ 'product.notFoundText' | translate }}</p>
-            <a class="dk-btn" routerLink="/catalog">{{ 'common.backToCatalog' | translate }}</a>
-          </div>
+          <!-- Same page as an unknown address (phase 7), with the product texts. -->
+          <app-not-found-content titleKey="product.notFound" textKey="product.notFoundText"></app-not-found-content>
         }
       }
       @default {

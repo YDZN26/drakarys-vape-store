@@ -26,6 +26,7 @@ import { HeaderComponent } from '../core/header/header.component';
 import { localizedProductName } from '../core/i18n/product-glossary';
 import { CartPricing } from '../core/pricing/pricing-engine';
 import { LanguageService } from '../core/services/language.service';
+import { PageMetaService } from '../core/services/page-meta.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { StoreClosedNoticeComponent } from '../core/store-hours/store-closed-notice.component';
 import { FITTING_NOTICE } from '../product/content/compatibility';
@@ -70,6 +71,7 @@ export class CartPage implements ViewWillEnter {
   readonly language = inject(LanguageService);
   private readonly text = inject(CatalogTextService);
   private readonly document = inject(DOCUMENT);
+  private readonly pageMeta = inject(PageMetaService);
   private readonly session = sessionStore(this.document);
 
   readonly nameMax = NAME_MAX;
@@ -165,6 +167,7 @@ export class CartPage implements ViewWillEnter {
       });
     });
     effect(() => saveDetails(this.session, this.details()));
+    effect(() => this.pageMeta.set('cart'));
   }
 
   ionViewWillEnter(): void {

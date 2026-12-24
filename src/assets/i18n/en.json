@@ -265,9 +265,10 @@
   },
   "ageGate": {
     "title": "Are you 18 or older?",
-    "description": "This site sells products intended exclusively for adults. You must be 18 or older to enter.",
-    "confirmButton": "YES, I'M OF LEGAL AGE",
-    "declineButton": "NO, I'M UNDERAGE"
+    "description": "We sell nicotine products, for adults only.",
+    "confirmButton": "Yes, I'm 18 or older",
+    "declineButton": "No, leave",
+    "warning": "Nicotine is an addictive substance."
   },
   "guides": {
     "common": {
@@ -357,6 +358,24 @@
         "item3": "Closed pod system with no wattage adjustment? → Nicotine salts.",
         "item4": "Open mod or tank with wattage control? → Freebase."
       }
+    },
+    "list": {
+      "title": "Guides and news",
+      "subtitle": "To choose well and look after your device.",
+      "tag": "Guide",
+      "all": "All guides",
+      "tableLabel": "Table: vape types and matching liquid",
+      "firstVape": {
+        "title": "How to start with your first vape",
+        "text": "Which format to choose and how to look after it."
+      },
+      "saltVsFreebase": {
+        "title": "Nic salts or freebase: which one for your vape?",
+        "text": "How they differ and which one suits your device."
+      }
+    },
+    "end": {
+      "title": "Still unsure?"
     }
   },
   "price": {
@@ -421,12 +440,6 @@
     "catalog": "Catalog",
     "cart": "Cart",
     "help": "Help"
-  },
-  "comingSoon": {
-    "title": "We're preparing this section",
-    "text": "It will be here very soon. Meanwhile, browse the catalog or message us on WhatsApp.",
-    "home": "Go to home",
-    "catalog": "See the catalog"
   },
   "lifePod": {
     "title": "Life Pod Eco: one battery, many flavors",
@@ -602,6 +615,30 @@
     "lifePod": {
       "title": "Life Pod: compare Eco Pro, Eco II and Eco III | Drakarys Vape Store",
       "description": "Compare the three Life Pods: puffs, flavors, battery and cartridge prices, and the Eco III kit. Keep the battery and change the flavor."
+    },
+    "cart": {
+      "title": "Your cart | Drakarys Vape Store",
+      "description": "Check your order and send it on WhatsApp to Drakarys Vape Store, Sucre."
+    },
+    "store": {
+      "title": "The store: address, hours and warranty | Drakarys Vape Store",
+      "description": "Drakarys Vape Store at Shopping Center, Calle Junín #558, Sucre. Opening hours, directions, 24-hour warranty and frequently asked questions."
+    },
+    "guides": {
+      "title": "Guides and news | Drakarys Vape Store",
+      "description": "Guides to choose your vape and your liquid, from Drakarys Vape Store in Sucre."
+    },
+    "guideFirstVape": {
+      "title": "How to start with your first vape | Drakarys Vape Store",
+      "description": "Vape formats, which liquid goes with each one and basic device care."
+    },
+    "guideSaltVsFreebase": {
+      "title": "Nic salts or freebase: which one for your vape? | Drakarys Vape Store",
+      "description": "How nicotine salts and freebase differ, and which one suits your device by its resistance."
+    },
+    "notFound": {
+      "title": "Page not found | Drakarys Vape Store",
+      "description": "This page does not exist. Go back to home or search for a product at Drakarys Vape Store."
     }
   },
   "finder": {
@@ -655,5 +692,50 @@
       "groupTo": "{{group}}: down to {{price}}",
       "groupPercent": "{{group}}: {{percent}}% off"
     }
+  },
+  "store": {
+    "title": "The store",
+    "subtitle": "Vapes and tobacco shop in Sucre since 2023.",
+    "where": "Where we are",
+    "address": "Address",
+    "hours": "Opening hours",
+    "mapTitle": "Google map with the location of Drakarys Vape Store",
+    "mapLoading": "Loading the map…",
+    "directions": "Get directions on Google Maps",
+    "writeWhatsApp": "Message us on WhatsApp",
+    "warranty": {
+      "title": "24-hour warranty",
+      "covers": "It covers factory defects and malfunctions. It does not cover damage from misuse.",
+      "how": "Keep the box and send us a photo or a video of the fault on WhatsApp. You can also bring it to the store."
+    },
+    "original": {
+      "title": "Check that it is original",
+      "text": "Scan the QR code on the box with your phone. It takes you to the brand's verification page."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "order": {
+        "q": "How do I place an order?",
+        "a": "Add products to the cart and send it on WhatsApp. We confirm the stock before you pay."
+      },
+      "delivery": {
+        "q": "Do you deliver?",
+        "a": "Yes, with an outside delivery service. We confirm the cost and the time on WhatsApp after you confirm your order."
+      },
+      "payment": {
+        "q": "How can I pay?",
+        "a": "In cash, by QR or by bank transfer. By card, only at the store for now."
+      },
+      "minors": {
+        "q": "Do you sell to minors?",
+        "a": "No. We only sell to people 18 or older."
+      }
+    }
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The product may be gone or the link may be misspelled.",
+    "home": "Go to home",
+    "search": "Search for a product"
   }
 }

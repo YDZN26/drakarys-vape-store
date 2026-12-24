@@ -1,0 +1,146 @@
+// "Guías y novedades" from BlogWeb / BlogMovil (spec 09).
+
+ion-content {
+  --background: var(--dk-surface);
+}
+
+.guides {
+  max-width: var(--dk-max-width);
+  margin: 0 auto;
+  padding: 26px var(--dk-gutter) 40px;
+  font-family: var(--dk-font);
+  color: var(--dk-text);
+  font-size: 17px;
+  line-height: 1.4;
+
+  @media (min-width: 1024px) {
+    padding: 40px var(--dk-gutter) 64px;
+  }
+}
+
+.guides__title {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1;
+
+  @media (min-width: 1024px) {
+    font-size: 52px;
+  }
+}
+
+.guides__sub {
+  margin: 6px 0 0;
+  color: var(--dk-text-2);
+}
+
+.guides__list {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+
+  @media (min-width: 834px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.guide-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--dk-radius-card);
+  overflow: hidden;
+  background: var(--dk-surface);
+  border: 1px solid var(--dk-border);
+
+  &:focus-within {
+    box-shadow: var(--dk-focus);
+  }
+
+  &:hover .guide-card__title a {
+    text-decoration: underline;
+  }
+}
+
+// Web: the first guide spans both columns, image beside the text.
+@media (min-width: 834px) {
+  .guide-card--first {
+    grid-column: 1 / -1;
+    flex-direction: row;
+
+    .guide-card__image {
+      flex: 0 0 50%;
+      aspect-ratio: auto;
+      min-height: 300px;
+    }
+
+    .guide-card__body {
+      justify-content: center;
+      padding: 28px 32px;
+    }
+
+    .guide-card__title {
+      font-size: 44px;
+    }
+  }
+}
+
+.guide-card__image {
+  aspect-ratio: 16 / 9;
+  background: var(--dk-card);
+
+  &--first {
+    background: var(--dk-card-2);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.guide-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px 20px;
+
+  p {
+    margin: 0;
+    color: var(--dk-text-2);
+  }
+}
+
+.guide-card__tag {
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dk-blue);
+}
+
+.guide-card__title {
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.05;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+}

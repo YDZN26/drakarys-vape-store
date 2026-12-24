@@ -2,12 +2,6 @@ import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 import { AGE_GATE_OVERLAY, ageGuard } from './core/age-gate/age.guard';
 
-/** Addresses of the spec 09 sections and the i18n key of their name. */
-export const COMING_SOON_SECTIONS: [path: string, sectionKey: string][] = [
-  ['guides', 'header.guides'],
-  ['store', 'header.store'],
-];
-
 /** Every page sits under one parent so the age check covers all of them. */
 export const pageRoutes: Routes = [
   {
@@ -51,27 +45,32 @@ export const pageRoutes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'guides',
+    pathMatch: 'full',
+    loadComponent: () => import('./guides/guides.page').then(m => m.GuidesPage),
+  },
+  {
     path: 'guides/first-vape',
-    loadChildren: () =>
-      import('./first-vape-guide/first-vape-guide.module').then(m => m.FirstVapeGuideModule),
+    loadComponent: () => import('./first-vape-guide/first-vape-guide.page').then(m => m.FirstVapeGuidePage),
   },
   {
     path: 'guides/salt-vs-freebase',
-    loadChildren: () =>
-      import('./salt-vs-freebase-guide/salt-vs-freebase-guide.module').then(m => m.SaltVsFreebaseGuideModule),
+    loadComponent: () =>
+      import('./salt-vs-freebase-guide/salt-vs-freebase-guide.page').then(m => m.SaltVsFreebaseGuidePage),
   },
-  // New sections of spec 09: temporary page until their phase is built.
-  // `/guides` matches only the exact address, so the guides above keep working.
-  ...COMING_SOON_SECTIONS.map(([path, sectionKey]) => ({
-    path,
-    pathMatch: 'full' as const,
-    data: { sectionKey },
-    loadComponent: () => import('./coming-soon/coming-soon.page').then(m => m.ComingSoonPage),
-  })),
+  {
+    path: 'store',
+    loadComponent: () => import('./store/store.page').then(m => m.StorePage),
+  },
   {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',
+  },
+  // Any other address (phase 7). Must stay last.
+  {
+    path: '**',
+    loadComponent: () => import('./not-found/not-found.page').then(m => m.NotFoundPage),
   },
 ];
 

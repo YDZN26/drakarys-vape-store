@@ -1,0 +1,169 @@
+// "La tienda" from InfoWeb / InfoMovil (spec 09).
+
+ion-content {
+  --background: var(--dk-surface);
+}
+
+.store-content {
+  font-family: var(--dk-font);
+  color: var(--dk-text);
+  font-size: 16px;
+  line-height: 1.4;
+
+  @media (min-width: 1024px) {
+    font-size: 17px;
+  }
+}
+
+.store {
+  max-width: var(--dk-max-width);
+  margin: 0 auto;
+  padding: 26px var(--dk-gutter) 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+
+  @media (min-width: 1024px) {
+    padding: 40px var(--dk-gutter) 64px;
+    gap: 36px;
+  }
+}
+
+.store__intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.store__title {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1;
+
+  @media (min-width: 1024px) {
+    font-size: 52px;
+  }
+}
+
+.store__sub {
+  margin: 0;
+  color: var(--dk-text-2);
+}
+
+.store__columns {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+
+  @media (min-width: 1024px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+}
+
+.store__side {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.store__section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.store__h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.05;
+}
+
+.store__data {
+  margin: 0;
+
+  div {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--dk-border);
+    display: flex;
+    flex-direction: column;
+  }
+
+  dt {
+    font-size: 15px;
+    color: var(--dk-text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.store__map {
+  margin-top: 12px;
+  height: 240px;
+  border-radius: var(--dk-radius-card);
+  overflow: hidden;
+  background: var(--dk-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @media (min-width: 1024px) {
+    height: 320px;
+  }
+
+  iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.store__map-wait {
+  color: var(--dk-text-2);
+}
+
+.store__btn {
+  margin-top: 8px;
+  align-self: stretch;
+  min-height: 50px;
+
+  @media (min-width: 1024px) {
+    align-self: flex-start;
+  }
+}
+
+.store__faq {
+  display: flex;
+  flex-direction: column;
+
+  details {
+    border-bottom: 1px solid var(--dk-border);
+  }
+
+  summary {
+    min-height: var(--dk-tap);
+    padding: 12px 0;
+    box-sizing: border-box;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--dk-focus);
+      border-radius: 4px;
+    }
+  }
+
+  p {
+    margin: 0 0 14px;
+  }
+}

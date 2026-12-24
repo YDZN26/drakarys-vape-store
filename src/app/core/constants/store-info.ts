@@ -26,6 +26,16 @@ export const STORE_STREET = 'Shopping Center, Calle Junín #558, Ambiente 6';
 export const STORE_ADDRESS = `${STORE_STREET}, Sucre`;
 export const STORE_CITY = 'Sucre, Bolivia';
 export const STORE_MAPS_URL = 'https://maps.app.goo.gl/3bfp2tCUpGZ9nkjq8';
+/**
+ * The pin that STORE_MAPS_URL opens ("Drakarys Vape Store" on Google Maps, checked on
+ * 24 Dec 2026). The map on /store uses it, so both show the same place.
+ */
+export const STORE_MAP_PIN = { lat: -19.0460561, lng: -65.2601491 };
+
+/** Google map to embed, without an API key, centered on the store pin. */
+export function storeMapEmbedUrl(lang: 'es' | 'en'): string {
+  return `https://maps.google.com/maps?q=${STORE_MAP_PIN.lat},${STORE_MAP_PIN.lng}&z=17&hl=${lang}&output=embed`;
+}
 export const STORE_INSTAGRAM_URL = 'https://www.instagram.com/drakarysvapestor/';
 export const STORE_FACEBOOK_URL = 'https://www.facebook.com/DrakarysVapeNation?locale=es_LA';
 

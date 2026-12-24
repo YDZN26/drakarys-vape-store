@@ -15,6 +15,15 @@ describe('PageMetaService', () => {
     expect(TestBed.inject(Meta).getTag('name="description"')?.content).toBe('Kit Life Pod Eco III: Bs. 405');
   });
 
+  it('"page not found" is not indexed, and the next page removes the noindex', () => {
+    const meta = TestBed.inject(Meta);
+    const service = TestBed.inject(PageMetaService);
+    service.set('notFound', {}, { noindex: true });
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex');
+    service.set('store');
+    expect(meta.getTag('name="robots"')).toBeNull();
+  });
+
   it('before the texts arrive it keeps the current title', () => {
     TestBed.inject(Title).setTitle('Drakarys Vape Store');
     TestBed.inject(PageMetaService).set('finder');

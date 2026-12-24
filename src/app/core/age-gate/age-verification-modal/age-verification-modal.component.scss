@@ -1,73 +1,111 @@
+// Age check from EdadWeb / EdadMovil (spec 09).
+
 :host {
   display: block;
-  background: #0f172a;
-  border-radius: 20px;
-  overflow: hidden;
   height: 100%;
+  background: var(--dk-ink);
 }
 
 .age-gate-content {
-  --background: #0f172a;
-  --color: #e2e8f0;
+  --background: var(--dk-ink);
+  --color: var(--dk-text);
 }
 
-.age-gate-body {
+.age-gate {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 32px var(--dk-gutter);
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 2.75rem 1.875rem 2.5rem;
-  text-align: center;
-  height: 100%;
+  justify-content: center;
+  gap: 24px;
+  font-family: var(--dk-font);
+}
+
+.age-gate__logo {
+  width: 230px;
+  height: auto;
+
+  @media (min-width: 834px) {
+    width: 300px;
+  }
+}
+
+.age-gate__card {
+  width: 100%;
+  max-width: 350px;
   box-sizing: border-box;
+  background: var(--dk-surface);
+  color: var(--dk-text);
+  border-radius: 14px;
+  padding: 26px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
 
-  .brand-badge {
-    width: 110px;
-    height: 110px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1.5rem;
-
-    .logo {
-      width: 88px;
-      height: 88px;
-      object-fit: contain;
-    }
+  @media (min-width: 834px) {
+    max-width: 520px;
+    padding: 36px 40px 26px;
   }
 
   h1 {
-    font-size: 1.5rem;
+    margin: 0;
+
+    &:focus {
+      outline: none;
+    }
+
+    font-family: var(--dk-font-title);
     font-weight: 700;
-    color: #f1f5f9;
-    margin: 0 0 0.75rem;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    font-size: 32px;
+    line-height: 1.05;
+
+    @media (min-width: 834px) {
+      font-size: 40px;
+    }
   }
 
   p {
-    font-size: 0.9375rem;
-    color: rgba(226, 232, 240, 0.6);
-    line-height: 1.65;
-    margin: 0 0 2.25rem;
-    max-width: 300px;
+    margin: 0 0 6px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+}
+
+.age-gate__btn {
+  min-height: 52px;
+  border-radius: var(--dk-radius);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--dk-focus);
   }
 
-  .age-btn {
-    width: 100%;
-    max-width: 360px;
-    margin-bottom: 0.875rem;
-    --border-radius: 14px;
-    --padding-top: 15px;
-    --padding-bottom: 15px;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.01em;
+  &--yes {
+    background: var(--dk-blue);
+    color: var(--dk-on-dark);
+    border: 0;
 
-    &:last-child {
-      margin-bottom: 0;
+    &:hover {
+      background: var(--dk-blue-hover);
     }
   }
+
+  &--no {
+    background: var(--dk-surface);
+    color: var(--dk-text);
+    border: 2px solid var(--dk-border-strong);
+  }
+}
+
+.age-gate__card .age-gate__note {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--dk-text-2);
 }

@@ -1,0 +1,80 @@
+<app-header backHref="/home"></app-header>
+
+<ion-content class="dk-page store-content">
+  <div class="dk-page__main">
+    <main class="store">
+      <div class="store__intro">
+        <h1 class="dk-title store__title">{{ 'store.title' | translate }}</h1>
+        <p class="store__sub">{{ 'store.subtitle' | translate }}</p>
+      </div>
+
+      <div class="store__columns">
+        <section class="store__section store__where" aria-labelledby="store-where">
+          <h2 class="dk-title store__h2" id="store-where">{{ 'store.where' | translate }}</h2>
+          <dl class="store__data">
+            <div>
+              <dt>{{ 'store.address' | translate }}</dt>
+              <dd>{{ address }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'store.hours' | translate }}</dt>
+              <dd>{{ hours() }}</dd>
+            </div>
+            <div>
+              <dt>WhatsApp</dt>
+              <dd>{{ whatsapp }}</dd>
+            </div>
+          </dl>
+
+          <!-- Created only near the screen (4.8). Its title names it for screen readers. -->
+          <div class="store__map" #mapSlot>
+            @if (showMap()) {
+              <iframe
+                [src]="mapUrl()"
+                [title]="'store.mapTitle' | translate"
+                width="600"
+                height="320"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                allowfullscreen
+              ></iframe>
+            } @else {
+              <span class="store__map-wait">{{ 'store.mapLoading' | translate }}</span>
+            }
+          </div>
+
+          <a class="dk-btn store__btn" [href]="mapsUrl" target="_blank" rel="noopener">{{ 'store.directions' | translate }}</a>
+          <a class="dk-btn dk-btn--secondary store__btn" [href]="whatsappUrl" target="_blank" rel="noopener">{{ 'store.writeWhatsApp' | translate }}</a>
+        </section>
+
+        <div class="store__side">
+          <section class="store__section" aria-labelledby="store-warranty">
+            <h2 class="dk-title store__h2" id="store-warranty">{{ 'store.warranty.title' | translate }}</h2>
+            <p>{{ 'store.warranty.covers' | translate }}</p>
+            <p>{{ 'store.warranty.how' | translate }}</p>
+          </section>
+
+          <section class="store__section" aria-labelledby="store-original">
+            <h2 class="dk-title store__h2" id="store-original">{{ 'store.original.title' | translate }}</h2>
+            <p>{{ 'store.original.text' | translate }}</p>
+          </section>
+
+          <section class="store__section" aria-labelledby="store-faq">
+            <h2 class="dk-title store__h2" id="store-faq">{{ 'store.faq.title' | translate }}</h2>
+            <div class="store__faq">
+              @for (q of faq; track q; let first = $first) {
+                <details [open]="first">
+                  <summary>{{ 'store.faq.' + q + '.q' | translate }}</summary>
+                  <p>{{ 'store.faq.' + q + '.a' | translate }}</p>
+                </details>
+              }
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <app-site-footer></app-site-footer>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>

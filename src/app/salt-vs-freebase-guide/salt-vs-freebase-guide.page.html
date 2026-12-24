@@ -1,62 +1,47 @@
-<app-header backHref="/home"></app-header>
+<app-header backHref="/guides"></app-header>
 
-<ion-content [fullscreen]="true" class="dk-page guide-content">
+<ion-content class="dk-page">
   <div class="dk-page__main">
-    <article class="guide-article">
-      <img class="guide-hero-img" src="assets/images/KingCrest.jpg" [attr.alt]="'guides.salesVsFreebase.heroImgAlt' | translate">
-      <p class="brand">{{ 'common.guidesTag' | translate }}</p>
-      <h1 class="name">{{ 'common.salesVsFreebaseTitle' | translate }}</h1>
+    <main>
+      <article class="guide">
+        <a class="guide__back" routerLink="/guides"><span aria-hidden="true">←</span> {{ 'guides.list.all' | translate }}</a>
+        <h1 class="dk-title guide__title">{{ 'common.salesVsFreebaseTitle' | translate }}</h1>
+        <p>{{ 'guides.salesVsFreebase.intro' | translate }}</p>
 
-      <p class="description">
-        {{ 'guides.salesVsFreebase.intro' | translate }}
-      </p>
+        <figure class="guide__image">
+          <img src="assets/images/king-crest.webp" width="1200" height="670" [attr.alt]="'guides.salesVsFreebase.heroImgAlt' | translate" />
+        </figure>
 
-      <section class="description-section">
-        <h2>{{ 'guides.salesVsFreebase.section1.title' | translate }}</h2>
-        <p class="description">
-          {{ 'guides.salesVsFreebase.section1.body1' | translate }}
-        </p>
-        <p class="description">
-          {{ 'guides.salesVsFreebase.section1.body2' | translate }}
-        </p>
-      </section>
+        <aside class="guide__aside">{{ 'guides.common.disclaimer' | translate }}</aside>
 
-      <section class="description-section">
-        <h2>{{ 'guides.salesVsFreebase.section2.title' | translate }}</h2>
-        <p class="description">
-          {{ 'guides.salesVsFreebase.section2.body1' | translate }}
-        </p>
-        <p class="description">
-          {{ 'guides.salesVsFreebase.section2.body2' | translate }}
-        </p>
-      </section>
+        @for (n of [1, 2]; track n) {
+          <section class="guide__section">
+            <h2 class="dk-title">{{ 'guides.salesVsFreebase.section' + n + '.title' | translate }}</h2>
+            <p>{{ 'guides.salesVsFreebase.section' + n + '.body1' | translate }}</p>
+            <p>{{ 'guides.salesVsFreebase.section' + n + '.body2' | translate }}</p>
+          </section>
+        }
 
-      <section class="description-section">
-        <h2>{{ 'guides.salesVsFreebase.section3.title' | translate }}</h2>
-        <p class="description">
-          {{ 'guides.salesVsFreebase.section3.body' | translate }}
-        </p>
-      </section>
+        @for (n of [3, 4]; track n) {
+          <section class="guide__section">
+            <h2 class="dk-title">{{ 'guides.salesVsFreebase.section' + n + '.title' | translate }}</h2>
+            <p>{{ 'guides.salesVsFreebase.section' + n + '.body' | translate }}</p>
+          </section>
+        }
 
-      <section class="description-section">
-        <h2>{{ 'guides.salesVsFreebase.section4.title' | translate }}</h2>
-        <p class="description">
-          {{ 'guides.salesVsFreebase.section4.body' | translate }}
-        </p>
-      </section>
+        <section class="guide__section">
+          <h2 class="dk-title">{{ 'guides.salesVsFreebase.section5.title' | translate }}</h2>
+          <ul>
+            <li>{{ 'guides.salesVsFreebase.section5.item1' | translate }}</li>
+            <li>{{ 'guides.salesVsFreebase.section5.item2' | translate }}</li>
+            <li>{{ 'guides.salesVsFreebase.section5.item3' | translate }}</li>
+            <li>{{ 'guides.salesVsFreebase.section5.item4' | translate }}</li>
+          </ul>
+        </section>
 
-      <section class="description-section">
-        <h2>{{ 'guides.salesVsFreebase.section5.title' | translate }}</h2>
-        <ul class="article-list">
-          <li>{{ 'guides.salesVsFreebase.section5.item1' | translate }}</li>
-          <li>{{ 'guides.salesVsFreebase.section5.item2' | translate }}</li>
-          <li>{{ 'guides.salesVsFreebase.section5.item3' | translate }}</li>
-          <li>{{ 'guides.salesVsFreebase.section5.item4' | translate }}</li>
-        </ul>
-      </section>
-
-      <p class="guide-disclaimer">{{ 'guides.common.disclaimer' | translate }}</p>
-    </article>
+        <app-guide-end></app-guide-end>
+      </article>
+    </main>
   </div>
   <app-site-footer></app-site-footer>
 </ion-content>

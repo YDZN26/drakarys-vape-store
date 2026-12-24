@@ -43,6 +43,44 @@ describe('AgeVerificationModalComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('shows the question, the two answers and the nicotine notice (EdadMovil)', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('ageGate.title');
+    const buttons = Array.from(el.querySelectorAll('button')).map(b => b.textContent?.trim());
+    expect(buttons).toEqual(['ageGate.confirmButton', 'ageGate.declineButton']);
+    expect(el.querySelector('.age-gate__note')?.textContent).toContain('ageGate.warning');
+  });
+
+  it('the buttons answer yes and no', () => {
+    const [yes, no] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
+    yes.click();
+    expect(ageServiceSpy.confirmAge).toHaveBeenCalled();
+    no.click();
+    expect(ageServiceSpy.declineAge).toHaveBeenCalled();
+    expect(windowRefStub.nativeWindow.location.href).toBe('https://www.google.com');
+  });
+
+  it('Tab after "No, salir" goes back to "Sí", and Shift+Tab the other way: the focus stays in the dialog', () => {
+    const el: HTMLElement = fixture.nativeElement;
+    const [yes, no] = Array.from(el.querySelectorAll('button'));
+    const focusYes = spyOn(yes, 'focus');
+    const focusNo = spyOn(no, 'focus');
+    // Which element has the focus is set by hand: Ionic may keep the content hidden in tests.
+    const active = spyOnProperty(document, 'activeElement', 'get');
+    const tab = (from: HTMLElement, shiftKey = false) => {
+      active.and.returnValue(from);
+      const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true });
+      from.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    expect(tab(no)).toBeTrue();
+    expect(focusYes).toHaveBeenCalled();
+    expect(tab(yes, true)).toBeTrue();
+    expect(focusNo).toHaveBeenCalled();
+    expect(tab(yes)).toBeFalse(); // the browser moves on to "No, salir"
+    expect(tab(no, true)).toBeFalse(); // and back to "Sí"
+  });
+
   it('confirm() calls ageService.confirmAge() and dismisses modal', async () => {
     await component.confirm();
     expect(ageServiceSpy.confirmAge).toHaveBeenCalled();

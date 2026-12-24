@@ -82,28 +82,16 @@ ion-button {
   }
 }
 
-// ── Age-gate modal: centered floating dialog ──────────────────────────────
-// IMPORTANT: --height must be a concrete px value. "auto" collapses the
-// modal wrapper to 0 because ion-content's internal scroller cannot expand
-// an unconstrained flex parent in Ionic's shadow DOM.
-
+// ── Age-gate modal ────────────────────────────────────────────────────────
+// Age check (EdadWeb / EdadMovil): a full, opaque screen. Nothing of the page behind
+// can be seen until the visitor answers (spec 09, 9.25).
 ion-modal.age-gate-modal {
-  --border-radius: 20px;
-  --width: min(460px, 92vw);
-  --height: 520px;
-  --background: #0f172a;
-  // Opaque: nothing of the page behind can be seen until the visitor answers (spec 09, 9.25).
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --background: var(--dk-ink);
   --ion-backdrop-color: var(--dk-ink);
   --backdrop-opacity: 1;
-  align-items: center;
-  justify-content: center;
-
-  // The global ion-content rule sets --background to the app light color.
-  // Override it here so the modal's ion-content is always dark.
-  ion-content {
-    --background: #0f172a;
-    --color: #e2e8f0;
-  }
 }
 
 // ── Page layout: the footer always reaches the bottom of the screen ───────

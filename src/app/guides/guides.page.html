@@ -1,0 +1,31 @@
+<app-header backHref="/home"></app-header>
+
+<ion-content class="dk-page">
+  <div class="dk-page__main">
+    <main class="guides">
+      <h1 class="dk-title guides__title">{{ 'guides.list.title' | translate }}</h1>
+      <p class="guides__sub">{{ 'guides.list.subtitle' | translate }}</p>
+
+      <ul class="guides__list" role="list">
+        @for (g of guides; track g.path; let first = $first) {
+          <li class="guide-card" [class.guide-card--first]="first">
+            <div class="guide-card__image" [class.guide-card__image--first]="first">
+              <img [src]="g.image" alt="" loading="lazy" />
+            </div>
+            <div class="guide-card__body">
+              <span class="guide-card__tag">{{ 'guides.list.tag' | translate }}</span>
+              <h2 class="dk-title guide-card__title">
+                <!-- The whole card opens the guide (the link covers it). -->
+                <a [routerLink]="g.path">{{ 'guides.list.' + g.key + '.title' | translate }}</a>
+              </h2>
+              <p>{{ 'guides.list.' + g.key + '.text' | translate }}</p>
+            </div>
+          </li>
+        }
+      </ul>
+    </main>
+  </div>
+  <app-site-footer></app-site-footer>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>

@@ -1,3 +1,4 @@
+import { Meta } from '@angular/platform-browser';
 import { Location } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -16,6 +17,7 @@ import { CartItemInput, priceCart } from '../core/pricing/pricing-engine';
 import { Promotion } from '../core/pricing/promotion.model';
 import { LanguageService, SupportedLang } from '../core/services/language.service';
 import { PriceComponent } from '../shared/ui/price/price.component';
+import { NotFoundContentComponent } from '../not-found/not-found-content.component';
 import { ProductPage } from './product.page';
 
 const p = (id: number, name: string, price: number, stock = 5, categoryId = 23): Product => ({
@@ -114,7 +116,7 @@ describe('ProductPage', () => {
     });
     // Header, footer and Ionic stay inert here: the test checks the page itself.
     TestBed.overrideComponent(ProductPage, {
-      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, PriceComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, PriceComponent, NotFoundContentComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });
   });
 
@@ -215,10 +217,13 @@ describe('ProductPage', () => {
     expect(textOf('.product__sold-out p')).toBe('product.allSoldOut');
   });
 
-  it('a product that does not exist: a clear message and the catalog link', () => {
+  it('a product that does not exist: the "page not found" design, with its own texts and noindex', () => {
     render(9999);
-    expect(textOf('.product-state h1')).toBe('product.notFound');
-    expect(el().querySelector('.product-state a')?.getAttribute('href')).toBe('/catalog');
+    expect(textOf('.not-found h1')).toBe('product.notFound');
+    expect(textOf('.not-found p')).toBe('product.notFoundText');
+    expect(el().querySelector('.not-found a')?.getAttribute('href')).toBe('/home');
+    expect(el().querySelector('.not-found button')).not.toBeNull();
+    expect(TestBed.inject(Meta).getTag('name="robots"')?.content).toBe('noindex');
   });
 
   it('English: translated names and no Spanish line', () => {

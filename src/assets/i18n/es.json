@@ -264,10 +264,11 @@
     "adultsTitle": "Solo mayores de 18 años"
   },
   "ageGate": {
-    "title": "¿Tienes 18 años o más?",
-    "description": "Este sitio vende productos destinados exclusivamente a adultos. Debes tener 18 años o más para ingresar.",
-    "confirmButton": "SÍ, SOY MAYOR DE EDAD",
-    "declineButton": "NO, SOY MENOR DE EDAD"
+    "title": "¿Eres mayor de 18 años?",
+    "description": "Vendemos productos con nicotina, solo para adultos.",
+    "confirmButton": "Sí, soy mayor de 18",
+    "declineButton": "No, salir",
+    "warning": "La nicotina es una sustancia adictiva."
   },
   "guides": {
     "common": {
@@ -357,6 +358,24 @@
         "item3": "¿Es un pod cerrado, sin ajustes de potencia? → Sales de nicotina.",
         "item4": "¿Es un mod o tanque abierto, con control de watts? → Base libre."
       }
+    },
+    "list": {
+      "title": "Guías y novedades",
+      "subtitle": "Para elegir bien y cuidar tu equipo.",
+      "tag": "Guía",
+      "all": "Todas las guías",
+      "tableLabel": "Tabla: tipos de vape y líquido compatible",
+      "firstVape": {
+        "title": "Cómo empezar con tu primer vape",
+        "text": "Qué formato elegir y qué cuidados tener."
+      },
+      "saltVsFreebase": {
+        "title": "Sales o base libre: ¿cuál elegir para tu vape?",
+        "text": "En qué se diferencian y cuál le va a tu equipo."
+      }
+    },
+    "end": {
+      "title": "¿Todavía con dudas?"
     }
   },
   "price": {
@@ -421,12 +440,6 @@
     "catalog": "Catálogo",
     "cart": "Carrito",
     "help": "Ayuda"
-  },
-  "comingSoon": {
-    "title": "Estamos preparando esta sección",
-    "text": "Muy pronto la vas a encontrar aquí. Mientras tanto, mira el catálogo o escríbenos por WhatsApp.",
-    "home": "Ir al inicio",
-    "catalog": "Ver el catálogo"
   },
   "lifePod": {
     "title": "Life Pod Eco: una batería, muchos sabores",
@@ -602,6 +615,30 @@
     "lifePod": {
       "title": "Life Pod: compara Eco Pro, Eco II y Eco III | Drakarys Vape Store",
       "description": "Compara las tres Life Pod: puffs, sabores, precio de la batería y del cartucho, y el kit Eco III. Guardas la batería y cambias el sabor."
+    },
+    "cart": {
+      "title": "Tu carrito | Drakarys Vape Store",
+      "description": "Revisa tu pedido y envíalo por WhatsApp a Drakarys Vape Store, Sucre."
+    },
+    "store": {
+      "title": "La tienda: dirección, horario y garantía | Drakarys Vape Store",
+      "description": "Drakarys Vape Store en Shopping Center, Calle Junín #558, Sucre. Horario, cómo llegar, garantía de 24 horas y preguntas frecuentes."
+    },
+    "guides": {
+      "title": "Guías y novedades | Drakarys Vape Store",
+      "description": "Guías para elegir tu vape y tu líquido, de Drakarys Vape Store en Sucre."
+    },
+    "guideFirstVape": {
+      "title": "Cómo empezar con tu primer vape | Drakarys Vape Store",
+      "description": "Formatos de vape, qué líquido corresponde a cada uno y cuidados básicos del equipo."
+    },
+    "guideSaltVsFreebase": {
+      "title": "Sales o base libre: ¿cuál elegir para tu vape? | Drakarys Vape Store",
+      "description": "En qué se diferencian las sales de nicotina y la base libre, y cuál corresponde a tu equipo según su ohmiaje."
+    },
+    "notFound": {
+      "title": "Página no encontrada | Drakarys Vape Store",
+      "description": "Esta página no existe. Vuelve al inicio o busca un producto en Drakarys Vape Store."
     }
   },
   "finder": {
@@ -655,5 +692,50 @@
       "groupTo": "{{group}}: baja a {{price}}",
       "groupPercent": "{{group}}: {{percent}}% menos"
     }
+  },
+  "store": {
+    "title": "La tienda",
+    "subtitle": "Vapes y tabaquería en Sucre desde 2023.",
+    "where": "Dónde estamos",
+    "address": "Dirección",
+    "hours": "Horario",
+    "mapTitle": "Mapa de Google con la ubicación de Drakarys Vape Store",
+    "mapLoading": "Cargando el mapa…",
+    "directions": "Cómo llegar en Google Maps",
+    "writeWhatsApp": "Escribir por WhatsApp",
+    "warranty": {
+      "title": "Garantía de 24 horas",
+      "covers": "Cubre desperfectos de fábrica y mal funcionamiento. No cubre daños por mal uso.",
+      "how": "Guarda la caja y mándanos una foto o un video de la falla por WhatsApp. También puedes traerlo a la tienda."
+    },
+    "original": {
+      "title": "Comprueba que es original",
+      "text": "Escanea el código QR de la caja con tu celular. Te lleva a la página de verificación de la marca."
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "order": {
+        "q": "¿Cómo hago un pedido?",
+        "a": "Agrega productos al carrito y envíalo por WhatsApp. Te confirmamos el stock antes de que pagues."
+      },
+      "delivery": {
+        "q": "¿Hacen entregas?",
+        "a": "Sí, con un servicio de delivery externo. El costo y la hora te los confirmamos por WhatsApp después de confirmar tu pedido."
+      },
+      "payment": {
+        "q": "¿Cómo puedo pagar?",
+        "a": "En efectivo, con QR o por transferencia. Con tarjeta, solo en la tienda por ahora."
+      },
+      "minors": {
+        "q": "¿Venden a menores de edad?",
+        "a": "No. La venta es solo para mayores de 18 años."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "text": "Puede que el producto ya no esté o que el enlace esté mal escrito.",
+    "home": "Ir al inicio",
+    "search": "Buscar un producto"
   }
 }

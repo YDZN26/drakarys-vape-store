@@ -3,6 +3,8 @@ import {
   STORE_ADDRESS,
   STORE_HOURS,
   STORE_MAPS_URL,
+  STORE_MAP_PIN,
+  storeMapEmbedUrl,
   whatsappDigits,
   whatsappDisplay,
   whatsappUrl,
@@ -19,6 +21,16 @@ describe('store info', () => {
   it('has the address and the Maps link from the spec', () => {
     expect(STORE_ADDRESS).toBe('Shopping Center, Calle Junín #558, Ambiente 6, Sucre');
     expect(STORE_MAPS_URL).toBe('https://maps.app.goo.gl/3bfp2tCUpGZ9nkjq8');
+  });
+
+  it('the embedded map shows the same pin as the Maps link, with no API key', () => {
+    // Pin of "Drakarys Vape Store" that STORE_MAPS_URL opens (checked on 24 Dec 2026).
+    expect(STORE_MAP_PIN).toEqual({ lat: -19.0460561, lng: -65.2601491 });
+    const url = storeMapEmbedUrl('es');
+    expect(url).toContain('q=-19.0460561,-65.2601491');
+    expect(url).toContain('output=embed');
+    expect(url).not.toMatch(/key=/);
+    expect(storeMapEmbedUrl('en')).toContain('hl=en');
   });
 
   it('formats the WhatsApp number for display without the country code', () => {

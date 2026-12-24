@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Route, Routes, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { COMING_SOON_SECTIONS, pageRoutes } from './app-routing.module';
+import { pageRoutes } from './app-routing.module';
 
 /** Shows which route matched, instead of loading the real (heavy) pages. */
 @Component({ selector: 'app-route-probe', template: '{{ name }}' })
@@ -15,7 +15,7 @@ class RouteProbeComponent {
 const probeRoutes: Routes = pageRoutes.map((route): Route => {
   if (route.redirectTo !== undefined) return route;
   const { loadChildren: _children, loadComponent: _component, ...rest } = route;
-  const name = route.data?.['sectionKey'] ? 'coming-soon' : `page:${route.path}`;
+  const name = `page:${route.path}`;
   return { ...rest, component: RouteProbeComponent, data: { ...route.data, probe: name } };
 });
 
@@ -27,11 +27,20 @@ describe('App routes', () => {
     return { text: harness.routeNativeElement?.textContent ?? '', path: TestBed.inject(Location).path() };
   };
 
-  for (const path of ['/guides', '/store']) {
-    it(`${path} opens the temporary "coming soon" page`, async () => {
-      expect((await open(path)).text).toBe('coming-soon');
-    });
-  }
+  it('/guides opens the list and /store the store page', async () => {
+    expect((await open('/guides')).text).toBe('page:guides');
+    TestBed.resetTestingModule();
+    expect((await open('/store')).text).toBe('page:store');
+  });
+
+  it('any unknown address opens the "page not found" page', async () => {
+    expect((await open('/esto-no-existe')).text).toBe('page:**');
+    TestBed.resetTestingModule();
+    expect((await open('/guides/life-pod-eco-3')).text).toBe('page:**');
+    TestBed.resetTestingModule();
+    expect((await open('/home/extra')).text).toBe('page:**');
+    expect(pageRoutes[pageRoutes.length - 1].path).toBe('**');
+  });
 
   it('the guides keep opening their pages, in English and in Spanish', async () => {
     expect((await open('/guides/first-vape')).text).toBe('page:guides/first-vape');
@@ -64,10 +73,5 @@ describe('App routes', () => {
     expect((await open('/cart')).text).toBe('page:cart');
     TestBed.resetTestingModule();
     expect((await open('/')).path).toBe('/home');
-  });
-
-  it('each temporary section has a name to show', () => {
-    expect(COMING_SOON_SECTIONS.map(([path]) => path)).toEqual(['guides', 'store']);
-    COMING_SOON_SECTIONS.forEach(([, key]) => expect(key).toMatch(/^[a-zA-Z]+\.[a-zA-Z]+$/));
   });
 });

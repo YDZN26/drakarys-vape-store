@@ -20,6 +20,7 @@ import { PageMetaService } from '../core/services/page-meta.service';
 import { LanguageService } from '../core/services/language.service';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { formatBs } from '../shared/ui/price/format-bs';
+import { NotFoundContentComponent } from '../not-found/not-found-content.component';
 import { BATTERY_CARTRIDGES, FITTING_NOTICE } from './content/compatibility';
 import { comboSelection, productCombo } from './product-combo';
 import { NEEDS_E_LIQUID, REFILLABLE_CATEGORY_ID, Text, WARRANTY, contentOf } from './content/model-content';
@@ -56,7 +57,7 @@ function positiveId(value: string | null): number | null {
 
 @Component({
   selector: 'app-product',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent],
+  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent, NotFoundContentComponent],
   templateUrl: './product.page.html',
   styleUrls: ['./product.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -227,7 +228,11 @@ export class ProductPage implements ViewWillEnter {
     // Title and description with the name and price of the model (ES / EN).
     effect(() => {
       const model = this.model();
-      if (!model) return;
+      if (!model) {
+        // A product that does not exist is not indexed (same as an unknown address).
+        if (this.store.status() === 'ready') this.pageMeta.set('notFound', {}, { noindex: true });
+        return;
+      }
       const lang = this.lang();
       this.pageMeta.set('product', { name: localizedProductName(model.name, lang), price: formatBs(model.price, lang) });
     });

@@ -1,93 +1,81 @@
-<app-header backHref="/home"></app-header>
+<app-header backHref="/guides"></app-header>
 
-<ion-content [fullscreen]="true" class="dk-page guide-content">
+<ion-content class="dk-page">
   <div class="dk-page__main">
-    <article class="guide-article">
-      <img class="guide-hero-img" src="assets/images/vape-display-collection.jpg" [attr.alt]="'common.vapeCollectionImgAlt' | translate">
-      <p class="brand">{{ 'common.guidesTag' | translate }}</p>
-      <h1 class="name">{{ 'guides.primerVape.title' | translate }}</h1>
+    <main>
+      <article class="guide">
+        <a class="guide__back" routerLink="/guides"><span aria-hidden="true">←</span> {{ 'guides.list.all' | translate }}</a>
+        <h1 class="dk-title guide__title">{{ 'guides.primerVape.title' | translate }}</h1>
+        <p>{{ 'guides.primerVape.intro.paragraph1' | translate }}</p>
+        <p>{{ 'guides.primerVape.intro.paragraph2' | translate }}</p>
 
-      <p class="description">
-        {{ 'guides.primerVape.intro.paragraph1' | translate }}
-      </p>
-      <p class="description">
-        {{ 'guides.primerVape.intro.paragraph2' | translate }}
-      </p>
+        <figure class="guide__image">
+          <img src="assets/images/vape-display-collection.jpg" width="960" height="540" [attr.alt]="'common.vapeCollectionImgAlt' | translate" />
+        </figure>
 
-      <section class="description-section">
-        <h2>{{ 'guides.primerVape.section1.title' | translate }}</h2>
-        <p class="description">
-          {{ 'guides.primerVape.section1.body' | translate }}
-        </p>
-        <ul class="article-list">
-          <li><strong>{{ 'guides.primerVape.section1.item1Label' | translate }}</strong> {{ 'guides.primerVape.section1.item1Text' | translate }}</li>
-          <li><strong>{{ 'guides.primerVape.section1.item2Label' | translate }}</strong> {{ 'guides.primerVape.section1.item2Text' | translate }}</li>
-        </ul>
-      </section>
+        <aside class="guide__aside">{{ 'guides.common.disclaimer' | translate }}</aside>
 
-      <section class="description-section">
-        <h2>{{ 'guides.primerVape.section2.title' | translate }}</h2>
-        <p class="description">
-          {{ 'guides.primerVape.section2.body' | translate }}
-        </p>
-        <ul class="article-list">
-          <li><strong>{{ 'guides.primerVape.section2.item1Label' | translate }}</strong> {{ 'guides.primerVape.section2.item1Text' | translate }}</li>
-          <li><strong>{{ 'guides.primerVape.section2.item2Label' | translate }}</strong> {{ 'guides.primerVape.section2.item2Text' | translate }}</li>
-        </ul>
-      </section>
+        <section class="guide__section">
+          <h2 class="dk-title">{{ 'guides.primerVape.section1.title' | translate }}</h2>
+          <p>{{ 'guides.primerVape.section1.body' | translate }}</p>
+          <ul>
+            <li><strong>{{ 'guides.primerVape.section1.item1Label' | translate }}</strong> {{ 'guides.primerVape.section1.item1Text' | translate }}</li>
+            <li><strong>{{ 'guides.primerVape.section1.item2Label' | translate }}</strong> {{ 'guides.primerVape.section1.item2Text' | translate }}</li>
+          </ul>
+        </section>
 
-      <section class="description-section">
-        <h2>{{ 'guides.primerVape.section3.title' | translate }}</h2>
-        <ul class="article-list">
-          <li><strong>{{ 'guides.primerVape.section3.item1Label' | translate }}</strong> {{ 'guides.primerVape.section3.item1Text' | translate }}</li>
-          <li><strong>{{ 'guides.primerVape.section3.item2Label' | translate }}</strong> {{ 'guides.primerVape.section3.item2Text' | translate }}</li>
-        </ul>
-      </section>
+        <section class="guide__section">
+          <h2 class="dk-title">{{ 'guides.primerVape.section2.title' | translate }}</h2>
+          <p>{{ 'guides.primerVape.section2.body' | translate }}</p>
+          <ul>
+            <li><strong>{{ 'guides.primerVape.section2.item1Label' | translate }}</strong> {{ 'guides.primerVape.section2.item1Text' | translate }}</li>
+            <li><strong>{{ 'guides.primerVape.section2.item2Label' | translate }}</strong> {{ 'guides.primerVape.section2.item2Text' | translate }}</li>
+          </ul>
+        </section>
 
-      <div class="table-scroll">
-        <table class="article-table">
-          <thead>
-            <tr>
-              <th>{{ 'guides.primerVape.table.header1' | translate }}</th>
-              <th>{{ 'guides.primerVape.table.header2' | translate }}</th>
-              <th>{{ 'guides.primerVape.table.header3' | translate }}</th>
-              <th>{{ 'guides.primerVape.table.header4' | translate }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{{ 'guides.primerVape.table.row1Col1' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row1Col2' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row1Col3' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row1Col4' | translate }}</td>
-            </tr>
-            <tr>
-              <td>{{ 'guides.primerVape.table.row2Col1' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row2Col2' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row2Col3' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row2Col4' | translate }}</td>
-            </tr>
-            <tr>
-              <td>{{ 'guides.primerVape.table.row3Col1' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row3Col2' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row3Col3' | translate }}</td>
-              <td>{{ 'guides.primerVape.table.row3Col4' | translate }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+        <section class="guide__section">
+          <h2 class="dk-title">{{ 'guides.primerVape.section3.title' | translate }}</h2>
+          <ul>
+            <li><strong>{{ 'guides.primerVape.section3.item1Label' | translate }}</strong> {{ 'guides.primerVape.section3.item1Text' | translate }}</li>
+            <li><strong>{{ 'guides.primerVape.section3.item2Label' | translate }}</strong> {{ 'guides.primerVape.section3.item2Text' | translate }}</li>
+          </ul>
+        </section>
 
-      <section class="description-section">
-        <h2>{{ 'guides.primerVape.section4.title' | translate }}</h2>
-        <ul class="article-list">
-          <li>{{ 'guides.primerVape.section4.item1' | translate }}</li>
-          <li>{{ 'guides.primerVape.section4.item2' | translate }}</li>
-          <li>{{ 'guides.primerVape.section4.item3' | translate }}</li>
-        </ul>
-      </section>
+        <!-- Scrolls sideways on phones; focusable so it can be scrolled with the keyboard. -->
+        <div class="guide__table-wrap" tabindex="0" role="region" [attr.aria-label]="'guides.list.tableLabel' | translate">
+          <table class="guide__table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'guides.primerVape.table.header1' | translate }}</th>
+                <th scope="col">{{ 'guides.primerVape.table.header2' | translate }}</th>
+                <th scope="col">{{ 'guides.primerVape.table.header3' | translate }}</th>
+                <th scope="col">{{ 'guides.primerVape.table.header4' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of [1, 2, 3]; track row) {
+                <tr>
+                  @for (col of [1, 2, 3, 4]; track col) {
+                    <td>{{ 'guides.primerVape.table.row' + row + 'Col' + col | translate }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
 
-      <p class="guide-disclaimer">{{ 'guides.common.disclaimer' | translate }}</p>
-    </article>
+        <section class="guide__section">
+          <h2 class="dk-title">{{ 'guides.primerVape.section4.title' | translate }}</h2>
+          <ul>
+            <li>{{ 'guides.primerVape.section4.item1' | translate }}</li>
+            <li>{{ 'guides.primerVape.section4.item2' | translate }}</li>
+            <li>{{ 'guides.primerVape.section4.item3' | translate }}</li>
+          </ul>
+        </section>
+
+        <app-guide-end></app-guide-end>
+      </article>
+    </main>
   </div>
   <app-site-footer></app-site-footer>
 </ion-content>
