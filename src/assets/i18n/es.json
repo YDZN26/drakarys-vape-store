@@ -16,38 +16,6 @@
     "noResults": "Sin resultados"
   },
   "catalog": {
-    "title": "Catálogo",
-    "filtersButton": "Filtros",
-    "activeFilterChips": {
-      "clearAll": "Limpiar todo"
-    },
-    "categoryList": {
-      "all": "Todos"
-    },
-    "emptyState": {
-      "title": "No pudimos encontrar ese producto",
-      "subtitle": "Intenta ajustar tu búsqueda o filtros, o explora una categoría a continuación.",
-      "clearFilters": "Limpiar filtros",
-      "browseCategories": "Explorar categorías:"
-    },
-    "filterPanel": {
-      "cancel": "Cancelar",
-      "title": "Filtros",
-      "reset": "Restablecer",
-      "priceLabel": "Precio: Bs. {{lower}} – Bs. {{upper}}",
-      "apply": "Aplicar Filtros"
-    },
-    "productGrid": {
-      "resultsFoundSingular": "{{count}} producto encontrado",
-      "resultsFoundPlural": "{{count}} productos encontrados",
-      "loadingMore": "Cargando más..."
-    },
-    "searchBar": {
-      "placeholder": "Buscar productos o marcas..."
-    },
-    "sortSelector": {
-      "placeholder": "Ordenar por"
-    },
     "puffs": "{{count}} puffs",
     "variants": {
       "flavors": {
@@ -163,12 +131,6 @@
       "outOfStock": "No disponible"
     },
     "addedToCartToast": "{{productName}} agregado al carrito"
-  },
-  "sort": {
-    "relevance": "Relevancia",
-    "priceLowToHigh": "Precio: Menor a Mayor",
-    "priceHighToLow": "Precio: Mayor a Menor",
-    "newest": "Más recientes"
   },
   "home": {
     "hero": {

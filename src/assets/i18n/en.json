@@ -16,38 +16,6 @@
     "noResults": "No results"
   },
   "catalog": {
-    "title": "Catalog",
-    "filtersButton": "Filters",
-    "activeFilterChips": {
-      "clearAll": "Clear All"
-    },
-    "categoryList": {
-      "all": "All"
-    },
-    "emptyState": {
-      "title": "We couldn't find that product",
-      "subtitle": "Try adjusting your search or filters, or browse a category below.",
-      "clearFilters": "Clear Filters",
-      "browseCategories": "Browse categories:"
-    },
-    "filterPanel": {
-      "cancel": "Cancel",
-      "title": "Filters",
-      "reset": "Reset",
-      "priceLabel": "Price: Bs. {{lower}} – Bs. {{upper}}",
-      "apply": "Apply Filters"
-    },
-    "productGrid": {
-      "resultsFoundSingular": "{{count}} product found",
-      "resultsFoundPlural": "{{count}} products found",
-      "loadingMore": "Loading more..."
-    },
-    "searchBar": {
-      "placeholder": "Search products or brands..."
-    },
-    "sortSelector": {
-      "placeholder": "Sort by"
-    },
     "puffs": "{{count}} puffs",
     "variants": {
       "flavors": {
@@ -163,12 +131,6 @@
       "outOfStock": "Unavailable"
     },
     "addedToCartToast": "{{productName}} added to cart"
-  },
-  "sort": {
-    "relevance": "Relevance",
-    "priceLowToHigh": "Price: Low to High",
-    "priceHighToLow": "Price: High to Low",
-    "newest": "Newest"
   },
   "home": {
     "hero": {
