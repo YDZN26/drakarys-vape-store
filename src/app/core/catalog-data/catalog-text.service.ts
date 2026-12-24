@@ -1,0 +1,53 @@
+import { Injectable, inject } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { localizedProductName } from '../i18n/product-glossary';
+import { Product } from '../models/product.model';
+import { LanguageService } from '../services/language.service';
+import { splitName } from './model-grouping';
+import { ModelView } from './model-view';
+
+/** "6.000" in Spanish, "6,000" in English. */
+export function formatCount(value: number, lang: string): string {
+  return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '.');
+}
+
+/**
+ * Short texts of a model for cards, suggestions and results, in the current language.
+ * Templates call these methods: they read the language signal, so OnPush views update
+ * when EN / ES changes.
+ */
+@Injectable({ providedIn: 'root' })
+export class CatalogTextService {
+  private readonly translate = inject(TranslateService);
+  private readonly language = inject(LanguageService);
+
+  /** "6.000 puffs". */
+  puffs(model: ModelView): string | null {
+    return model.duration ? this.translate.instant('catalog.puffs', { count: formatCount(model.duration, this.language.lang()) }) : null;
+  }
+
+  /** "3 sabores", "1 color", "4 opciones"; null for a model without variants. */
+  variants(model: ModelView): string | null {
+    if (!model.variantCount) return null;
+    const amount = model.variantCount === 1 ? 'one' : 'many';
+    return this.translate.instant(`catalog.variants.${model.variantWord}.${amount}`, { count: model.variantCount });
+  }
+
+  /** "6.000 puffs, 3 sabores". */
+  info(model: ModelView): string {
+    this.language.lang();
+    return [this.puffs(model), this.variants(model)].filter(Boolean).join(', ');
+  }
+
+  /** The variant part of a product name, in the current language ("Strawberry"). */
+  variantName(product: Product): string | null {
+    return splitName(localizedProductName(product.name, this.language.lang())).variant;
+  }
+
+  /** "Grape Ice, Grape y 3 más": the flavors a search matched. */
+  matched(products: readonly Product[]): string {
+    const names = products.map(p => this.variantName(p)).filter((n): n is string => !!n);
+    const shown = names.slice(0, 2).join(', ');
+    return names.length > 2 ? this.translate.instant('search.andMore', { list: shown, count: names.length - 2 }) : shown;
+  }
+}

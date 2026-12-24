@@ -47,6 +47,21 @@
     },
     "sortSelector": {
       "placeholder": "Sort by"
+    },
+    "puffs": "{{count}} puffs",
+    "variants": {
+      "flavors": {
+        "one": "{{count}} flavor",
+        "many": "{{count}} flavors"
+      },
+      "colors": {
+        "one": "{{count}} color",
+        "many": "{{count}} colors"
+      },
+      "options": {
+        "one": "{{count}} option",
+        "many": "{{count}} options"
+      }
     }
   },
   "cart": {
@@ -266,7 +281,12 @@
     "errorText": "Check your internet connection and try again.",
     "retry": "Try again",
     "panelLoading": "Opening search…",
-    "panelErrorTitle": "We couldn't open search"
+    "panelErrorTitle": "We couldn't open search",
+    "similar": "No exact matches; these are similar.",
+    "soldOutBadge": "Sold out for now",
+    "soldOutText": "“{{term}}” is sold out for now. Ask us on WhatsApp when it comes back.",
+    "seeAll": "See all {{count}} results",
+    "andMore": "{{list}} and {{count}} more"
   },
   "header": {
     "back": "Back",

@@ -31,8 +31,9 @@
       </button>
     </form>
 
+
     <div class="search-results" aria-live="polite">
-      @switch (state().kind) {
+      @switch (view().kind) {
         @case ('idle') {
           <div class="search-idle">
             <span class="search-idle__label">{{ 'search.tryWith' | translate }}</span>
@@ -45,31 +46,51 @@
           <p class="search-message">{{ 'search.loading' | translate }}</p>
         }
         @case ('results') {
-          @if (state(); as s) {
+          @if (view(); as s) {
             @if (s.kind === 'results') {
+              @if (s.similar) {
+                <p class="search-notice">{{ 'search.similar' | translate }}</p>
+              }
+              @if (s.soldOut) {
+                <p class="search-notice search-notice--sold-out">{{ 'search.soldOutText' | translate: { term: s.term } }}</p>
+              }
               <ul class="search-list">
-                @for (product of s.products; track product.id) {
+                @for (hit of s.hits; track hit.model.key) {
                   <li>
-                    <a class="search-item" [href]="'/product/' + product.id" (click)="open(product, $event)">
-                      @if (product.imageUrl) {
-                        <img class="search-item__img" [src]="product.imageUrl" alt="" loading="lazy" />
+                    <a class="search-item" [href]="'/product/' + hit.productId" (click)="open(hit, $event)">
+                      @if (hit.model.photo) {
+                        <img class="search-item__img" [src]="hit.model.photo" alt="" loading="lazy" />
                       } @else {
-                        <span class="search-item__no-photo" aria-hidden="true">{{ initials(product) }}</span>
+                        <span class="search-item__no-photo" aria-hidden="true">{{ initials(hit.model.name) }}</span>
                       }
-                      <span class="search-item__name">{{ product.name | productName }}</span>
-                      <app-price class="search-item__price" [amount]="product.price"></app-price>
+                      <span class="search-item__text">
+                        <span class="search-item__name">{{ hit.model.name | productName }}</span>
+                        @if (line(hit); as info) {
+                          <span class="search-item__info">{{ info }}</span>
+                        }
+                        @if (s.soldOut) {
+                          <span class="search-item__badge">{{ 'search.soldOutBadge' | translate }}</span>
+                        }
+                      </span>
+                      <app-price class="search-item__price" [amount]="hit.model.price" [from]="hit.model.from" [was]="hit.model.was"></app-price>
                     </a>
                   </li>
                 }
               </ul>
-              <a class="search-all" [href]="resultsUrl(s.term)" (click)="seeResults($event)">
-                {{ 'search.seeResults' | translate }}
-              </a>
+              @if (s.soldOut) {
+                <div class="search-none search-none--compact">
+                  <button type="button" class="dk-btn" (click)="askOnWhatsApp(s.term)">{{ 'search.askWhatsApp' | translate }}</button>
+                </div>
+              } @else {
+                <a class="search-all" [href]="resultsUrl(s.term)" (click)="seeResults($event)">
+                  {{ 'search.seeAll' | translate: { count: s.total } }}
+                </a>
+              }
             }
           }
         }
         @case ('empty') {
-          @if (state(); as s) {
+          @if (view(); as s) {
             @if (s.kind === 'empty') {
               <div class="search-none">
                 <h2 class="dk-title">{{ 'search.notFoundTitle' | translate }}</h2>

@@ -1,27 +1,40 @@
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
-import { ProductService } from '../../catalog/services/product.service';
+import { BehaviorSubject } from 'rxjs';
+import { CatalogStatus, CatalogStore } from '../catalog-data/catalog-store.service';
+import { groupByModel } from '../catalog-data/model-grouping';
+import { buildModelViews } from '../catalog-data/model-view';
 import { LanguageService, SupportedLang } from '../services/language.service';
 import { Product } from '../models/product.model';
 import { SearchPanelComponent, cleanForWhatsApp } from './search-panel.component';
 import { SearchPanelService } from './search-panel.service';
 
-function product(id: number, name: string, price = 185): Product {
+function product(id: number, name: string, price = 185, stock = 5): Product {
   return {
-    id, name, price,
-    categoryId: 23, description: null, stock: 5, isActive: true,
+    id, name, price, stock,
+    categoryId: 23, description: null, isActive: true,
     imageUrl: null, images: [], flavor: null, nicotineMg: null, productType: null, featured: false,
   };
 }
+
+const CATALOG = [
+  product(36, 'Batería Life Pod Eco II'),
+  product(1, 'Gippro 600 Puffs (Grape)', 45),
+  product(2, 'Gippro 600 Puffs (Grape Ice)', 45),
+  product(3, 'Gippro 600 Puffs (Mint)', 45),
+  ...[10, 11, 12, 13, 14, 15].map(id => product(id, `Modelo ${id} (Grape)`, 100)),
+  product(20, 'Colgantes', 15, 0),
+];
 
 describe('SearchPanelComponent', () => {
   let fixture: ComponentFixture<SearchPanelComponent>;
   let panel: SearchPanelService;
   const lang = signal<SupportedLang>('es');
-  let search: jasmine.Spy<(term: string, limit: number) => Observable<Product[]>>;
+  const status = signal<CatalogStatus>('ready');
+  const products = signal<Product[]>(CATALOG);
+  let store: { status: typeof status; models: ReturnType<typeof computed>; ensureFresh: jasmine.Spy; retry: jasmine.Spy };
   let desktop: boolean;
 
   const el = (): HTMLElement => fixture.nativeElement;
@@ -31,6 +44,7 @@ describe('SearchPanelComponent', () => {
     input.dispatchEvent(new Event('input'));
   };
   const render = () => fixture.detectChanges();
+  const names = () => Array.from(el().querySelectorAll('.search-item__name')).map(n => n.textContent?.trim());
 
   beforeEach(() => {
     desktop = true;
@@ -41,12 +55,19 @@ describe('SearchPanelComponent', () => {
     spyOn(window.history, 'back').and.stub();
 
     lang.set('es');
-    search = jasmine.createSpy('searchSuggestions').and.returnValue(of([]));
+    status.set('ready');
+    products.set(CATALOG);
+    store = {
+      status,
+      models: computed(() => buildModelViews(groupByModel(products()), { prices: null, kits: [] }, products())),
+      ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
+      retry: jasmine.createSpy('retry').and.resolveTo(),
+    };
     TestBed.configureTestingModule({
       imports: [SearchPanelComponent, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
-        { provide: ProductService, useValue: { searchSuggestions: search } },
+        { provide: CatalogStore, useValue: store },
         { provide: LanguageService, useValue: { currentLang$: new BehaviorSubject<SupportedLang>('es'), lang } },
       ],
     });
@@ -54,12 +75,16 @@ describe('SearchPanelComponent', () => {
     translate.setTranslation('es', {
       search: {
         chips: ['Uva', 'Menta', 'Life Pod', 'Smok'],
-        seeResults: 'Ver resultados',
+        seeAll: 'Ver los {{count}} resultados',
         notFoundTitle: 'Producto no encontrado',
         errorTitle: 'No pudimos buscar',
         retry: 'Reintentar',
         tryWith: 'Prueba con',
+        similar: 'No hay coincidencias exactas; estos son parecidos.',
+        soldOutBadge: 'Agotado por ahora',
+        andMore: '{{list}} y {{count}} más',
       },
+      catalog: { variants: { flavors: { one: '{{count}} sabor', many: '{{count}} sabores' } } },
     });
     translate.use('es');
 
@@ -72,116 +97,117 @@ describe('SearchPanelComponent', () => {
     expect(el().querySelector('.search-panel')).toBeNull();
   });
 
-  it('opens empty, with the four "Prueba con" chips', fakeAsync(() => {
+  it('opens empty, with the four "Prueba con" chips, and reads old data again', fakeAsync(() => {
     panel.open();
     render();
     tick();
     const chips = Array.from(el().querySelectorAll('.search-idle .dk-chip')).map(c => c.textContent?.trim());
     expect(chips).toEqual(['Uva', 'Menta', 'Life Pod', 'Smok']);
+    expect(store.ensureFresh).toHaveBeenCalled();
   }));
 
-  it('with EN chosen, suggestions show the English name, and EN / ES switches it without searching again', () => {
-    search.and.returnValue(of([product(36, 'Batería Life Pod Eco II')]));
-    lang.set('en');
+  it('groups suggestions by model, shows the matched flavors and opens that flavor', () => {
+    const navigate = spyOn(panel, 'navigateTo').and.resolveTo(true);
+    panel.open();
+    render();
+    typeText('grape');
+    render();
+    expect(names()[0]).toBe('Gippro 600 Puffs');
+    expect(el().querySelector('.search-item__info')?.textContent?.trim()).toBe('Grape, Grape Ice');
+    (el().querySelector('.search-item') as HTMLAnchorElement).dispatchEvent(new MouseEvent('click', { button: 0, cancelable: true }));
+    expect(navigate).toHaveBeenCalledWith('/product/1');
+  });
+
+  it('a chip searches right away; "uva" finds "Grape" (both languages)', () => {
     panel.open();
     render();
     (el().querySelector('.search-idle .dk-chip') as HTMLButtonElement).click();
     render();
-    const name = () => el().querySelector('.search-item__name')?.textContent?.trim();
-    expect(name()).toBe('Life Pod Eco II Battery');
-    lang.set('es');
-    render();
-    expect(name()).toBe('Batería Life Pod Eco II');
-    expect(search).toHaveBeenCalledTimes(1);
+    expect(names().length).toBe(5);
   });
 
-  it('a chip searches right away', () => {
-    search.and.returnValue(of([product(1, 'Gippro 600 Puffs (Grape)', 45)]));
+  it('shows 5 suggestions on a computer and 4 on a phone, and "Ver los N resultados"', () => {
     panel.open();
     render();
-    (el().querySelector('.search-idle .dk-chip') as HTMLButtonElement).click();
+    typeText('grape');
     render();
-    expect(search).toHaveBeenCalledWith('Uva', 5);
-    expect(el().querySelectorAll('.search-item').length).toBe(1);
-  });
-
-  it('asks for 5 suggestions on a computer and 4 on a phone', fakeAsync(() => {
-    panel.open();
-    render();
-    typeText('uva');
-    tick(250);
-    expect(search).toHaveBeenCalledWith('uva', 5);
-
+    expect(names().length).toBe(5);
+    expect(el().querySelector('.search-all')?.textContent?.trim()).toBe('Ver los 7 resultados');
     desktop = false;
-    typeText('menta');
-    tick(250);
-    expect(search).toHaveBeenCalledWith('menta', 4);
-  }));
+    typeText('grape ');
+    render();
+    expect(names().length).toBe(4);
+  });
 
-  it('a slow answer for an older text never replaces the current one', fakeAsync(() => {
-    const slow = new Subject<Product[]>();
-    const fast = new Subject<Product[]>();
-    search.and.callFake((term: string) => (term === 'uva' ? slow : fast));
+  it('with EN chosen, suggestions show the English name, and EN / ES switches it', () => {
     panel.open();
     render();
-
-    typeText('uva');
-    tick(250);
-    typeText('menta');
-    tick(250);
-    fast.next([product(2, 'Cartucho Life Pod Eco II 10000 Puffs (Miami Mint)')]);
-    slow.next([product(1, 'Gippro 600 Puffs (Grape)')]); // arrives late
+    typeText('battery');
     render();
+    expect(names()).toEqual(['Batería Life Pod Eco II']);
+    lang.set('en');
+    render();
+    expect(names()).toEqual(['Life Pod Eco II Battery']);
+  });
 
-    const names = Array.from(el().querySelectorAll('.search-item__name')).map(n => n.textContent);
-    expect(names).toEqual(['Cartucho Life Pod Eco II 10000 Puffs (Miami Mint)']);
-  }));
-
-  it('links to /catalog?search= for all results', fakeAsync(() => {
-    search.and.returnValue(of([product(1, 'Gippro 600 Puffs (Grape)')]));
+  it('links to /catalog?search= for all results', () => {
     const navigate = spyOn(panel, 'navigateTo').and.resolveTo(true);
     panel.open();
     render();
     typeText('uva ice');
-    tick(250);
     render();
-
     const link = el().querySelector('.search-all') as HTMLAnchorElement;
     expect(link.getAttribute('href')).toBe('/catalog?search=uva%20ice');
     link.dispatchEvent(new MouseEvent('click', { button: 0, cancelable: true }));
     expect(navigate).toHaveBeenCalledWith('/catalog?search=uva%20ice');
-  }));
+  });
 
-  it('without results shows "Producto no encontrado" and asks on WhatsApp in Spanish', fakeAsync(() => {
+  it('only sold-out models: "Agotado por ahora" and WhatsApp, not "Producto no encontrado"', () => {
+    panel.open();
+    render();
+    typeText('colgantes');
+    render();
+    expect(names()).toEqual(['Colgantes']);
+    expect(el().querySelector('.search-item__badge')?.textContent).toContain('Agotado por ahora');
+    expect(el().textContent).not.toContain('Producto no encontrado');
+    expect(el().querySelector('.search-none--compact button')).not.toBeNull();
+  });
+
+  it('a typo with no exact match shows similar ones, and says so', () => {
+    panel.open();
+    render();
+    typeText('graape');
+    render();
+    expect(el().querySelector('.search-notice')?.textContent).toContain('parecidos');
+    expect(names().length).toBeGreaterThan(0);
+  });
+
+  it('without results shows "Producto no encontrado" and asks on WhatsApp in Spanish', () => {
     const open = spyOn(window, 'open');
     panel.open();
     render();
     typeText('iqos *raro*');
-    tick(250);
     render();
-
     expect(el().querySelector('.search-none h2')?.textContent).toContain('Producto no encontrado');
     (el().querySelector('.search-none button') as HTMLButtonElement).click();
     const url = open.calls.mostRecent().args[0] as string;
     expect(decodeURIComponent(url.split('?text=')[1])).toBe('Hola Drakarys, ¿tienen iqos raro?');
-  }));
+  });
 
-  it('a connection error shows "Reintentar", not "Producto no encontrado"', fakeAsync(() => {
-    search.and.returnValue(throwError(() => new Error('Failed to fetch')));
+  it('a catalog that cannot be read shows "Reintentar", not "Producto no encontrado"', () => {
+    status.set('error');
     panel.open();
     render();
     typeText('uva');
-    tick(250);
     render();
-
     expect(el().querySelector('.search-none h2')?.textContent).toContain('No pudimos buscar');
     expect(el().textContent).not.toContain('Producto no encontrado');
-
-    search.and.returnValue(of([product(1, 'Gippro 600 Puffs (Grape)')]));
     (el().querySelector('.search-none button') as HTMLButtonElement).click();
+    expect(store.retry).toHaveBeenCalled();
+    status.set('ready');
     render();
-    expect(el().querySelectorAll('.search-item').length).toBe(1);
-  }));
+    expect(names().length).toBeGreaterThan(0);
+  });
 
   it('closes with Escape, with X and with a tap outside', () => {
     for (const close of [

@@ -47,6 +47,21 @@
     },
     "sortSelector": {
       "placeholder": "Ordenar por"
+    },
+    "puffs": "{{count}} puffs",
+    "variants": {
+      "flavors": {
+        "one": "{{count}} sabor",
+        "many": "{{count}} sabores"
+      },
+      "colors": {
+        "one": "{{count}} color",
+        "many": "{{count}} colores"
+      },
+      "options": {
+        "one": "{{count}} opción",
+        "many": "{{count}} opciones"
+      }
     }
   },
   "cart": {
@@ -266,7 +281,12 @@
     "errorText": "Revisa tu conexión a internet e inténtalo de nuevo.",
     "retry": "Reintentar",
     "panelLoading": "Abriendo el buscador…",
-    "panelErrorTitle": "No pudimos abrir el buscador"
+    "panelErrorTitle": "No pudimos abrir el buscador",
+    "similar": "No hay coincidencias exactas; estos son parecidos.",
+    "soldOutBadge": "Agotado por ahora",
+    "soldOutText": "“{{term}}” está agotado por ahora. Pregúntanos por WhatsApp cuándo vuelve.",
+    "seeAll": "Ver los {{count}} resultados",
+    "andMore": "{{list}} y {{count}} más"
   },
   "header": {
     "back": "Volver",
