@@ -48,6 +48,13 @@ function createMockClient(response: { data: any; error: any }) {
   return { supabaseClient, builder };
 }
 
+/** One search word: the filter must offer every expected form (more forms may be added by the glossary). */
+function expectAlternatives(builder: { or: jasmine.Spy }, forms: string[]): void {
+  const filter: string = builder.or.calls.mostRecent().args[0];
+  expect(filter.startsWith('and(or(')).toBeTrue();
+  forms.forEach(form => expect(filter).toContain(`nombre.ilike."%${form}%"`));
+}
+
 describe('ProductService', () => {
   let service: ProductService;
 
@@ -172,9 +179,7 @@ describe('ProductService', () => {
 
     await firstValueFrom(scopedService.getProducts({ searchTerm: 'fresa' }, SortOption.Relevance, 0));
 
-    expect(builder.or).toHaveBeenCalledWith(
-      'and(or(nombre.ilike."%fresa%",nombre.ilike."%strawberry%"))'
-    );
+    expectAlternatives(builder, ['fresa', 'strawberry']);
   });
 
   it('getProducts includes the English synonym when searching a Spanish color', async () => {
@@ -186,9 +191,7 @@ describe('ProductService', () => {
 
     await firstValueFrom(scopedService.getProducts({ searchTerm: 'negro' }, SortOption.Relevance, 0));
 
-    expect(builder.or).toHaveBeenCalledWith(
-      'and(or(nombre.ilike."%negro%",nombre.ilike."%black%"))'
-    );
+    expectAlternatives(builder, ['negro', 'black']);
   });
 
   it('getProducts includes "fruit" as an alternative when searching "fruta"', async () => {
@@ -200,9 +203,7 @@ describe('ProductService', () => {
 
     await firstValueFrom(scopedService.getProducts({ searchTerm: 'fruta' }, SortOption.Relevance, 0));
 
-    expect(builder.or).toHaveBeenCalledWith(
-      'and(or(nombre.ilike."%fruta%",nombre.ilike."%fruit%"))'
-    );
+    expectAlternatives(builder, ['fruta', 'fruit']);
   });
 
   it('getProducts includes "salt" as an alternative when searching "sal" (nicotine salt lines)', async () => {
@@ -214,9 +215,7 @@ describe('ProductService', () => {
 
     await firstValueFrom(scopedService.getProducts({ searchTerm: 'sal' }, SortOption.Relevance, 0));
 
-    expect(builder.or).toHaveBeenCalledWith(
-      'and(or(nombre.ilike."%sal%",nombre.ilike."%salt%"))'
-    );
+    expectAlternatives(builder, ['sal', 'salt']);
   });
 
   it('getProducts includes "passion" as an alternative when searching "maracuya"', async () => {
@@ -228,9 +227,7 @@ describe('ProductService', () => {
 
     await firstValueFrom(scopedService.getProducts({ searchTerm: 'maracuya' }, SortOption.Relevance, 0));
 
-    expect(builder.or).toHaveBeenCalledWith(
-      'and(or(nombre.ilike."%maracuya%",nombre.ilike."%passion%"))'
-    );
+    expectAlternatives(builder, ['maracuya', 'passion']);
   });
 
   it('getProducts includes both "mint" and "menthol" as alternatives when searching "menta"', async () => {
@@ -242,9 +239,7 @@ describe('ProductService', () => {
 
     await firstValueFrom(scopedService.getProducts({ searchTerm: 'menta' }, SortOption.Relevance, 0));
 
-    expect(builder.or).toHaveBeenCalledWith(
-      'and(or(nombre.ilike."%menta%",nombre.ilike."%mint%",nombre.ilike."%menthol%"))'
-    );
+    expectAlternatives(builder, ['menta', 'mint', 'menthol']);
   });
 
   it('getProducts includes "ii" as an alternative when searching "eco 2", and finds "Life Pod Eco II"', async () => {

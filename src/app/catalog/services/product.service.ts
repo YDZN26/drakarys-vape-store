@@ -6,7 +6,7 @@ import { mapToProduct } from '../../core/models/product.mapper';
 import { ProductFilters } from '../../core/models/product-filters.model';
 import { SortOption } from '../../core/models/sort-option.model';
 import { SupabaseService } from '../../core/supabase/supabase.service';
-import { FLAVOR_SYNONYMS } from '../../core/constants/flavor-synonyms';
+import { searchAlternatives, searchPhrases } from '../../core/i18n/product-glossary';
 
 const PRODUCT_COLUMNS =
   'producto_id, nombre, descripcion, precio, stock, estado, imagen, images, flavor, nicotine_mg, product_type, featured, categoria_id';
@@ -43,13 +43,6 @@ function getNumeralAlternatives(token: string): string[] {
   return [];
 }
 
-function normalizeForSynonymLookup(word: string): string {
-  return word
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
-}
-
 // PostgREST's embedded filter syntax (used inside .or()) treats `,`, `.`,
 // `:` and `()` as structural characters. Wrapping the value in double quotes
 // preserves it as a literal, the same escaping @supabase/postgrest-js itself
@@ -59,25 +52,35 @@ function escapePostgrestLiteral(value: string): string {
   return `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+function ilike(value: string): string {
+  return `nombre.ilike.${escapePostgrestLiteral(`%${value}%`)}`;
+}
+
+function anyOf(conditions: string[]): string {
+  return conditions.length > 1 ? `or(${conditions.join(',')})` : conditions[0];
+}
+
+// One word: the word itself or any of its forms in the other language (from the
+// product glossary, spec 09 4.9), its "10k" expansion and its roman/arabic numeral.
+function wordCondition(rawWord: string): string {
+  const expanded = expandNumericAbbreviation(rawWord);
+  const alternatives = [expanded, ...searchAlternatives(expanded), ...getNumeralAlternatives(expanded)];
+  return anyOf([...new Set(alternatives)].map(ilike));
+}
+
 // Builds a PostgREST filter string equivalent to:
-//   nombre ILIKE '%word1%' (OR its synonyms) AND nombre ILIKE '%word2%' (OR its synonyms) AND ...
-// so that words can appear anywhere in the name, in any order, and each word
-// (or any of its Spanish/English synonyms) satisfies its own AND-ed clause.
+//   nombre ILIKE '%word1%' (OR its translations) AND nombre ILIKE '%word2%' (OR ...) AND ...
+// so that words can appear anywhere in the name, in any order. A phrase the glossary
+// knows ("mango passion") also finds its translation ("Maracumango"), while its words
+// still work on their own ("Passion Mango Frost").
 function buildNameSearchFilter(searchTerm: string): string | null {
   const words = searchTerm.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return null;
 
-  const andGroups = words.map(rawWord => {
-    const expanded = expandNumericAbbreviation(rawWord);
-    const synonyms = FLAVOR_SYNONYMS[normalizeForSynonymLookup(expanded)] ?? [];
-    const numeralAlternatives = getNumeralAlternatives(expanded);
-    const alternatives = [expanded, ...synonyms, ...numeralAlternatives];
-
-    const conditions = alternatives.map(
-      alt => `nombre.ilike.${escapePostgrestLiteral(`%${alt}%`)}`
-    );
-
-    return conditions.length > 1 ? `or(${conditions.join(',')})` : conditions[0];
+  const andGroups = searchPhrases(words).map(phrase => {
+    if (phrase.length === 1) return wordCondition(phrase[0]);
+    const together = `and(${phrase.map(wordCondition).join(',')})`;
+    return anyOf([together, ...searchAlternatives(phrase.join(' ')).map(ilike)]);
   });
 
   return `and(${andGroups.join(',')})`;
