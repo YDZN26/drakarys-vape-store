@@ -66,7 +66,7 @@ export function lifePodColumns(models: readonly ModelView[], priceItems: PriceIt
         { productId: batteryProduct.id, listPrice: batteryProduct.price, quantity: 1 },
         { productId: cartridgeProduct.id, listPrice: cartridgeProduct.price, quantity: 1 },
       ]);
-      starts.push({ total: pricing.total, kit: pricing.kits.length > 0 });
+      starts.push({ total: pricing.total, kit: pricing.kits.some(k => k.type === 'kit') });
     }
     const kitModel = line.starterKit ? modelByName(models, line.starterKit) : null;
     if (kitModel?.available) starts.push({ total: kitModel.price, kit: true });

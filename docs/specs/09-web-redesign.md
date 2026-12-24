@@ -74,8 +74,15 @@ Life Pod SK no lleva los puffs en el nombre: aparece en el catálogo, pero no en
 Un único servicio calcula los precios para tarjetas, producto, promociones y carrito. Ninguna pantalla calcula por su cuenta.
 
 - **Precio rebajado:** `porcentaje` es `round(precio × (1 − valor/100), 2)`; `fijo` es `valor`. Si hay varios, vale el más barato.
+  - Desde la Spec 25 de la app, `promocion.modo` y `valor` son el **descuento general** y pueden ser nulos. Cada fila de `promocion_producto` puede tener su propio `modo` y `valor`, que manda sobre el general. Sin propio ni general, ese producto no tiene descuento.
 - **Kit:** se arma cuando el carrito cubre la cantidad de cada grupo. Se repite mientras alcancen los productos.
-- Un mismo producto no usa dos promociones. Entre kit y precio rebajado gana lo más barato para el cliente.
+- **Combo** (Spec 25 de la app): grupos como el kit, pero sin precio final fijo. `promocion.modo` dice cómo baja:
+  - `monto`: Bs. menos al total del combo;
+  - `porcentaje`: % menos al total;
+  - `producto`: bajan los grupos que tienen `modo` y `valor` en `promocion_grupo`; los demás quedan a precio normal.
+  - El combo se calcula sobre los **precios normales** y solo se arma si queda más barato que los precios rebajados de esas unidades.
+- Un mismo producto no usa dos promociones y nada se suma. Kits y combos compiten en la misma regla: se arma el que más ahorra, mientras alguno ahorre. Entre kit o combo y precio rebajado gana lo más barato para el cliente.
+- Un tipo o un modo que la web no conoce se ignora: no rompe la página ni inventa un precio.
 - La base solo entrega las promociones vigentes. Se vuelven a leer al abrir el carrito y justo antes de enviar el pedido. Si una venció, se avisa y se actualiza el total.
 - Las horas de la base están en UTC. "Hasta el…" se muestra en hora de Bolivia (UTC−4).
 
@@ -92,6 +99,18 @@ Un único servicio calcula los precios para tarjetas, producto, promociones y ca
 | 1 Kit Life Pod Eco III sellado | Bs. 405 |
 
 Los importes salen de los precios del 23 dic 2026. Daniel confirma los mismos casos en la app antes de cerrar la fase 2.
+
+Casos que se suman con la Spec 25 de la app (precios del 24 dic 2026):
+
+| Carrito | Total esperado |
+|---|---|
+| 1 Life Pod One (precio propio) | Bs. 290 |
+| 1 Life Pod SK (precio propio) | Bs. 175 |
+| 1 Smok Morfbar Touch 20000 (precio propio) | Bs. 150 |
+| 1 Maxbar Jupiter 20000 (descuento general) | Bs. 199 |
+| 1 Smok Nord 50W Kit + 1 Sale Vaplucky 5ml (combo Bs. 60 menos) | Bs. 390 |
+| 2 Smok Nord 50W Kit + 1 Sale Vaplucky 5ml | Bs. 815 |
+| 2 Smok Nord 50W Kit + 2 Sale Vaplucky 5ml | Bs. 780 |
 
 ### 4.6 Buscador
 - Lupa en el encabezado. Abre un panel sobre la página, sin cambiar de dirección.
@@ -116,7 +135,7 @@ Los importes salen de los precios del 23 dic 2026. Daniel confirma los mismos ca
 *Entrega:* Recojo en la tienda
 ```
 - **Producto:** nombre exacto de la app, con la variante entre paréntesis como está en la app. El importe es el total de la línea (cantidad × precio cobrado). Un producto rebajado muestra su precio rebajado, sin línea de descuento aparte.
-- **Descuentos:** una línea por kit, con el nombre de la promoción en la app. Si el mismo kit se repite, se suma en una línea: `*Descuento Life Pod Eco II Kit (x2):* Bs. 70`.
+- **Descuentos:** una línea por kit o combo, con el nombre de la promoción en la app. Si el mismo kit se repite, se suma en una línea: `*Descuento Life Pod Eco II Kit (x2):* Bs. 70`.
 - **Importes:** sin decimales, salvo que tengan centavos (`Bs. 20,50`).
 - **Nombre:** opcional, hasta 40 caracteres. Si queda vacío, la línea no aparece y el pedido se envía igual.
 - **Entrega:** "Recojo en la tienda" (marcado al inicio) o "Entrega por delivery" (en inglés "Delivery"). Con delivery aparece "Zona o dirección", opcional, hasta 120 caracteres, y el aviso "El costo del delivery te lo confirmamos por WhatsApp". En el mensaje: `Por delivery, Zona Garcilazo`. El costo del delivery no va en el mensaje.

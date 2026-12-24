@@ -63,6 +63,7 @@ export function pricingOf(products: readonly Product[], promotions: readonly Pro
   return {
     prices: new Map(products.map(p => [p.id, basePriceOf(p.id, p.price, promotions, now)])),
     kits: promotions.filter(p => p.kind === 'kit' && !hasEnded(p, now)).sort((a, b) => a.id - b.id),
+    combos: promotions.filter(p => p.kind === 'combo' && !hasEnded(p, now)).sort((a, b) => a.id - b.id),
     promotions: [...promotions],
   };
 }

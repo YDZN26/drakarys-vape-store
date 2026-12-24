@@ -77,6 +77,8 @@ export interface ModelPricing {
   /** null when the promotions could not be read: list prices, no promotions, no kits. */
   prices: Map<number, BasePrice> | null;
   kits: Promotion[];
+  /** Combos in force (spec 09, 4.5). */
+  combos?: Promotion[];
   /** Every promotion read (end dates, pricing a selection). */
   promotions?: Promotion[];
 }

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, defer, from } from 'rxjs';
 import { SupabaseService } from '../supabase/supabase.service';
-import { Promotion, PromotionGroup } from './promotion.model';
+import { Discount, Promotion, PromotionGroup, PromotionMode } from './promotion.model';
 
 /** Database times have no time zone and are UTC (spec 09, 4.5). */
 export function parseUtc(value: string | null | undefined): Date | null {
@@ -29,20 +29,49 @@ interface GroupRow {
   nombre: string;
   cantidad: number;
   orden: number;
+  /** Combos in "producto" mode: the group that goes down. */
+  modo?: string | null;
+  valor?: number | string | null;
 }
 
 interface ProductRow {
   promocion_id: number;
   grupo_id: number | null;
   producto_id: number;
+  /** Price promotions: this product's own discount (wins over the general one). */
+  modo?: string | null;
+  valor?: number | string | null;
 }
 
 const toNumber = (value: number | string | null): number | null =>
   value === null || value === undefined || value === '' ? null : Number(value);
 
-/** Builds the promotions from the three tables. Order of the rows does not matter. */
+const KINDS: Record<string, Promotion['kind']> = { kit: 'kit', precio: 'price', combo: 'combo' };
+const MODES: Record<string, PromotionMode> = { fijo: 'fixed', porcentaje: 'percent', monto: 'amount', producto: 'product' };
+
+/** The mode of a promotion, only when it is one its type uses; otherwise null (never guessed). */
+function modeOf(kind: Promotion['kind'], modo: string | null): PromotionMode | null {
+  const mode = modo ? MODES[modo] ?? null : null;
+  if (kind === 'price') return mode === 'fixed' || mode === 'percent' ? mode : null;
+  if (kind === 'combo') return mode === 'amount' || mode === 'percent' || mode === 'product' ? mode : null;
+  return null;
+}
+
+/** modo and valor of a group or product row: a valid discount, or null. */
+function discountOfRow(row: { modo?: string | null; valor?: number | string | null }): Discount | null {
+  const value = toNumber(row.valor ?? null);
+  const mode = row.modo === 'fijo' ? 'fixed' : row.modo === 'porcentaje' ? 'percent' : null;
+  if (!mode || value === null || !(value > 0) || (mode === 'percent' && value >= 100)) return null;
+  return { mode, value };
+}
+
+/**
+ * Builds the promotions from the three tables. Order of the rows does not matter.
+ * A type the web does not know is left out, so it never changes a price.
+ */
 export function buildPromotions(rows: PromotionRow[], groups: GroupRow[], products: ProductRow[]): Promotion[] {
   return rows
+    .filter(row => Object.prototype.hasOwnProperty.call(KINDS, row.tipo))
     .map((row): Promotion => {
       const own = products.filter(p => p.promocion_id === row.promocion_id);
       const promotionGroups: PromotionGroup[] = groups
@@ -54,20 +83,28 @@ export function buildPromotions(rows: PromotionRow[], groups: GroupRow[], produc
           quantity: g.cantidad,
           order: g.orden,
           productIds: own.filter(p => p.grupo_id === g.grupo_id).map(p => p.producto_id).sort((a, b) => a - b),
+          discount: discountOfRow(g),
         }));
-      const kind = row.tipo === 'kit' ? 'kit' : 'price';
+      const kind = KINDS[row.tipo];
+      const loose = own.filter(p => p.grupo_id === null || p.grupo_id === undefined);
+      const productDiscounts: Record<number, Discount> = {};
+      for (const p of loose) {
+        const discount = discountOfRow(p);
+        if (discount) productDiscounts[p.producto_id] = discount;
+      }
       return {
         id: row.promocion_id,
         name: row.nombre,
         kind,
         kitPrice: toNumber(row.precio_kit),
-        mode: row.modo === 'porcentaje' ? 'percent' : row.modo === 'fijo' ? 'fixed' : null,
+        mode: modeOf(kind, row.modo),
         value: toNumber(row.valor),
         start: parseUtc(row.inicio) ?? new Date(0),
         end: parseUtc(row.fin),
         active: row.activo === true,
-        groups: kind === 'kit' ? promotionGroups : [],
-        productIds: kind === 'price' ? own.map(p => p.producto_id).sort((a, b) => a - b) : [],
+        groups: kind === 'price' ? [] : promotionGroups.map(g => (kind === 'combo' ? g : { ...g, discount: null })),
+        productIds: kind === 'price' ? loose.map(p => p.producto_id).sort((a, b) => a - b) : [],
+        productDiscounts: kind === 'price' ? productDiscounts : {},
       };
     })
     .sort((a, b) => b.id - a.id);
@@ -99,12 +136,12 @@ export class PromotionService {
         .order('promocion_id', { ascending: false }),
       db
         .from('promocion_grupo')
-        .select('grupo_id, promocion_id, nombre, cantidad, orden')
+        .select('grupo_id, promocion_id, nombre, cantidad, orden, modo, valor')
         .order('orden', { ascending: true })
         .order('grupo_id', { ascending: true }),
       db
         .from('promocion_producto')
-        .select('promocion_id, grupo_id, producto_id')
+        .select('promocion_id, grupo_id, producto_id, modo, valor')
         .order('promocion_id', { ascending: true })
         .order('producto_id', { ascending: true }),
     ]);

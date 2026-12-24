@@ -1,6 +1,6 @@
 # Spec 09 · Cómo calcula los precios la app de ventas
 
-> Fecha: 23 dic 2026. Fuente: `origin/main` de la copia local de la app de ventas, después de un único `git fetch`. Último commit leído: `9882ee1`.
+> Fecha: 23 dic 2026, actualizado el 24 dic 2026 con la Spec 25 de la app (precio por producto y combos). Fuente: `origin/main` de la copia local de la app de ventas, después de un `git fetch` en cada fecha. Últimos commits leídos: `5a85d93` (motor) y `49ec21b` (Spec 25).
 > Solo lectura: no se hizo pull, checkout ni merge, y no se cambió ningún archivo de la app.
 > Este repositorio es público: aquí se describen las reglas en palabras, sin copiar código de la app.
 
@@ -32,19 +32,29 @@
 - Para decidir si un precio es "más bajo" o si un kit "ahorra", la diferencia tiene que superar medio centavo (Bs 0,005).
 
 **Precio rebajado (promoción de tipo `precio`)**
+- **Descuento de cada producto (Spec 25):** `promocion.modo` y `valor` son el descuento **general** y pueden ser nulos. Cada fila de `promocion_producto` puede traer su propio `modo` (`fijo` o `porcentaje`) y `valor`. Si lo trae, manda sobre el general. Si no trae ninguno y tampoco hay general, ese producto no tiene descuento en esa promoción.
+- La app solo toma un descuento propio si `modo` es `fijo` o `porcentaje` y `valor` es mayor que 0.
 - `porcentaje`: precio normal × (1 − valor / 100), redondeado a centavos.
 - `fijo`: el valor, redondeado a centavos.
 - Solo se aplica si el resultado es mayor que 0 y más bajo que el precio actual del producto.
 - **Varios rebajados para el mismo producto:** gana el más bajo.
 - **Empate exacto:** se queda el primero de la lista. La app lee las promociones ordenadas por `promocion_id` de mayor a menor, así que en la práctica gana la más nueva. El precio es el mismo; solo cambia el nombre que se muestra.
 
-**Kits (promoción de tipo `kit`)**
-- Se consideran los kits vigentes con precio de kit mayor que 0 y al menos un grupo, ordenados por `promocion_id` de menor a mayor.
+**Kits (promoción de tipo `kit`) y combos (tipo `combo`, Spec 25)**
+- Se consideran los kits vigentes con precio de kit mayor que 0 y al menos un grupo, y los combos vigentes con al menos un grupo. **Kits y combos van en la misma lista**, ordenados por `promocion_id` de menor a mayor, y compiten en el mismo ciclo.
+- Los grupos de un combo se llenan igual que los de un kit.
 - Para llenar un kit se recorren sus grupos **en el orden del campo `orden`**.
   - En cada grupo se eligen primero las unidades con **mayor precio base**, es decir, el precio ya rebajado si lo tiene, porque así ahorra más el cliente.
   - Si dos productos empatan en precio, va primero el de `producto_id` menor.
   - Si a algún grupo le faltan unidades, el kit no se arma.
 - **Ahorro de un kit** = suma de los precios base de las unidades elegidas − precio del kit. Un kit solo se arma si ahorra más de medio centavo.
+- **Precio de un combo armado.** Siempre se calcula sobre el **precio normal** de cada unidad, nunca sobre el rebajado: las promociones no se suman.
+  - `monto`: total = suma de precios normales − valor. Se reparte en proporción al precio normal, a centavos, con la diferencia en la última unidad.
+  - `porcentaje`: cada unidad = normal × (1 − valor / 100), a centavos.
+  - `producto`: las unidades de un grupo con `modo` y `valor` en `promocion_grupo` pasan al valor fijo o a normal × (1 − valor / 100), nunca por encima del normal. Las de los demás grupos quedan al normal.
+  - Si el modo no es ninguno de esos, el valor no sirve (monto ≤ 0, porcentaje fuera de 0–100) o alguna unidad quedaría en 0 o menos, el combo no se arma.
+  - **Ahorro de un combo** = suma de los precios base de sus unidades − total del combo. Como el de un kit, tiene que superar medio centavo. Así, un combo solo se arma si queda más barato que los precios rebajados.
+- **Kit contra combo:** gana el que más ahorra en esa vuelta. Si empatan, el de `promocion_id` menor, sea kit o combo.
 - **Kits repetidos:** el motor repite un ciclo. En cada vuelta prueba todos los kits con las unidades que quedan, arma **el que más ahorra** y descuenta esas unidades. Termina cuando ningún kit ahorra. Así, 2 baterías + 2 cartuchos dan dos kits.
 - **Numeración de los kits:** un solo contador para todo el carrito, en el orden en que se arman los kits: 1, 2, 3... aunque sean de promociones distintas. Por ejemplo, cuatro kits Eco II y dos Eco III se numeran del 1 al 6, no 1–4 y 1–2. Se comprobó al comparar con el motor de la app (24 dic 2026).
 - **Empate entre kits:** si dos kits ahorran lo mismo, gana el de `promocion_id` menor. Uno nuevo tiene que ahorrar más de medio centavo para reemplazar al elegido.
@@ -52,7 +62,8 @@
   - *Rebajado y kit:* el kit se compara con el precio ya rebajado y solo se arma si aún sale más barato. Las unidades que entran al kit pagan el precio del kit y pierden el rebajado. Las que quedan fuera conservan el rebajado.
   - *Dos kits:* se resuelve vuelta por vuelta con la regla de "el que más ahorra". Es un criterio que se decide en cada paso, no una búsqueda de la mejor combinación posible. La web tiene que hacer exactamente lo mismo para dar el mismo total, aunque en algún caso raro exista una combinación más barata.
   - *Dos rebajados:* el más bajo, como arriba.
-- **Lo que queda fuera de los kits** se cobra al precio base: normal o rebajado.
+- **Lo que queda fuera de los kits y combos** se cobra al precio base: normal o rebajado.
+- **Tipos o modos desconocidos:** la app solo arma `kit` y `combo`, y solo rebaja con `precio`. Cualquier otro tipo no cambia ningún precio. La web hace lo mismo: al leer, deja fuera los tipos que no conoce, y un modo que no corresponde a su tipo se lee como vacío.
 
 **Totales**
 - **Total** = suma de lo que se cobra por línea.
@@ -62,11 +73,15 @@
 
 **Lo que la web no usa:** precio a mano, rebaja del empleado sobre un kit, "Quitar kit" y edición de ventas guardadas.
 
+**Combos en pantalla y en la venta (Spec 25):** el combo se guarda y se muestra igual que un kit: `promocion_id`, `precio_promo` de cada unidad y número de kit compartido con los kits de la venta. En la web va como un kit más en el carrito y en el mensaje: `*Descuento [nombre]:* Bs. X`.
+
 ## 3. Diferencias que la web tiene que respetar
 
 - La regla de 4.5 de la spec, "entre kit y precio rebajado gana lo más barato", en la app funciona así: **el kit se arma sobre el precio rebajado solo si todavía ahorra**. Escrito de esa forma no hay ambigüedad.
 - La lectura de grupos tiene que respetar `promocion_grupo.orden` y la elección de unidades dentro de cada grupo, porque cambian qué productos entran al kit cuando los precios son distintos.
 - La app lee `creado_por` de `promocion`, pero `anon` no puede verlo. La web no lo necesita.
+- La web lee `modo` y `valor` de `promocion_grupo` y de `promocion_producto`. `anon` ya puede leerlos.
+- El reparto del precio de un kit entre sus unidades puede diferir en un centavo entre unidades de la app y la web cuando hay que bajar una unidad a su tope. El total del kit y del carrito no cambia, y la web solo muestra totales.
 
 ## 4. Pruebas que ya tiene la app
 
@@ -115,3 +130,21 @@ Se ejecutó el motor de la app (copiado temporalmente fuera de los dos repositor
 3. **Pendiente menor:** los nombres de los grupos dicen "Bateria", sin tilde, en los dos kits. Solo importa si la web muestra los nombres de los grupos. Si los muestra, conviene corregirlos en la app.
 4. Después de las dos correcciones se volvieron a calcular los 7 totales de la sección 5 y siguen coincidiendo.
 5. Las dos promociones vigentes son kits. No hay precios rebajados vigentes, así que la parte de rebajados solo se puede probar con datos de prueba en las pruebas automáticas, nunca en la base.
+
+## 7. Comparación con el motor de la app después de la Spec 25 (24 dic 2026)
+
+Se ejecutó el motor de `origin/main` (`5a85d93`), copiado temporalmente fuera de los dos repositorios, contra el motor y la lectura de la web. La carpeta temporal se borró al terminar.
+
+- **Por semilla:** 2.000 carritos con las promociones reales, leídas de Supabase en modo de solo lectura, y 2.000 carritos con promociones inventadas en memoria. Las inventadas cambian cada 50 carritos.
+- **Qué cubren las inventadas:**
+  - precio propio y descuento general nulo;
+  - los tres modos de combo, con grupos que bajan a precio fijo o con porcentaje;
+  - grupos de 2 unidades y precios con centavos;
+  - promociones vencidas y un modo desconocido;
+  - un "gemelo" para forzar empates;
+  - kits, combos y rebajas que comparten productos.
+- **Qué se compara:** el total; cada kit y combo, con su tipo, promoción, número y precio; y cada línea suelta, con su cantidad, precio y promoción.
+- **Semillas 20261224 y 7: 0 diferencias** con las promociones reales y con las inventadas.
+- **Prueba de la comparación:** con errores puestos a propósito en una copia de la web, la comparación sí encontró diferencias (2 y 120).
+
+Los totales pedidos (Life Pod One 290, SK 175, Morfbar 150, Maxbar 199, combo Nord 390 / 815 / 780, los 7 de la spec, kit Eco I 265, Waka Creator 285 y Cristal 310) son pruebas automáticas en `pricing-engine-combos.spec.ts`.

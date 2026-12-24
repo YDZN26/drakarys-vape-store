@@ -48,6 +48,38 @@ describe('PromotionService', () => {
     expect(expected[0]).toEqual(jasmine.objectContaining({ mode: 'percent', value: 10 }));
   });
 
+  it('reads own discounts, combos and their groups; an unknown type or mode is left out', () => {
+    const rows = [
+      { promocion_id: 9, nombre: 'Promo Navideña', tipo: 'precio', precio_kit: null, modo: null, valor: null, inicio: '2026-12-23T22:51:00', fin: null, activo: true },
+      { promocion_id: 17, nombre: 'Combo Nord', tipo: 'combo', precio_kit: null, modo: 'monto', valor: '60', inicio: '2026-12-24T17:10:00', fin: null, activo: true },
+      { promocion_id: 18, nombre: 'Combo Sal', tipo: 'combo', precio_kit: null, modo: 'producto', valor: null, inicio: '2026-12-24T17:10:00', fin: null, activo: true },
+      { promocion_id: 19, nombre: 'Raro', tipo: 'combo', precio_kit: null, modo: 'regalo', valor: 5, inicio: '2026-12-24T17:10:00', fin: null, activo: true },
+      { promocion_id: 20, nombre: 'Tipo nuevo', tipo: 'sorteo', precio_kit: null, modo: null, valor: null, inicio: '2026-12-24T17:10:00', fin: null, activo: true },
+    ];
+    const groups = [
+      { grupo_id: 33, promocion_id: 17, nombre: 'Nord', cantidad: 1, orden: 1, modo: null, valor: null },
+      { grupo_id: 34, promocion_id: 17, nombre: 'Vaplucky', cantidad: 1, orden: 2, modo: null, valor: null },
+      { grupo_id: 35, promocion_id: 18, nombre: 'Recargable', cantidad: 1, orden: 1, modo: null, valor: null },
+      { grupo_id: 36, promocion_id: 18, nombre: 'Esencia', cantidad: 1, orden: 2, modo: 'porcentaje', valor: '50' },
+    ];
+    const products = [
+      { promocion_id: 9, grupo_id: null, producto_id: 67, modo: 'fijo', valor: '290' },
+      { promocion_id: 9, grupo_id: null, producto_id: 147, modo: null, valor: null },
+      { promocion_id: 17, grupo_id: 33, producto_id: 284 },
+      { promocion_id: 17, grupo_id: 34, producto_id: 441 },
+      { promocion_id: 18, grupo_id: 35, producto_id: 250 },
+      { promocion_id: 18, grupo_id: 36, producto_id: 400 },
+    ];
+    const built = buildPromotions(rows, groups, products);
+    expect(built.map(p => [p.id, p.kind, p.mode])).toEqual([[19, 'combo', null], [18, 'combo', 'product'], [17, 'combo', 'amount'], [9, 'price', null]]);
+    const navidad = built[3];
+    expect(navidad.productIds).toEqual([67, 147]);
+    expect(navidad.productDiscounts).toEqual({ 67: { mode: 'fixed', value: 290 } });
+    expect(built[2].value).toBe(60);
+    expect(built[2].groups.map(g => [g.order, g.productIds, g.discount])).toEqual([[1, [284], null], [2, [441], null]]);
+    expect(built[1].groups[1].discount).toEqual({ mode: 'percent', value: 50 });
+  });
+
   describe('reading', () => {
     let calls: { table: string; select: string; orders: [string, unknown][] }[];
 

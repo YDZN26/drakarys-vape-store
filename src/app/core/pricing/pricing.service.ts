@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { BasePrice, CartItemInput, CartPricing, basePriceOf, hasEnded, priceCart } from './pricing-engine';
+import { BasePrice, CartItemInput, CartPricing, basePriceOf, hasEnded, isDeal, priceCart } from './pricing-engine';
 import { Promotion } from './promotion.model';
 import { PromotionService } from './promotion.service';
 
@@ -10,6 +10,8 @@ export interface CatalogPricing {
   prices: Map<number, BasePrice>;
   /** Kits in force, oldest first. */
   kits: Promotion[];
+  /** Combos in force, oldest first (spec 09, 4.5). */
+  combos: Promotion[];
   /** Every promotion read (for end dates and to price a selection with priceCart). */
   promotions: Promotion[];
 }
@@ -44,9 +46,8 @@ export class PricingService {
         const at = now();
         return {
           prices: new Map(products.map(p => [p.productId, basePriceOf(p.productId, p.listPrice, promotions, at)])),
-          kits: promotions
-            .filter(p => p.kind === 'kit' && !hasEnded(p, at) && (p.kitPrice ?? 0) > 0 && p.groups.length > 0)
-            .sort((a, b) => a.id - b.id),
+          kits: promotions.filter(p => p.kind === 'kit' && isDeal(p) && !hasEnded(p, at)).sort((a, b) => a.id - b.id),
+          combos: promotions.filter(p => p.kind === 'combo' && isDeal(p) && !hasEnded(p, at)).sort((a, b) => a.id - b.id),
           promotions,
         };
       }),

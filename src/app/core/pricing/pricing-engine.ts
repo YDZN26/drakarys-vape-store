@@ -2,7 +2,7 @@
 // docs/plans/09-pos-pricing-notes.md, not copied from the sales app. Pure functions,
 // no Angular, so cards, product, promotions and cart all get the same numbers.
 
-import { Promotion } from './promotion.model';
+import { Discount, Promotion } from './promotion.model';
 
 /** Differences of half a cent or less do not count as "cheaper" or "saves". */
 export const HALF_CENT = 0.005;
@@ -33,25 +33,43 @@ export interface BasePrice {
   promotionId: number | null;
 }
 
-/** Price promotions newest first: on an exact tie the newest one wins, as in the app. */
-function pricePromotionsInOrder(promotions: readonly Promotion[], now: Date): Promotion[] {
-  return promotions
-    .filter(p => p.kind === 'price' && !hasEnded(p, now) && p.mode !== null && p.value !== null)
-    .sort((a, b) => b.id - a.id);
+/** The general discount of a price promotion; null when every product has its own. */
+export function generalDiscount(promotion: Pick<Promotion, 'mode' | 'value'>): Discount | null {
+  const value = promotion.value === null ? NaN : Number(promotion.value);
+  return (promotion.mode === 'fixed' || promotion.mode === 'percent') && value > 0 ? { mode: promotion.mode, value } : null;
 }
 
-/** Kits oldest first, with a price above 0 and at least one group. */
-function kitsInOrder(promotions: readonly Promotion[], now: Date): Promotion[] {
-  return promotions
-    .filter(p => p.kind === 'kit' && !hasEnded(p, now) && (p.kitPrice ?? 0) > 0 && p.groups.length > 0)
-    .sort((a, b) => a.id - b.id);
+/**
+ * The discount a product gets from a price promotion: its own if it has one, otherwise
+ * the general one. null when the product is not in it or there is no discount at all.
+ */
+export function discountOf(promotion: Pick<Promotion, 'kind' | 'mode' | 'value' | 'productIds' | 'productDiscounts'>, productId: number): Discount | null {
+  if (promotion.kind !== 'price' || !promotion.productIds.includes(productId)) return null;
+  return promotion.productDiscounts?.[productId] ?? generalDiscount(promotion);
+}
+
+/** Price promotions newest first: on an exact tie the newest one wins, as in the app. */
+function pricePromotionsInOrder(promotions: readonly Promotion[], now: Date): Promotion[] {
+  return promotions.filter(p => p.kind === 'price' && !hasEnded(p, now)).sort((a, b) => b.id - a.id);
+}
+
+/** A kit with a price above 0 and at least one group, or a combo with at least one group. */
+export function isDeal(promotion: Promotion): boolean {
+  if (promotion.groups.length === 0) return false;
+  return (promotion.kind === 'kit' && (promotion.kitPrice ?? 0) > 0) || promotion.kind === 'combo';
+}
+
+/** Kits and combos compete together, oldest first. */
+function dealsInOrder(promotions: readonly Promotion[], now: Date): Promotion[] {
+  return promotions.filter(p => isDeal(p) && !hasEnded(p, now)).sort((a, b) => a.id - b.id);
 }
 
 function basePriceFrom(productId: number, listPrice: number, ordered: Promotion[]): BasePrice {
-  let best: BasePrice = { price: listPrice, listPrice, promotionId: null };
+  let best: BasePrice = { price: roundCents(listPrice), listPrice, promotionId: null };
   for (const promotion of ordered) {
-    if (!promotion.productIds.includes(productId)) continue;
-    const price = discountedPrice(listPrice, promotion.mode!, promotion.value!);
+    const discount = discountOf(promotion, productId);
+    if (!discount) continue;
+    const price = discountedPrice(listPrice, discount.mode, discount.value);
     // Above 0 and lower by more than half a cent; on a tie the earlier (newer) one stays.
     if (price > 0 && price < best.price - HALF_CENT) {
       best = { price, listPrice, promotionId: promotion.id };
@@ -75,15 +93,18 @@ export interface KitUnit {
   productId: number;
   listPrice: number;
   basePrice: number;
-  /** Part of the kit price for this unit (proportional to its base price). */
+  /** Price of this unit in the kit (kit price split by base price) or in the combo. */
   share: number;
 }
 
 export interface KitResult {
+  /** "combo" is built and shown like a kit, with its own color and no battery texts. */
+  type: 'kit' | 'combo';
   promotionId: number;
   name: string;
   /** 1, 2, 3... with ONE counter for the whole cart, in the order the kits are built (as the app). */
   number: number;
+  /** Kit price, or the total of the combo. */
   kitPrice: number;
   units: KitUnit[];
   /** Base prices of its units minus the kit price (used to choose the kits). */
@@ -119,6 +140,8 @@ export interface CartPricing {
 interface Unit {
   productId: number;
   basePrice: number;
+  /** Index of its group in the kit or combo. */
+  group: number;
 }
 
 /**
@@ -130,14 +153,14 @@ function fillKit(kit: Promotion, left: Map<number, number>, bases: Map<number, B
   const available = new Map(left);
   const units: Unit[] = [];
   const groups = [...kit.groups].sort((x, y) => x.order - y.order || x.id - y.id);
-  for (const group of groups) {
+  for (const [index, group] of groups.entries()) {
     const candidates = group.productIds
       .filter((id, index, all) => all.indexOf(id) === index && (available.get(id) ?? 0) > 0 && bases.has(id))
       .sort((a, b) => bases.get(b)!.price - bases.get(a)!.price || a - b);
     let needed = group.quantity;
     for (const productId of candidates) {
       while (needed > 0 && (available.get(productId) ?? 0) > 0) {
-        units.push({ productId, basePrice: bases.get(productId)!.price });
+        units.push({ productId, basePrice: bases.get(productId)!.price, group: index });
         available.set(productId, available.get(productId)! - 1);
         needed--;
       }
@@ -176,19 +199,59 @@ export function splitKitPrice(total: number, weights: readonly number[], caps: r
   return shares;
 }
 
+/** One unit of a combo: its list price and the index of its group (groups in their order). */
+export interface ComboUnit {
+  listPrice: number;
+  group: number;
+}
+
+/**
+ * Price of each unit of a combo, always from the LIST price (promotions do not add up):
+ * - amount: total = list prices − value, split in proportion to the list price;
+ * - percent: each unit = list × (1 − value / 100);
+ * - product: the units of a group with a discount at its fixed price or with its %
+ *   (never above the list price), the others at the list price.
+ * null for an unknown mode, an invalid value, or a unit that would be 0 or less.
+ */
+export function comboUnitPrices(combo: Pick<Promotion, 'mode' | 'value' | 'groups'>, units: readonly ComboUnit[]): number[] | null {
+  const list = units.map(u => roundCents(u.listPrice));
+  const value = Number(combo.value ?? 0);
+  let prices: number[];
+  if (combo.mode === 'amount') {
+    const total = roundCents(list.reduce((acc, p) => acc + p, 0) - value);
+    if (!(value > 0) || total < list.length * 0.01) return null;
+    prices = splitKitPrice(total, list, list);
+  } else if (combo.mode === 'percent') {
+    if (!(value > 0 && value < 100)) return null;
+    prices = list.map(p => roundCents(p * (1 - value / 100)));
+  } else if (combo.mode === 'product') {
+    const groups = [...combo.groups].sort((x, y) => x.order - y.order || x.id - y.id);
+    prices = units.map((u, i) => {
+      const discount = groups[u.group]?.discount;
+      if (!discount) return list[i];
+      const lower = discount.mode === 'fixed' ? roundCents(discount.value) : roundCents(list[i] * (1 - discount.value / 100));
+      return Math.min(list[i], lower);
+    });
+  } else {
+    return null;
+  }
+  return prices.some(p => !(p > 0)) ? null : prices;
+}
+
 /**
  * Prices a cart (spec 09, 4.5 and the notes):
  * - Each product starts at its base price (list or lowest price promotion).
- * - Kits repeat in rounds: each round tries every kit with the units left, builds the
- *   one that saves the most (on a tie, the lowest promocion_id; a later kit must save
+ * - Kits and combos repeat in rounds: each round tries every kit and combo with the
+ *   units left, builds the one that saves the most (on a tie, the lowest promocion_id; a later kit must save
  *   more than half a cent more to replace it) and takes its units out. It ends when no
  *   kit saves more than half a cent. A unit inside a kit pays the kit price and loses
- *   its price promotion; units outside keep it.
+ *   its price promotion; units outside keep it. A combo is priced from the list prices
+ *   and is only built when it is cheaper than the base prices: nothing adds up.
  * - The rest is charged at the base price.
  */
 export function priceCart(items: readonly CartItemInput[], promotions: readonly Promotion[], now = new Date()): CartPricing {
   const pricePromotions = pricePromotionsInOrder(promotions, now);
-  const kits = kitsInOrder(promotions, now);
+  const kits = dealsInOrder(promotions, now);
 
   const left = new Map<number, number>();
   const bases = new Map<number, BasePrice>();
@@ -200,23 +263,30 @@ export function priceCart(items: readonly CartItemInput[], promotions: readonly 
 
   const built: KitResult[] = [];
   for (;;) {
-    let best: { kit: Promotion; units: Unit[]; savings: number } | null = null;
+    let best: { kit: Promotion; units: Unit[]; shares: number[]; price: number; savings: number } | null = null;
     for (const kit of kits) {
       const units = fillKit(kit, left, bases);
       if (!units) continue;
-      const savings = roundCents(units.reduce((acc, u) => acc + u.basePrice, 0) - kit.kitPrice!);
+      // Kit: its price split over the base prices. Combo: from the list prices.
+      const shares = kit.kind === 'kit'
+        ? splitKitPrice(roundCents(kit.kitPrice!), units.map(u => u.basePrice))
+        : comboUnitPrices(kit, units.map(u => ({ listPrice: bases.get(u.productId)!.listPrice, group: u.group })));
+      if (!shares) continue;
+      const price = kit.kind === 'kit' ? roundCents(kit.kitPrice!) : roundCents(shares.reduce((acc, s) => acc + s, 0));
+      const savings = roundCents(units.reduce((acc, u) => acc + u.basePrice, 0) - price);
       if (savings <= HALF_CENT) continue;
-      if (!best || savings > best.savings + HALF_CENT) best = { kit, units, savings };
+      if (!best || savings > best.savings + HALF_CENT) best = { kit, units, shares, price, savings };
     }
     if (!best) break;
     for (const unit of best.units) left.set(unit.productId, left.get(unit.productId)! - 1);
-    const shares = splitKitPrice(best.kit.kitPrice!, best.units.map(u => u.basePrice));
+    const shares = best.shares;
     const normalPrice = roundCents(best.units.reduce((acc, u) => acc + bases.get(u.productId)!.listPrice, 0));
     built.push({
+      type: best.kit.kind === 'combo' ? 'combo' : 'kit',
       promotionId: best.kit.id,
       name: best.kit.name,
       number: built.length + 1,
-      kitPrice: best.kit.kitPrice!,
+      kitPrice: best.price,
       units: best.units.map((u, i) => ({
         productId: u.productId,
         listPrice: bases.get(u.productId)!.listPrice,
@@ -225,7 +295,7 @@ export function priceCart(items: readonly CartItemInput[], promotions: readonly 
       })),
       savings: best.savings,
       normalPrice,
-      discount: roundCents(normalPrice - best.kit.kitPrice!),
+      discount: roundCents(normalPrice - best.price),
     });
   }
 

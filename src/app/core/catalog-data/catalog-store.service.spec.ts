@@ -23,7 +23,7 @@ describe('CatalogStore', () => {
     catalog.getProducts.and.returnValue(of([product(147, 'Maxbar (Grape)', 285)]));
     catalog.reload.and.returnValue(of([product(147, 'Maxbar (Grape)', 285), product(148, 'Maxbar (Mint)', 285)]));
     pricing.catalogPricing.and.returnValue(
-      of({ prices: new Map([[147, { price: 199, listPrice: 285, promotionId: 9 }]]), kits: [], promotions: [] }),
+      of({ prices: new Map([[147, { price: 199, listPrice: 285, promotionId: 9 }]]), kits: [], combos: [], promotions: [] }),
     );
     TestBed.configureTestingModule({
       providers: [
