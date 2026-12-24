@@ -25,6 +25,8 @@ export const GLOSSARY_EXCEPTIONS: readonly string[] = [
   'Black Sheep', 'Kings Crest', 'Moon', 'Life Pod', 'Love 66', 'Monster Drink', 'Miami Mint', 'Blue Razz',
   'Piña Colada', 'Don Juan', 'Scandalo', 'Mentinha Doce', 'Manga Brisa', 'Manga Vibe', 'Bombaianinho',
   'Mery Berry', 'Cotton Bacon', 'Tres Cruces',
+  // Not translated by Daniel's decision (24 Dec 2026).
+  'Habano',
 ];
 
 const t = (es: string[], en: string[]): GlossaryEntry => ({ es, en, kind: 'type' });
@@ -162,6 +164,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   o(['hoja blanca'], ['White Paper']),
   o(['caja roja'], ['Red Box']),
   o(['prefabricada'], ['Prebuilt']),
+  o(['platino'], ['Platinum']),
   o(['cáñamo orgánico', 'cañamo orgánico'], ['Organic Hemp']),
   o(['formato español'], ['Spanish Size']),
   o(['bolsa'], ['Bag']),

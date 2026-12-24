@@ -85,6 +85,15 @@ describe('product glossary (spec 09, 4.9)', () => {
     expect(englishProductName('Life Pod SK (Love 66)')).toBe('Life Pod SK (Love 66)');
   });
 
+  it('pending words decided by Daniel: Platino, Habano and Cristal', () => {
+    expect(englishProductName('Blunt Wrap Double Platino 2x (Wet Cherry)')).toBe('Blunt Wrap Double Platinum 2x (Wet Cherry)');
+    expect(englishProductName('Habano (Bombaianinho)')).toBe('Habano (Bombaianinho)');
+    // "Cristal" is part of the model name, not a color: it stays as it is.
+    expect(englishProductName('Cartucho Waka Creator Cristal 15000 Puffs (Blueberry Frost)')).toBe(
+      'Waka Creator Cristal Cartridge 15000 Puffs (Blueberry Frost)',
+    );
+  });
+
   it('English names and unknown words stay as they are', () => {
     expect(englishProductName('Smok Nord 50W Kit (7-Color Armor)')).toBe('Smok Nord 50W Kit (7-Color Armor)');
     expect(englishProductName('Waka Creator Pro Kit 15000 Puffs (Grape Ice)')).toBe('Waka Creator Pro Kit 15000 Puffs (Grape Ice)');
