@@ -31,7 +31,6 @@
         "many": "{{count}} options"
       }
     },
-    "kitNotice": "Part of the {{name}} · {{price}}",
     "partialPromotion": "Some options on sale",
     "soldOut": "Sold out for now",
     "allTitle": "Whole catalog",
@@ -97,6 +96,11 @@
       "label": "Active filters",
       "remove": "Remove filter {{name}}",
       "clearAll": "Clear all"
+    },
+    "kitWith": {
+      "battery": "In a kit with battery: {{price}}",
+      "cartridge": "In a kit with cartridge: {{price}}",
+      "none": "In a kit: {{price}}"
     }
   },
   "cart": {

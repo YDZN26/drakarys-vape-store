@@ -56,10 +56,11 @@ export class CatalogTextService {
     return [this.puffs(model), this.variants(model)].filter(Boolean).join(', ');
   }
 
-  /** "Entra en el kit Life Pod Eco II Kit · Bs. 335". The kit name is the app's. */
+  /** "En kit con batería: Bs. 335", "En kit con cartucho: Bs. 335" or "En kit: Bs. 335". */
   kitNotice(kit: KitNotice): string {
     const lang = this.current();
-    return this.translate.instant('catalog.kitNotice', { name: kit.name, price: formatBs(kit.price, lang === 'en' ? 'en' : 'es') });
+    const key = `catalog.kitWith.${kit.with ?? 'none'}`;
+    return this.translate.instant(key, { price: formatBs(kit.price, lang === 'en' ? 'en' : 'es') });
   }
 
   /** The variant part of a product name, in the current language ("Strawberry"). */

@@ -6,6 +6,7 @@ import { BehaviorSubject } from 'rxjs';
 import { ModelView } from '../../core/catalog-data/model-view';
 import { LanguageService, SupportedLang } from '../../core/services/language.service';
 import { ModelCardComponent } from './model-card.component';
+import { formatBs } from '../../shared/ui/price/format-bs';
 
 function view(extra: Partial<ModelView> = {}): ModelView {
   return {
@@ -42,7 +43,7 @@ describe('ModelCardComponent', () => {
       catalog: {
         puffs: '{{count}} puffs',
         variants: { flavors: { one: '{{count}} sabor', many: '{{count}} sabores' } },
-        kitNotice: 'Entra en el kit {{name}} · {{price}}',
+        kitWith: { battery: 'En kit con batería: {{price}}', cartridge: 'En kit con cartucho: {{price}}', none: 'En kit: {{price}}' },
         partialPromotion: 'Algunas opciones en promoción',
         soldOut: 'Agotado por ahora',
       },
@@ -77,8 +78,10 @@ describe('ModelCardComponent', () => {
     expect(el().querySelector('.price__from')?.textContent).toBe('Desde');
     expect(el().querySelector('.price__was')).toBeNull();
     expect(el().querySelector('.card__tag--promo')?.textContent).toBe('Algunas opciones en promoción');
-    render(view({ kit: { promotionId: 3, name: 'Life Pod Eco II Kit', price: 335 } }));
-    expect(el().querySelector('.card__tag--kit')?.textContent).toBe('Entra en el kit Life Pod Eco II Kit · Bs. 335');
+    render(view({ kit: { promotionId: 3, name: 'Life Pod Eco II Kit', price: 335, with: 'battery' } }));
+    expect(el().querySelector('.card__tag--kit')?.textContent).toBe(`En kit con batería: ${formatBs(335)}`);
+    render(view({ kit: { promotionId: 3, name: 'Life Pod Eco II Kit', price: 335, with: null } }));
+    expect(el().querySelector('.card__tag--kit')?.textContent).toBe(`En kit: ${formatBs(335)}`);
     render(view({ available: false }));
     expect(el().querySelector('.card__tag--sold-out')?.textContent).toBe('Agotado por ahora');
   });

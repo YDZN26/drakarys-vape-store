@@ -2,7 +2,7 @@ import { Product } from '../models/product.model';
 import { BasePrice } from '../pricing/pricing-engine';
 import { Promotion } from '../pricing/promotion.model';
 import { groupByModel } from './model-grouping';
-import { ModelPricing, buildModelViews, kitCanBeBuilt } from './model-view';
+import { ModelPricing, buildModelViews, kitCanBeBuilt, kitPartnerOf } from './model-view';
 
 function product(id: number, name: string, price: number, stock = 5, extra: Partial<Product> = {}): Product {
   return {
@@ -74,8 +74,24 @@ describe('model view (catalog card)', () => {
     const k = kit(3, 335, [[36], [37]]);
     expect(view(ps, pricingFor(ps, {}, [k]))[0].kit).toBeNull();
     const restocked = [ps[0], { ...ps[1], stock: 2 }];
-    expect(view(restocked, pricingFor(restocked, {}, [k]))[0].kit).toEqual({ promotionId: 3, name: 'Kit 3', price: 335 });
+    // Groups named "G0", "G1": not recognized, so the notice says only "En kit".
+    expect(view(restocked, pricingFor(restocked, {}, [k]))[0].kit).toEqual({ promotionId: 3, name: 'Kit 3', price: 335, with: null });
     expect(kitCanBeBuilt(kit(4, 100, [[36]], 13), new Map([[36, 12]]))).toBeFalse();
+  });
+
+  it('the kit notice names the other piece, and shows the cheapest kit when there are several', () => {
+    const ps = [product(36, 'Batería Life Pod Eco II', 185), product(37, 'Cartucho Life Pod Eco II 10000 Puffs (Menthol)', 185)];
+    const named = (id: number, price: number): Promotion => {
+      const k = kit(id, price, [[36], [37]]);
+      k.groups[0].name = 'Bateria Life Pod Eco II';
+      k.groups[1].name = 'Cartucho Life Pod Eco II 10000 Puffs';
+      return k;
+    };
+    const [battery, cartridge] = view(ps, pricingFor(ps, {}, [named(3, 335), named(9, 320)]));
+    expect(battery.kit).toEqual({ promotionId: 9, name: 'Kit 9', price: 320, with: 'cartridge' });
+    expect(cartridge.kit).toEqual({ promotionId: 9, name: 'Kit 9', price: 320, with: 'battery' });
+    expect(kitPartnerOf('Batería Life Pod Eco III + Adaptador Eco II')).toBe('battery');
+    expect(kitPartnerOf('Adaptador')).toBeNull();
   });
 
   it('without promotions (reading failed): list prices, no promotion, no kit', () => {

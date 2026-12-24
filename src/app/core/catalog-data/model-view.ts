@@ -11,10 +11,23 @@ import { ProductModel, isAvailable, modelKey, splitName } from './model-grouping
 /** How the card names the variants: "sabores", "colores" or "opciones". */
 export type VariantWord = 'flavors' | 'colors' | 'options';
 
+/** What the kit adds to this model: "En kit con batería" / "En kit con cartucho". */
+export type KitPartner = 'battery' | 'cartridge';
+
 export interface KitNotice {
   promotionId: number;
   name: string;
   price: number;
+  /** The other piece of the kit, or null when its group is not recognized ("En kit: Bs. 335"). */
+  with: KitPartner | null;
+}
+
+/** Recognizes a kit group by its first word ("Bateria Life Pod Eco II" → battery). */
+export function kitPartnerOf(groupName: string): KitPartner | null {
+  const first = (groupName ?? '').trim().split(/\s+/)[0]?.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (first === 'bateria' || first === 'baterias') return 'battery';
+  if (first === 'cartucho' || first === 'cartuchos') return 'cartridge';
+  return null;
 }
 
 export interface ModelView {
@@ -79,8 +92,15 @@ export function kitCanBeBuilt(kit: Promotion, stockById: ReadonlyMap<number, num
 function kitOf(model: ProductModel, pricing: ModelPricing, stockById: ReadonlyMap<number, number>): KitNotice | null {
   if (!pricing.prices) return null;
   const ids = new Set(model.variants.map(v => v.id));
-  const kit = pricing.kits.find(k => k.groups.some(g => g.productIds.some(id => ids.has(id))) && kitCanBeBuilt(k, stockById));
-  return kit ? { promotionId: kit.id, name: kit.name, price: kit.kitPrice! } : null;
+  const inGroup = (g: Promotion['groups'][number]) => g.productIds.some(id => ids.has(id));
+  // More than one kit: the cheapest one (on a tie, the oldest).
+  const kit = pricing.kits
+    .filter(k => k.groups.some(inGroup) && kitCanBeBuilt(k, stockById))
+    .sort((a, b) => a.kitPrice! - b.kitPrice! || a.id - b.id)[0];
+  if (!kit) return null;
+  const others = kit.groups.filter(g => !inGroup(g)).map(g => kitPartnerOf(g.name));
+  const partner = others.length === 1 ? others[0] : null;
+  return { promotionId: kit.id, name: kit.name, price: kit.kitPrice!, with: partner };
 }
 
 const same = (a: number, b: number) => Math.abs(a - b) <= HALF_CENT;
