@@ -492,6 +492,20 @@ export function searchPhrases(words: string[]): string[][] {
   return groups;
 }
 
+const COLOR_WORDS = new Set<string>();
+for (const entry of GLOSSARY) {
+  if (entry.kind !== 'color') continue;
+  for (const form of [...entry.es, ...entry.en]) {
+    glossaryKey(form).split(/[^\p{L}\p{N}]+/u).filter(Boolean).forEach(word => COLOR_WORDS.add(word));
+  }
+}
+
+/** True when a variant is a color ("Negro", "Light Blue", "7-Colores"), in either language. */
+export function isColorName(text: string | null): boolean {
+  const words = glossaryKey(text ?? '').split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return words.length > 0 && words.some(w => COLOR_WORDS.has(w)) && words.every(w => COLOR_WORDS.has(w) || /^\d+$/.test(w));
+}
+
 /** All words known to the glossary or its exceptions (for the missing words check). */
 export function knownGlossaryWords(): Set<string> {
   const known = new Set<string>();

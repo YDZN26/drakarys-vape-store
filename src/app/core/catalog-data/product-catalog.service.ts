@@ -56,6 +56,12 @@ export class ProductCatalogService {
     return this.products$;
   }
 
+  /** Reads again, ignoring what is kept (data older than 5 minutes, spec 09 9.47). */
+  reload(): Observable<Product[]> {
+    this.products$ = null;
+    return this.getProducts();
+  }
+
   getModels(): Observable<ProductModel[]> {
     return this.getProducts().pipe(map(groupByModel));
   }

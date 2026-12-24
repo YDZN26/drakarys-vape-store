@@ -1,14 +1,22 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { BasePrice, CartItemInput, CartPricing, basePriceOf, priceCart } from './pricing-engine';
+import { BasePrice, CartItemInput, CartPricing, basePriceOf, hasEnded, priceCart } from './pricing-engine';
+import { Promotion } from './promotion.model';
 import { PromotionService } from './promotion.service';
+
+/** What the catalog needs: the price of each product and the kits in force. */
+export interface CatalogPricing {
+  prices: Map<number, BasePrice>;
+  /** Kits in force, oldest first. */
+  kits: Promotion[];
+}
 
 /**
  * The only place where the web calculates prices (spec 09, 4.5). Cards, product,
- * promotions and cart use it from phases 3 to 5; in phase 2 no screen uses it yet.
+ * promotions and cart use it from phases 3 to 5.
  * If the promotions cannot be read, the observables fail: callers must show the
- * error, never prices without promotions.
+ * error, never prices without promotions as if they were final.
  */
 @Injectable({ providedIn: 'root' })
 export class PricingService {
@@ -22,10 +30,22 @@ export class PricingService {
     products: readonly { productId: number; listPrice: number }[],
     now: () => Date = () => new Date(),
   ): Observable<Map<number, BasePrice>> {
+    return this.catalogPricing(products, now).pipe(map(pricing => pricing.prices));
+  }
+
+  catalogPricing(
+    products: readonly { productId: number; listPrice: number }[],
+    now: () => Date = () => new Date(),
+  ): Observable<CatalogPricing> {
     return this.promotions.getPromotions().pipe(
       map(promotions => {
         const at = now();
-        return new Map(products.map(p => [p.productId, basePriceOf(p.productId, p.listPrice, promotions, at)]));
+        return {
+          prices: new Map(products.map(p => [p.productId, basePriceOf(p.productId, p.listPrice, promotions, at)])),
+          kits: promotions
+            .filter(p => p.kind === 'kit' && !hasEnded(p, at) && (p.kitPrice ?? 0) > 0 && p.groups.length > 0)
+            .sort((a, b) => a.id - b.id),
+        };
       }),
     );
   }

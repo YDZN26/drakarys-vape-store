@@ -48,6 +48,15 @@ describe('PricingService', () => {
     expect(prices.get(36)).toEqual({ price: 185, listPrice: 185, promotionId: null });
   });
 
+  it('gives the catalog its prices and the kits in force (ended ones left out)', async () => {
+    const ended: Promotion = { ...ECO_KIT, id: 4, end: new Date('2026-12-24T15:59:59Z') };
+    const pricing = await firstValueFrom(
+      setUp(of([NAVIDAD, ended, ECO_KIT])).catalogPricing([{ productId: 147, listPrice: 285 }], () => NOW),
+    );
+    expect(pricing.prices.get(147)!.price).toBe(199);
+    expect(pricing.kits.map(k => k.id)).toEqual([3]);
+  });
+
   it('if the promotions cannot be read, it fails: never normal prices as if there were none', async () => {
     const service = setUp(throwError(() => new Error('offline')));
     await expectAsync(firstValueFrom(service.priceCart([{ productId: 36, listPrice: 185, quantity: 1 }]))).toBeRejectedWithError('offline');
