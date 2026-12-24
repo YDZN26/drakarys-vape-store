@@ -33,6 +33,39 @@ describe('product attributes (spec 09, 4.4)', () => {
     expect(brandOf('Resistencia Smok Vape Pen')).toBe('Smok');
   });
 
+  it('brands decided on 24 Dec 2026 (product lines and own names)', () => {
+    const cases: [string, string][] = [
+      ['Vinci Pod Royal Edition', 'Voopoo'],
+      ['Resistencia Drag3, Drag X, Drag x plus', 'Voopoo'],
+      ['Resistencia Pnp 80W', 'Voopoo'],
+      ['Wenax K1', 'GeekVape'],
+      ['Resistencia NOVO 2S', 'Smok'],
+      ['Resistencia Xros 1.2ohm POD', 'Vaporesso'],
+      ['Resistencia Luxe Q', 'Vaporesso'],
+      ['Resistencia Gtx 60w-75w', 'Vaporesso'],
+      ['Resistencia GT Core', 'Vaporesso'],
+      ['Resistencia Gt Cores 50-85 Watts', 'Vaporesso'],
+      ['Vidrio Sky Solo Plus', 'Vaporesso'],
+      ['Resistencia Augvape Aio', 'Augvape'],
+      ['Batería Sony 3000 mAh', 'Sony'],
+      ['Batería Ewtto 3000mAh Li-ion', 'Ewtto'],
+      ['Aspect K1 Pod', 'Aspect'],
+      ['Algodon Cotton Bacon', 'Cotton Bacon'],
+      ['Tabaco Tres Cruces 40grs', 'Tres Cruces'],
+      ['Clippers', 'Clipper'],
+      ['Esencias Steam Machine', 'Steam Machine'],
+      ['Esencia 7 Clouds', '7 Clouds'],
+      ['Esencia Mad Man 100ml 3mg', 'Mad Man'],
+      ['Esencia Hero 100ml 3mg', 'Hero'],
+      ['Esencia Mr. Yoop 60ml 3mg', 'Mr. Yoop'],
+      ['Mr. Kool The Lazy 60ml', 'Mr. Kool'],
+      ['Sal Montreal 30ml 35mg', 'Montreal'],
+    ];
+    for (const [model, brand] of cases) expect(brandOf(model)).withContext(model).toBe(brand);
+    expect(brandOf('Mod Thor Pro')).toBeNull();
+    expect(brandOf('Blunt Wrap 4X')).toBeNull();
+  });
+
   it('a model without a known brand has none (nothing is made up)', () => {
     expect(brandOf('Colgantes')).toBeNull();
     expect(brandOf('Pipas Pequeñas')).toBeNull();
