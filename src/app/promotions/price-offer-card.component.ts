@@ -26,8 +26,12 @@ import { PriceComponent } from '../shared/ui/price/price.component';
       } @else {
         <span class="price-offer__tag price-offer__tag--plain">{{ o.promotionName }}</span>
       }
-      <strong class="price-offer__name">{{ o.product.name | productName }}</strong>
-      <app-price class="price-offer__price" [amount]="o.price" [was]="o.was"></app-price>
+      <!-- An offer on every available flavor names the model, never one flavor. -->
+      <strong class="price-offer__name">{{ (o.coversAll ? o.model.name : o.product.name) | productName }}</strong>
+      @if (o.coversAll && text.variants(o.model); as variants) {
+        <span class="price-offer__info">{{ variants }}</span>
+      }
+      <app-price class="price-offer__price" [amount]="o.price" [was]="o.was" [percent]="true"></app-price>
     </a>
   `,
   styleUrls: ['./offer-cards.scss'],

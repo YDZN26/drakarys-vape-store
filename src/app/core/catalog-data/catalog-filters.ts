@@ -44,7 +44,7 @@ export function durationRangeOf(duration: number | null): DurationKey | null {
 }
 
 export function hasPromotion(model: ModelView): boolean {
-  return model.onPromotion || model.kit !== null;
+  return model.onPromotion || model.kit !== null || model.combo !== null;
 }
 
 /** Does the model pass the filters? `skip` leaves one filter out (to count its own options). */

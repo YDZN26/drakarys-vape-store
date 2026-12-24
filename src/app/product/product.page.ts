@@ -21,6 +21,7 @@ import { LanguageService } from '../core/services/language.service';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { BATTERY_CARTRIDGES, FITTING_NOTICE } from './content/compatibility';
+import { comboSelection, productCombo } from './product-combo';
 import { NEEDS_E_LIQUID, REFILLABLE_CATEGORY_ID, Text, WARRANTY, contentOf } from './content/model-content';
 import {
   BatteryOffer,
@@ -176,6 +177,33 @@ export class ProductPage implements ViewWillEnter {
     return Math.max(0, main.stock - this.cart.quantityOf(main.id));
   });
 
+  // ── Combo ("Llévalo en combo") ─────────────────────────────────────────────
+  private readonly productsById = computed(() => new Map(this.store.products().map(p => [p.id, p])));
+  /** Product chosen by the customer for each other group of the combo (group index → id). */
+  readonly comboChosen = signal<ReadonlyMap<number, number>>(new Map());
+  private readonly comboOffer = computed(() => {
+    const variant = this.selected();
+    const pricing = this.store.catalogPricing();
+    if (!variant?.available || this.store.promotionsFailed() || !pricing.prices || !pricing.combos?.length) return null;
+    const prices = pricing.prices;
+    return productCombo(variant.product, {
+      combos: pricing.combos,
+      products: this.productsById(),
+      basePrice: p => prices.get(p.id)?.price ?? p.price,
+      priceItems: items => this.store.priceItems(items),
+    });
+  });
+  /** The combo with what is chosen, its total and savings from the pricing engine. */
+  readonly combo = computed(() => {
+    const offer = this.comboOffer();
+    const variant = this.selected();
+    if (!offer || !variant) return null;
+    const ids = this.comboChosen();
+    const chosen = new Map(offer.others.map(g => [g.group, g.choices.find(p => p.id === ids.get(g.group)) ?? g.choices[0]]));
+    const selection = comboSelection(offer, variant.product, chosen, items => this.store.priceItems(items));
+    return selection ? { offer, chosen, selection } : null;
+  });
+
   // ── Other pieces ───────────────────────────────────────────────────────────
   readonly cartridgeLinks = computed(() => {
     const model = this.model();
@@ -304,6 +332,27 @@ export class ProductPage implements ViewWillEnter {
       this.quantity.set(1);
       this.choice.set('alone');
     }
+  }
+
+  chooseComboPart(group: number, productId: number): void {
+    const chosen = new Map(this.comboChosen());
+    chosen.set(group, productId);
+    this.comboChosen.set(chosen);
+  }
+
+  /** Adds this product and what the combo still needs; the cart builds the combo. */
+  async addCombo(): Promise<void> {
+    const combo = this.combo();
+    if (!combo) return;
+    let added = 0;
+    for (const part of combo.selection.parts) added += this.cart.add(part.product.id, part.quantity, part.product.stock);
+    const toast = await this.toastCtrl.create({
+      message: this.translate.instant(added ? 'product.combo.added' : 'cart.noMoreStock', { name: combo.offer.promotion.name }),
+      duration: 1800,
+      position: 'bottom',
+      color: added ? 'success' : 'warning',
+    });
+    await toast.present();
   }
 
   /** Always in Spanish, with the exact name of the app (spec 09, 4.7). */

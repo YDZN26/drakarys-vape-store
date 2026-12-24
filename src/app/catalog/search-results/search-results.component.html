@@ -32,7 +32,7 @@
               @if (!hit.model.available) {
                 <span class="results__badge">{{ 'search.soldOutBadge' | translate }}</span>
               }
-              <app-price class="results__price" [amount]="hit.model.price" [from]="hit.model.from" [was]="hit.model.was"></app-price>
+              <app-price class="results__price" [amount]="hit.model.price" [from]="hit.model.from" [was]="hit.model.was" [percent]="true"></app-price>
             </span>
           </a>
         </li>

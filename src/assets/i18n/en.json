@@ -233,7 +233,16 @@
     "haveBattery": "Do you already have the battery?",
     "haveBatteryHint": "The cartridge only works with its battery.",
     "onlyCartridge": "Yes, I only want the cartridge",
-    "addTheBattery": "No, add the battery"
+    "addTheBattery": "No, add the battery",
+    "combo": {
+      "title": "Take it as a combo",
+      "missing": "What's missing:",
+      "thisOne": "Takes {{count}} of this product.",
+      "together": "Together you pay",
+      "savings": "You save {{savings}}",
+      "add": "Add the combo for {{total}}",
+      "added": "{{name}}: added to your cart"
+    }
   },
   "footer": {
     "logoAlt": "Drakarys",
@@ -467,7 +476,9 @@
     },
     "strip": {
       "title": "Limited time",
-      "more": "See promotions"
+      "more": "See promotions",
+      "models": "{{count}} models from {{price}}",
+      "seeOffer": "See offer"
     },
     "trust": {
       "qr": "Originals with QR code",
@@ -554,7 +565,16 @@
     "empty": "No promotions today.",
     "toCatalog": "See the catalog",
     "failed": "We couldn't load the promotions. Please try again.",
-    "note": "Promotions can't be combined. The best one for you is applied automatically. While stock lasts."
+    "note": "Promotions can't be combined. The best one for you is applied automatically. While stock lasts.",
+    "combosTitle": "Combos",
+    "combo": {
+      "tag": "Combo",
+      "until": "Until {{date}}",
+      "or": " or ",
+      "andMore": "{{list}} and {{count}} more models",
+      "example": "Example: {{list}}",
+      "see": "See the combo"
+    }
   },
   "meta": {
     "home": {
@@ -621,5 +641,18 @@
       "refill": "E-liquid is sold separately."
     },
     "warning": "If you don't smoke or vape, we don't recommend starting. Nicotine is addictive."
+  },
+  "combo": {
+    "notice": {
+      "amount": "In a combo: {{price}} off",
+      "percent": "In a combo: {{percent}}% off",
+      "lowered": "In a combo: down to {{price}}"
+    },
+    "discount": {
+      "amount": "{{price}} off",
+      "percent": "{{percent}}% off",
+      "groupTo": "{{group}}: down to {{price}}",
+      "groupPercent": "{{group}}: {{percent}}% off"
+    }
   }
 }

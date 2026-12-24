@@ -4,8 +4,9 @@
 import { FlavorType, brandOf, durationOf, flavorTypesOf, FLAVOR_TYPES } from '../config/product-attributes';
 import { isColorName } from '../i18n/product-glossary';
 import { Product } from '../models/product.model';
-import { BasePrice, HALF_CENT } from '../pricing/pricing-engine';
+import { BasePrice, HALF_CENT, priceCart } from '../pricing/pricing-engine';
 import { Promotion } from '../pricing/promotion.model';
+import { comboExample, comboGroups } from './combo-view';
 import { ProductModel, isAvailable, modelKey, splitName } from './model-grouping';
 
 /** How the card names the variants: "sabores", "colores" or "opciones". */
@@ -28,6 +29,19 @@ export function kitPartnerOf(groupName: string): KitPartner | null {
   if (first === 'bateria' || first === 'baterias') return 'battery';
   if (first === 'cartucho' || first === 'cartuchos') return 'cartridge';
   return null;
+}
+
+/**
+ * A combo this model is part of, only when it can be built today (spec 09, 4.5):
+ * "En combo: Bs. 60 menos", "En combo: 10% menos" or "En combo: baja a Bs. X".
+ */
+export interface ComboNotice {
+  promotionId: number;
+  name: string;
+  /** How the card says it. "lowered": this model goes down to `price` in the combo. */
+  says: 'amount' | 'percent' | 'lowered';
+  /** Bs. off (amount), percent off (percent) or the price in the combo (lowered). */
+  value: number;
 }
 
 /** A price promotion with an end date: shown the same in the card, product, home and /promotions. */
@@ -65,6 +79,8 @@ export interface ModelView {
   onPromotion: boolean;
   /** Kit it belongs to, only when the kit can be built today with products in stock. */
   kit: KitNotice | null;
+  /** Combo it belongs to, only when it can be built today. */
+  combo: ComboNotice | null;
   /** The price shown comes from a promotion with an end date. */
   offer: TimedOffer | null;
   /** Variant the card opens: the one that gives the price shown. */
@@ -117,6 +133,37 @@ function kitOf(model: ProductModel, pricing: ModelPricing, stockById: ReadonlyMa
   return { promotionId: kit.id, name: kit.name, price: kit.kitPrice!, with: partner };
 }
 
+/**
+ * The combo of a model that can be built today, priced by the engine with the
+ * cheapest products. More than one: the one that saves the most (on a tie, the oldest).
+ * "product" combos: "baja a Bs. X" for the models of a group that goes down; for the
+ * others, the Bs. the example saves.
+ */
+function comboOf(model: ProductModel, pricing: ModelPricing, products: ReadonlyMap<number, Product>): ComboNotice | null {
+  if (!pricing.prices || !pricing.combos?.length) return null;
+  const ids = new Set(model.variants.map(v => v.id));
+  const basePrice = (p: Product) => pricing.prices?.get(p.id)?.price ?? p.price;
+  const priceItems = (items: Parameters<typeof priceCart>[0]) => priceCart(items, pricing.promotions ?? []);
+  let best: { notice: ComboNotice; savings: number } | null = null;
+  for (const combo of pricing.combos) {
+    if (!combo.groups.some(g => g.productIds.some(id => ids.has(id)))) continue;
+    const example = comboExample(combo, products, basePrice, priceItems, ids);
+    if (!example || (best && example.savings <= best.savings + HALF_CENT)) continue;
+    let notice: ComboNotice;
+    if (combo.mode === 'amount') notice = { promotionId: combo.id, name: combo.name, says: 'amount', value: combo.value ?? 0 };
+    else if (combo.mode === 'percent') notice = { promotionId: combo.id, name: combo.name, says: 'percent', value: combo.value ?? 0 };
+    else {
+      const index = example.parts.findIndex(p => ids.has(p.product.id));
+      const lowers = index >= 0 && !!comboGroups(combo)[example.parts[index].group]?.discount;
+      notice = lowers
+        ? { promotionId: combo.id, name: combo.name, says: 'lowered', value: example.unitPrices[index] }
+        : { promotionId: combo.id, name: combo.name, says: 'amount', value: example.savings };
+    }
+    best = { notice, savings: example.savings };
+  }
+  return best?.notice ?? null;
+}
+
 const same = (a: number, b: number) => Math.abs(a - b) <= HALF_CENT;
 
 /** The promotion of a price, when it has an end date. */
@@ -126,7 +173,12 @@ export function timedOfferOf(promotionId: number | null, pricing: Pick<ModelPric
   return promotion?.end ? { promotionId, name: promotion.name, end: promotion.end } : null;
 }
 
-export function buildModelView(model: ProductModel, pricing: ModelPricing, stockById: ReadonlyMap<number, number>): ModelView {
+export function buildModelView(
+  model: ProductModel,
+  pricing: ModelPricing,
+  stockById: ReadonlyMap<number, number>,
+  products: ReadonlyMap<number, Product> = new Map(),
+): ModelView {
   const inStock = model.variants.filter(isAvailable);
   const counted = inStock.length > 0 ? inStock : model.variants;
   const priceOf = (p: Product): BasePrice =>
@@ -163,6 +215,7 @@ export function buildModelView(model: ProductModel, pricing: ModelPricing, stock
     partialPromotion: promoted.length > 0 && !allPromoted,
     onPromotion: promoted.length > 0,
     kit: kitOf(model, pricing, stockById),
+    combo: comboOf(model, pricing, products),
     offer: timedOfferOf(priceOf(chosen).promotionId, pricing),
     productId: chosen.id,
     variants: model.variants,
@@ -171,5 +224,6 @@ export function buildModelView(model: ProductModel, pricing: ModelPricing, stock
 
 export function buildModelViews(models: readonly ProductModel[], pricing: ModelPricing, products: readonly Product[]): ModelView[] {
   const stockById = new Map(products.map(p => [p.id, p.stock]));
-  return models.map(model => buildModelView(model, pricing, stockById));
+  const byId = new Map(products.map(p => [p.id, p]));
+  return models.map(model => buildModelView(model, pricing, stockById, byId));
 }

@@ -66,6 +66,99 @@
   min-height: 44px;
 }
 
+.combo-offer {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  border: 2px solid var(--dk-combo-border);
+  border-radius: var(--dk-radius-card);
+  background: var(--dk-combo-soft);
+  color: var(--dk-text);
+}
+
+.combo-offer__photos {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+
+  img {
+    width: 64px;
+    height: 96px;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+
+    @media (min-width: 1024px) {
+      width: 84px;
+      height: 120px;
+    }
+  }
+}
+
+.combo-offer__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.combo-offer__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.combo-offer__tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--dk-combo-bg);
+  color: var(--dk-combo);
+  font-size: 13px;
+  font-weight: 700;
+
+  &--date {
+    background: var(--dk-red);
+    color: var(--dk-on-dark);
+  }
+}
+
+.combo-offer__name {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.05;
+}
+
+.combo-offer__groups {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 15px;
+}
+
+.combo-offer__discount {
+  margin: 0;
+  color: var(--dk-combo);
+  font-weight: 700;
+}
+
+.combo-offer__example {
+  margin: 0;
+  color: var(--dk-text-2);
+  font-size: 14px;
+}
+
+.combo-offer__price {
+  font-size: 22px;
+}
+
+.combo-offer__btn {
+  margin-top: 4px;
+  min-height: 44px;
+}
+
 .price-offer {
   height: 100%;
   box-sizing: border-box;
@@ -136,6 +229,11 @@
 .price-offer__name {
   font-weight: 600;
   line-height: 1.3;
+}
+
+.price-offer__info {
+  color: var(--dk-text-2);
+  font-size: 14px;
 }
 
 .price-offer__price {

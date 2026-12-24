@@ -20,6 +20,9 @@
   @if (m.kit; as kit) {
     <span class="card__tag card__tag--kit">{{ text.kitNotice(kit) }}</span>
   }
+  @if (m.combo; as combo) {
+    <span class="card__tag card__tag--combo">{{ text.comboNotice(combo) }}</span>
+  }
   @if (m.offer; as offer) {
     <span class="card__tag card__tag--offer">{{ text.offerUntil(offer) }}</span>
   }
@@ -29,5 +32,5 @@
   @if (!m.available) {
     <span class="card__tag card__tag--sold-out">{{ 'catalog.soldOut' | translate }}</span>
   }
-  <app-price class="card__price" [amount]="m.price" [from]="m.from" [was]="m.was"></app-price>
+  <app-price class="card__price" [amount]="m.price" [from]="m.from" [was]="m.was" [percent]="true"></app-price>
 </a>

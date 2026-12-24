@@ -236,6 +236,16 @@ button:focus-visible {
   font-weight: 600;
 }
 
+.home-strip__info {
+  color: var(--dk-text-2);
+}
+
+.home-strip__cta {
+  width: 100%;
+  color: var(--dk-blue);
+  font-weight: 700;
+}
+
 // ── Guarantees ─────────────────────────────────────────────────────────────
 
 .home-trust {

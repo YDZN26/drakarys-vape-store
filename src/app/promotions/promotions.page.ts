@@ -8,16 +8,17 @@ import { promotionList } from '../core/catalog-data/promotion-list';
 import { HeaderComponent } from '../core/header/header.component';
 import { PageMetaService } from '../core/services/page-meta.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
+import { ComboOfferCardComponent } from './combo-offer-card.component';
 import { KitOfferCardComponent } from './kit-offer-card.component';
 import { PriceOfferCardComponent } from './price-offer-card.component';
 
 /**
- * /promotions (spec 09, 9.66–9.69; mockups PromocionesWeb / PromocionesMovil): kits of the
- * app, offers with an end date and offers without one. All from the app's promotions.
+ * /promotions (spec 09, 9.66–9.69; mockups PromocionesWeb / PromocionesMovil): kits and combos
+ * of the app, offers with an end date and offers without one. All from the app's promotions.
  */
 @Component({
   selector: 'app-promotions',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, KitOfferCardComponent, PriceOfferCardComponent],
+  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, KitOfferCardComponent, ComboOfferCardComponent, PriceOfferCardComponent],
   templateUrl: './promotions.page.html',
   styleUrls: ['./promotions.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +42,7 @@ export class PromotionsPage implements ViewWillEnter {
   );
   readonly empty = computed(() => {
     const l = this.list();
-    return !!l && !l.kits.length && !l.timed.length && !l.others.length;
+    return !!l && !l.kits.length && !l.combos.length && !l.timed.length && !l.others.length;
   });
 
   constructor() {

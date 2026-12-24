@@ -50,23 +50,31 @@
       </div>
     </section>
 
-    <!-- "Por tiempo limitado": the offer with an end date that ends first (9.66). -->
+    <!-- "Por tiempo limitado": the promotion with an end date that ends first (9.66). -->
     @if (strip(); as s) {
+      @let one = s.offers.length === 1 ? s.offers[0] : null;
       <section class="home-strip" aria-labelledby="home-strip-title">
-        <a class="home-strip__card" [routerLink]="['/product', s.first.product.id]">
+        <a class="home-strip__card" [routerLink]="one ? ['/product', one.product.id] : ['/promotions']">
           @if (stripPhoto(); as photo) {
             <img class="home-strip__photo" [src]="photo" alt="" width="96" height="96" loading="lazy" decoding="async" />
           }
           <span class="home-strip__text">
             <span class="home-strip__label" id="home-strip-title">{{ 'home.strip.title' | translate }}</span>
-            <span class="home-strip__tag">{{ text.offerUntil(s.first.offer!) }}</span>
-            <strong class="home-strip__name">{{ s.first.product.name | productName }}</strong>
-            <app-price class="home-strip__price" [amount]="s.first.price" [was]="s.first.was"></app-price>
+            <span class="home-strip__tag">{{ text.offerUntil(s.offer) }}</span>
+            @if (one) {
+              <!-- An offer on every available flavor names the model, never one flavor. -->
+              <strong class="home-strip__name">{{ (one.coversAll ? one.model.name : one.product.name) | productName }}</strong>
+              @if (one.coversAll && text.variants(one.model); as variants) {
+                <span class="home-strip__info">{{ variants }}</span>
+              }
+              <app-price class="home-strip__price" [amount]="one.price" [was]="one.was" [percent]="true"></app-price>
+              <span class="home-strip__cta">{{ 'home.strip.seeOffer' | translate }}</span>
+            } @else {
+              <strong class="home-strip__name">{{ 'home.strip.models' | translate: { count: s.offers.length, price: bs(s.from) } }}</strong>
+              <span class="home-strip__cta">{{ 'home.strip.more' | translate }}</span>
+            }
           </span>
         </a>
-        @if (s.count > 1) {
-          <a class="home-link" routerLink="/promotions">{{ 'home.strip.more' | translate }}</a>
-        }
       </section>
     }
 

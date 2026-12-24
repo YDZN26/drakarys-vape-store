@@ -34,6 +34,16 @@
             </ul>
           </section>
         }
+        @if (l.combos.length) {
+          <section class="promos__section" aria-labelledby="promos-combos">
+            <h2 class="dk-title promos__h2" id="promos-combos">{{ 'promotions.combosTitle' | translate }}</h2>
+            <ul class="promos__kits" role="list">
+              @for (c of l.combos; track c.promotion.id) {
+                <li><app-combo-offer-card [offer]="c"></app-combo-offer-card></li>
+              }
+            </ul>
+          </section>
+        }
         @if (l.timed.length) {
           <section class="promos__section" aria-labelledby="promos-timed">
             <h2 class="dk-title promos__h2" id="promos-timed">{{ 'home.strip.title' | translate }}</h2>

@@ -55,6 +55,6 @@ describe('promotion list (spec 09, 9.66–9.69)', () => {
   });
 
   it('nothing when the promotions could not be read', () => {
-    expect(listOf(PRODUCTS, PROMOTIONS, NOW, true)).toEqual({ kits: [], timed: [], others: [] });
+    expect(listOf(PRODUCTS, PROMOTIONS, NOW, true)).toEqual({ kits: [], combos: [], timed: [], others: [] });
   });
 });

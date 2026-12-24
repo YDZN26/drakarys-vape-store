@@ -6,7 +6,6 @@ import { DURATION_RANGES, DurationKey, TOP_BRANDS, durationRangeOf, sortModels }
 import { brandSlug } from '../core/catalog-data/catalog-url';
 import { isAvailable } from '../core/catalog-data/model-grouping';
 import { ModelView } from '../core/catalog-data/model-view';
-import { PriceOffer } from '../core/catalog-data/promotion-list';
 import { Category } from '../core/models/category.model';
 import { DISPOSABLE_CATEGORY_ID } from '../finder/finder-view';
 import { modelByName } from '../product/product-view';
@@ -111,9 +110,4 @@ export function featuredModels(models: readonly ModelView[]): ModelView[] {
 export function sealedKit(models: readonly ModelView[]): ModelView | null {
   const kit = modelByName(models, SEALED_KIT_MODEL);
   return kit?.available ? kit : null;
-}
-
-/** "Por tiempo limitado": the offer that ends first, and how many there are. */
-export function timedStrip(timed: readonly PriceOffer[]): { first: PriceOffer; count: number } | null {
-  return timed.length ? { first: timed[0], count: timed.length } : null;
 }

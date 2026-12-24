@@ -430,6 +430,76 @@ ion-content {
 }
 
 // Phone: the add bar stays at the bottom of the screen while the product is in view.
+.product__combo {
+  margin-top: 18px;
+  padding: 16px;
+  border: 2px solid var(--dk-combo-border);
+  border-radius: var(--dk-radius-card);
+  background: var(--dk-combo-soft);
+
+  p {
+    margin: 0 0 6px;
+  }
+}
+
+.product__combo-title {
+  margin: 0 0 6px;
+  color: var(--dk-combo);
+}
+
+.product__combo-name {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.product__combo-discount {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--dk-combo-bg);
+  color: var(--dk-combo);
+  font-weight: 700;
+}
+
+.product__combo-parts {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+
+.product__combo-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  select {
+    min-height: var(--dk-tap);
+    max-width: 100%;
+    padding: 0 10px;
+    border: 1px solid var(--dk-border-strong);
+    border-radius: var(--dk-radius);
+    background: var(--dk-surface);
+    color: var(--dk-text);
+    font: inherit;
+  }
+}
+
+.product__combo-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 18px;
+}
+
+.product__combo-savings {
+  color: var(--dk-combo);
+  font-weight: 700;
+}
+
+.product__combo-add {
+  min-height: var(--dk-tap);
+}
+
 .product__bar {
   position: sticky;
   bottom: 0;

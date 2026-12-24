@@ -9,7 +9,7 @@ import { BottomNavComponent } from '../core/bottom-nav/bottom-nav.component';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { CatalogTextService, formatCount } from '../core/catalog-data/catalog-text.service';
 import { isAvailable } from '../core/catalog-data/model-grouping';
-import { promotionList } from '../core/catalog-data/promotion-list';
+import { promotionList, timedStrip } from '../core/catalog-data/promotion-list';
 import { HeaderComponent } from '../core/header/header.component';
 import { localizedProductName } from '../core/i18n/product-glossary';
 import { CategoryNamePipe } from '../core/pipes/category-name.pipe';
@@ -22,7 +22,7 @@ import { KitOfferCardComponent } from '../promotions/kit-offer-card.component';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { DISPOSABLE_CATEGORY_ID } from '../finder/finder-view';
-import { COVER_LABEL, brandCards, categoryCards, durationCards, featuredModels, homeCover, sealedKit, timedStrip } from './home-view';
+import { COVER_LABEL, brandCards, categoryCards, durationCards, featuredModels, homeCover, sealedKit } from './home-view';
 
 /** Photos of the cover: up to 5 different flavors of the cover model. */
 const COVER_PHOTOS = 5;
@@ -74,7 +74,7 @@ export class HomePage implements ViewWillEnter {
   });
   readonly strip = computed(() => timedStrip(this.promotions().timed));
   readonly stripPhoto = computed(() => {
-    const first = this.strip()?.first;
+    const first = this.strip()?.offers[0];
     return first ? first.product.imageUrl || first.product.images?.find(Boolean) || first.model.photo : null;
   });
   /** Each category with its own photo, none from the section just before (cover and strip). */

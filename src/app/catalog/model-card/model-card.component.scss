@@ -127,6 +127,11 @@
     color: var(--dk-text);
   }
 
+  &--combo {
+    background: var(--dk-combo-bg);
+    color: var(--dk-combo);
+  }
+
   &--offer {
     background: var(--dk-red);
     color: #ffffff;

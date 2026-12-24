@@ -33,7 +33,7 @@
               <h1 class="dk-title product__title">{{ m.name | productName }}</h1>
               @if (price(); as p) {
                 <div class="product__price-row">
-                  <app-price class="product__price" [amount]="p.price" [was]="p.promotionId !== null ? p.listPrice : null"></app-price>
+                  <app-price class="product__price" [amount]="p.price" [was]="p.promotionId !== null ? p.listPrice : null" [percent]="true"></app-price>
                   <span class="product__stock" [class.product__stock--out]="!v.available">
                     {{ (v.available ? 'product.available' : 'catalog.soldOut') | translate }}
                   </span>
@@ -198,6 +198,47 @@
                   @if (limitReached()) {
                     <p class="product__limit" role="status">{{ 'cart.noMoreStock' | translate }}</p>
                   }
+                }
+
+                <!-- "Llévalo en combo": what is missing, total and savings from the pricing engine. -->
+                @if (combo(); as c) {
+                  <section class="product__combo" aria-labelledby="product-combo-title">
+                    <h2 class="product__h2 product__combo-title" id="product-combo-title">{{ 'product.combo.title' | translate }}</h2>
+                    <p class="product__combo-name">
+                      <strong>{{ c.offer.promotion.name }}</strong>
+                      <span class="product__combo-discount">{{ text.comboDiscount(c.offer.promotion) }}</span>
+                    </p>
+                    @if (c.offer.ownQuantity > 1) {
+                      <p class="product__combo-line">{{ 'product.combo.thisOne' | translate: { count: c.offer.ownQuantity } }}</p>
+                    }
+                    <p class="product__combo-line">{{ 'product.combo.missing' | translate }}</p>
+                    <ul class="product__combo-parts">
+                      @for (g of c.offer.others; track g.group) {
+                        <li>
+                          @if (g.choices.length > 1) {
+                            <label class="product__combo-choice">
+                              <span>{{ g.quantity }} × {{ g.name | productName }}</span>
+                              <select (change)="chooseComboPart(g.group, +$any($event.target).value)">
+                                @for (p of g.choices; track p.id) {
+                                  <option [value]="p.id" [selected]="p.id === c.chosen.get(g.group)?.id">{{ p.name | productName }}</option>
+                                }
+                              </select>
+                            </label>
+                          } @else {
+                            {{ g.quantity }} × {{ g.choices[0].name | productName }}
+                          }
+                        </li>
+                      }
+                    </ul>
+                    <p class="product__combo-total">
+                      {{ 'product.combo.together' | translate }}
+                      <app-price [amount]="c.selection.total" [was]="c.selection.was"></app-price>
+                    </p>
+                    <p class="product__combo-savings">{{ 'product.combo.savings' | translate: { savings: bs(c.selection.savings) } }}</p>
+                    <button type="button" class="dk-btn product__combo-add" (click)="addCombo()">
+                      {{ 'product.combo.add' | translate: { total: bs(c.selection.total) } }}
+                    </button>
+                  </section>
                 }
               }
 

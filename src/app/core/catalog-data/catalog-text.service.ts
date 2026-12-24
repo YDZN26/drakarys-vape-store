@@ -1,16 +1,23 @@
 import { Injectable, inject } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { localizedProductName } from '../i18n/product-glossary';
+import { Promotion } from '../pricing/promotion.model';
 import { Product } from '../models/product.model';
 import { LanguageService } from '../services/language.service';
 import { splitName } from './model-grouping';
-import { KitNotice, ModelView, TimedOffer } from './model-view';
+import { ComboNotice, KitNotice, ModelView, TimedOffer } from './model-view';
 import { boliviaDate } from '../pricing/bolivia-date';
 import { formatBs } from '../../shared/ui/price/format-bs';
 
 /** "6.000" in Spanish, "6,000" in English. */
 export function formatCount(value: number, lang: string): string {
   return String(Math.round(value)).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '.');
+}
+
+/** "10" or "12,5" in Spanish, "12.5" in English. */
+export function formatPercent(value: number, lang: string): string {
+  const text = String(Math.round(value * 100) / 100);
+  return lang === 'en' ? text : text.replace('.', ',');
 }
 
 /**
@@ -62,6 +69,34 @@ export class CatalogTextService {
     const lang = this.current();
     const key = `catalog.kitWith.${kit.with ?? 'none'}`;
     return this.translate.instant(key, { price: formatBs(kit.price, lang === 'en' ? 'en' : 'es') });
+  }
+
+  /** "En combo: Bs. 60 menos", "En combo: 10% menos" or "En combo: baja a Bs. 92,50". */
+  comboNotice(combo: Pick<ComboNotice, 'says' | 'value'>): string {
+    const lang = this.current() === 'en' ? 'en' : 'es';
+    if (combo.says === 'percent') return this.translate.instant('combo.notice.percent', { percent: formatPercent(combo.value, lang) });
+    const key = combo.says === 'lowered' ? 'combo.notice.lowered' : 'combo.notice.amount';
+    return this.translate.instant(key, { price: formatBs(combo.value, lang) });
+  }
+
+  /**
+   * How a combo lowers the price: "Bs. 60 menos", "10% menos", or for each group that
+   * goes down "Sale Vaplucky 5ml: baja a Bs. 12,50" / "…: 50% menos".
+   */
+  comboDiscount(combo: Pick<Promotion, 'mode' | 'value' | 'groups'>): string {
+    const lang = this.current() === 'en' ? 'en' : 'es';
+    if (combo.mode === 'amount') return this.translate.instant('combo.discount.amount', { price: formatBs(combo.value ?? 0, lang) });
+    if (combo.mode === 'percent') return this.translate.instant('combo.discount.percent', { percent: formatPercent(combo.value ?? 0, lang) });
+    return [...combo.groups]
+      .sort((a, b) => a.order - b.order || a.id - b.id)
+      .filter(g => g.discount)
+      .map(g => {
+        const group = localizedProductName(g.name, lang);
+        return g.discount!.mode === 'fixed'
+          ? this.translate.instant('combo.discount.groupTo', { group, price: formatBs(g.discount!.value, lang) })
+          : this.translate.instant('combo.discount.groupPercent', { group, percent: formatPercent(g.discount!.value, lang) });
+      })
+      .join(' · ');
   }
 
   /** "Promo Navideña, hasta el 31 de diciembre": the same text everywhere the offer shows (9.66). */

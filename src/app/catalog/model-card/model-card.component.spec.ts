@@ -12,7 +12,7 @@ function view(extra: Partial<ModelView> = {}): ModelView {
   return {
     key: 'waka pocket 6000 puffs', name: 'Waka Pocket 6000 Puffs', categoryId: 2, brand: 'Waka', duration: 6000,
     flavorTypes: ['fruity'], variantCount: 3, variantWord: 'flavors', photo: null, available: true, featured: false,
-    price: 175, from: false, was: null, partialPromotion: false, onPromotion: false, kit: null, offer: null, productId: 21, variants: [],
+    price: 175, from: false, was: null, partialPromotion: false, onPromotion: false, kit: null, combo: null, offer: null, productId: 21, variants: [],
     ...extra,
   };
 }
