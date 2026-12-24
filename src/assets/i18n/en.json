@@ -168,9 +168,9 @@
     "allFlavors": "All",
     "noFlavor": "We don't have that flavor in this model. Try another word or tap All.",
     "seeAll": {
-      "flavors": "See all {{count}} flavors",
-      "colors": "See all {{count}} colors",
-      "options": "See all {{count}} options"
+      "flavors": "See all flavors",
+      "colors": "See all colors",
+      "options": "See all options"
     },
     "allSoldOut": "This product is sold out for now. Ask us when it comes back.",
     "variantSoldOut": "{{name}} is sold out. Choose another option or ask us when it comes back.",

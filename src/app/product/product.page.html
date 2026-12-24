@@ -116,7 +116,7 @@
                   }
                   @if (browsing() && filteredVariants().length > shownVariants().length) {
                     <button type="button" class="product__more" (click)="showAllVariants.set(true)">
-                      {{ 'product.seeAll.' + m.variantWord | translate: { count: variants().length } }}
+                      {{ 'product.seeAll.' + m.variantWord | translate }}
                     </button>
                   }
                 </section>

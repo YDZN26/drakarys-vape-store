@@ -175,4 +175,8 @@ ion-content.cart-content {
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  // On the dark summary bar (the inherited color was almost invisible).
+  color: #7ee2a2;
 }

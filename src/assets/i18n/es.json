@@ -168,9 +168,9 @@
     "allFlavors": "Todos",
     "noFlavor": "No tenemos ese sabor en este modelo. Prueba con otra palabra o toca Todos.",
     "seeAll": {
-      "flavors": "Ver los {{count}} sabores",
-      "colors": "Ver los {{count}} colores",
-      "options": "Ver las {{count}} opciones"
+      "flavors": "Ver todos los sabores",
+      "colors": "Ver todos los colores",
+      "options": "Ver todas las opciones"
     },
     "allSoldOut": "Este producto está agotado por ahora. Pregúntanos cuándo llega.",
     "variantSoldOut": "{{name}} está agotado. Elige otra opción o pregúntanos cuándo llega.",
