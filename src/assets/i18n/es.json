@@ -255,9 +255,6 @@
     "confirmButton": "SÍ, SOY MAYOR DE EDAD",
     "declineButton": "NO, SOY MENOR DE EDAD"
   },
-  "storeClosedBanner": {
-    "defaultMessage": "Actualmente estamos cerrados. Vuelve durante nuestro horario de atención."
-  },
   "guides": {
     "common": {
       "disclaimer": "Venta exclusiva para mayores de 18 años."
@@ -447,5 +444,9 @@
       "originalA": "Cada producto se verifica con su código QR oficial."
     },
     "kitNote": "En {{models}} el precio es el del kit."
+  },
+  "storeClosed": {
+    "title": "La tienda está cerrada ahora",
+    "body": "Puedes enviar tu pedido igual. Te respondemos {{hours}}."
   }
 }

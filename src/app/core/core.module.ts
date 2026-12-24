@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 
-import { StoreClosedBannerComponent } from './store-hours/store-closed-banner/store-closed-banner.component';
 import { ProductCardComponent } from '../catalog/components/product-card/product-card.component';
 import { CategoryNamePipe } from './pipes/category-name.pipe';
 import { ProductNamePipe } from './pipes/product-name.pipe';
@@ -14,13 +13,11 @@ import { BottomNavComponent } from './bottom-nav/bottom-nav.component';
 
 @NgModule({
   declarations: [
-    StoreClosedBannerComponent,
     ProductCardComponent,
   ],
   // Standalone pieces shared with the module-based pages.
   imports: [CommonModule, IonicModule, TranslateModule, CategoryNamePipe, ProductNamePipe, LanguageToggleComponent, HeaderComponent, SiteFooterComponent, BottomNavComponent],
   exports: [
-    StoreClosedBannerComponent,
     ProductCardComponent,
     CategoryNamePipe,
     ProductNamePipe,

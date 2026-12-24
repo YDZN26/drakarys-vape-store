@@ -255,9 +255,6 @@
     "confirmButton": "YES, I'M OF LEGAL AGE",
     "declineButton": "NO, I'M UNDERAGE"
   },
-  "storeClosedBanner": {
-    "defaultMessage": "We're currently closed. Come back during business hours."
-  },
   "guides": {
     "common": {
       "disclaimer": "Exclusively for sale to adults 18 and older."
@@ -447,5 +444,9 @@
       "originalA": "Every product is verified with its official QR code."
     },
     "kitNote": "For {{models}} it is the kit price."
+  },
+  "storeClosed": {
+    "title": "The store is closed right now",
+    "body": "You can still send your order. We reply {{hours}}."
   }
 }

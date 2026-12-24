@@ -1,74 +1,48 @@
 import { TestBed } from '@angular/core/testing';
-import { firstValueFrom } from 'rxjs';
-import { StoreHoursService } from './store-hours.service';
+import { StoreHoursService, isStoreOpen } from './store-hours.service';
+import { hoursText } from './store-closed-notice.component';
 
 // Store hours: Monday–Saturday 10:30–21:00, Bolivia time (UTC−4). Closed on Sundays.
 // Instants are built in UTC so the tests do not depend on the machine's time zone:
 // Bolivia hh:mm = UTC (hh + 4):mm. 2024-01-15 is a Monday, 2024-01-14 a Sunday.
-const boliviaTime = (day: number, hours: number, minutes: number): Date =>
-  new Date(Date.UTC(2024, 0, day, hours + 4, minutes));
+const boliviaTime = (day: number, hours: number, minutes: number): Date => new Date(Date.UTC(2024, 0, day, hours + 4, minutes));
 
-describe('StoreHoursService', () => {
-  let service: StoreHoursService;
+describe('store hours (spec 09, 9.61)', () => {
+  it('Monday: closed at 10:29, open at 10:30 and 20:59, closed at 21:00', () => {
+    expect(isStoreOpen(boliviaTime(15, 10, 29))).toBeFalse();
+    expect(isStoreOpen(boliviaTime(15, 10, 30))).toBeTrue();
+    expect(isStoreOpen(boliviaTime(15, 20, 59))).toBeTrue();
+    expect(isStoreOpen(boliviaTime(15, 21, 0))).toBeFalse();
+  });
 
-  const isOpenAt = async (instant: Date): Promise<boolean> => {
-    jasmine.clock().mockDate(instant);
-    return firstValueFrom(service.isOpen());
-  };
+  it('closed all Sunday', () => {
+    expect(isStoreOpen(boliviaTime(14, 12, 0))).toBeFalse();
+  });
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [StoreHoursService] });
-    service = TestBed.inject(StoreHoursService);
+  it('Saturday 23:00 in Bolivia is already Sunday in UTC: still Saturday for the store, and closed', () => {
+    expect(isStoreOpen(boliviaTime(20, 20, 0))).toBeTrue();
+    expect(isStoreOpen(boliviaTime(20, 23, 0))).toBeFalse();
+  });
+
+  it('checks again every minute', () => {
     jasmine.clock().install();
+    try {
+      jasmine.clock().mockDate(boliviaTime(15, 10, 29));
+      TestBed.configureTestingModule({});
+      const service = TestBed.inject(StoreHoursService);
+      expect(service.open()).toBeFalse();
+      jasmine.clock().tick(60_000);
+      expect(service.open()).toBeTrue();
+    } finally {
+      jasmine.clock().uninstall();
+    }
   });
 
-  afterEach(() => {
-    jasmine.clock().uninstall();
-  });
-
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
-  it('is closed at 10:29 on a weekday', async () => {
-    expect(await isOpenAt(boliviaTime(15, 10, 29))).toBeFalse();
-  });
-
-  it('opens at 10:30 on a weekday', async () => {
-    expect(await isOpenAt(boliviaTime(15, 10, 30))).toBeTrue();
-  });
-
-  it('is still open at 20:59', async () => {
-    expect(await isOpenAt(boliviaTime(15, 20, 59))).toBeTrue();
-  });
-
-  it('is closed at 21:00', async () => {
-    expect(await isOpenAt(boliviaTime(15, 21, 0))).toBeFalse();
-  });
-
-  it('is open on Saturday at 12:00', async () => {
-    expect(await isOpenAt(boliviaTime(20, 12, 0))).toBeTrue();
-  });
-
-  it('is closed all day on Sunday', async () => {
-    expect(await isOpenAt(boliviaTime(14, 12, 0))).toBeFalse();
-    expect(await isOpenAt(boliviaTime(14, 10, 30))).toBeFalse();
-  });
-
-  it('uses Bolivia time even if the device is in another time zone', async () => {
-    // Monday 11:00 in Bolivia is already Tuesday 00:00 for a device in Tokyo (UTC+9),
-    // and Monday 16:00 in Madrid (UTC+1). Fake the device's local clock as Tokyo:
-    spyOn(Date.prototype, 'getDay').and.returnValue(2);
-    spyOn(Date.prototype, 'getHours').and.returnValue(0);
-    spyOn(Date.prototype, 'getMinutes').and.returnValue(0);
-    expect(await isOpenAt(boliviaTime(15, 11, 0))).toBeTrue();
-
-    // Sunday 11:00 in Bolivia is Monday 00:00 in Tokyo: still closed (it is Sunday in the store).
-    expect(await isOpenAt(boliviaTime(14, 11, 0))).toBeFalse();
-  });
-
-  it('getClosedMessage emits null when no custom message is set', async () => {
-    const message = await firstValueFrom(service.getClosedMessage());
-    expect(message).toBeNull();
+  it('the hours text comes from store-info', () => {
+    expect(hoursText('es')).toBe('de lunes a sábado, de 10:30 a 21:00');
+    expect(hoursText('en')).toBe('Monday to Saturday, 10:30 a.m. to 9:00 p.m.');
+    expect(hoursText('es', { days: [1, 3, 5], opens: '09:00', closes: '18:30', utcOffsetMinutes: -240 })).toBe(
+      'lunes, miércoles y viernes, de 09:00 a 18:30',
+    );
   });
 });

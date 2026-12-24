@@ -71,7 +71,7 @@ describe('CatalogPage', () => {
           useValue: { getCategories: () => of([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }]) },
         },
         { provide: CartService, useValue: { totalItemCount$: new BehaviorSubject(0) } },
-        { provide: StoreHoursService, useValue: { isOpen: () => of(true), getClosedMessage: () => of(null) } },
+        { provide: StoreHoursService, useValue: { open: signal(true) } },
       ],
     });
     harness = await RouterTestingHarness.create();
