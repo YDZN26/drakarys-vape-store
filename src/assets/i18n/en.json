@@ -109,14 +109,31 @@
     "pricePerUnitSuffix": "each",
     "total": "Total",
     "sendWhatsAppOrder": "Send Order via WhatsApp",
-    "outOfStockToast": "No more stock available for this product",
     "whatsappMessage": {
       "greeting": "Hi! I'd like to order the following items:",
       "quantityLabel": "Quantity: {{quantity}}",
       "priceLabel": "Price: Bs. {{price}}",
       "urlLabel": "URL: {{url}}",
       "totalLabel": "Grand Total: Bs. {{total}}",
-      "thanks": "Thank you!"
+      "thanks": "Thank you!",
+      "kitDiscount": "{{name}} discount: Bs. {{amount}}",
+      "promoDiscount": "Promotion discount: Bs. {{amount}}",
+      "totalWithoutPromotions": "Total without promotions, to be confirmed: Bs. {{total}}"
+    },
+    "loadError": "We couldn't load your cart. We kept it as it was.",
+    "noMoreStock": "We have no more units available for now",
+    "less": "Remove one",
+    "more": "Add one",
+    "remove": "Remove from cart",
+    "kitDiscount": "{{name}} discount",
+    "promoDiscount": "Promotion discount",
+    "totalWithoutPromotions": "Total without promotions, to be confirmed",
+    "priceChanged": "Prices changed. Check the total and send the order again.",
+    "removeSoldOut": "Remove the sold-out products to send the order.",
+    "notices": {
+      "removed": "We removed a product that is no longer available.",
+      "reduced": "We set {{name}} to {{quantity}}: we have no more units for now.",
+      "soldOut": "{{name}} is sold out for now."
     }
   },
   "productDetail": {

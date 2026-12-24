@@ -51,7 +51,7 @@ export class ProductCardComponent {
 
   async addToCart(event: Event): Promise<void> {
     event.stopPropagation();
-    this.cartService.addItem(this.product, 1);
+    this.cartService.add(this.product.id, 1, this.product.stock);
 
     const toast = await this.toastCtrl.create({
       message: this.translateService.instant('product.addedToCartToast', {

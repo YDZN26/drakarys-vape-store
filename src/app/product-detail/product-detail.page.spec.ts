@@ -36,7 +36,7 @@ describe('ProductDetailPage', () => {
 
   async function configure(product: Product | null, id = '1'): Promise<void> {
     productServiceSpy = jasmine.createSpyObj('ProductService', ['getProductById']);
-    cartServiceSpy = jasmine.createSpyObj('CartService', ['addItem'], { totalItemCount$: of(0) });
+    cartServiceSpy = jasmine.createSpyObj('CartService', ['add'], { totalItemCount$: of(0) });
     productServiceSpy.getProductById.and.returnValue(of(product));
 
     await TestBed.configureTestingModule({
@@ -165,7 +165,7 @@ describe('ProductDetailPage', () => {
     expect(component.quantity).toBe(0);
   });
 
-  it('addToCart calls cartService.addItem with the selected quantity, not always 1', async () => {
+  it('addToCart calls cartService.add with the selected quantity, not always 1', async () => {
     await configure({ ...MOCK_PRODUCT, stock: 5 });
 
     component.increaseQuantity();
@@ -175,9 +175,6 @@ describe('ProductDetailPage', () => {
 
     await component.addToCart();
 
-    expect(cartServiceSpy.addItem).toHaveBeenCalledWith(
-      { ...MOCK_PRODUCT, stock: 5 },
-      3
-    );
+    expect(cartServiceSpy.add).toHaveBeenCalledWith(MOCK_PRODUCT.id, 3, 5);
   });
 });

@@ -2,68 +2,97 @@
 
 <ion-content [fullscreen]="true" class="dk-page cart-content">
   <div class="dk-page__main">
-    <ng-container *ngIf="(items$ | async) as items">
-      <div class="empty-cart" *ngIf="items.length === 0">
+    @if (store.status() === 'error') {
+      <!-- The saved cart is kept; nothing is removed until the catalog can be read. -->
+      <div class="cart-alert" role="alert">
+        <p>{{ 'cart.loadError' | translate }}</p>
+        <ion-button fill="outline" (click)="retry()">{{ 'search.retry' | translate }}</ion-button>
+      </div>
+    }
+
+    @for (notice of notices(); track $index) {
+      <p class="cart-alert" role="status">{{ noticeText(notice) }}</p>
+    }
+
+    @if (lines().length === 0) {
+      <div class="empty-cart">
         <ion-icon name="cart-outline" class="empty-icon"></ion-icon>
         <p>{{ 'cart.emptyMessage' | translate }}</p>
         <ion-button fill="outline" (click)="goToCatalog()">
           {{ 'common.backToCatalog' | translate }}
         </ion-button>
       </div>
-
-      <ion-list class="cart-list" *ngIf="items.length > 0" lines="none">
-        <ion-item *ngFor="let item of items" class="cart-item">
-          <ion-thumbnail slot="start">
-            <img
-              [src]="mainImage(item)"
-              [alt]="item.product.name | productName"
-              [class.placeholder-logo]="isPlaceholderImage(item)"
-            />
-          </ion-thumbnail>
-          <ion-label>
-            <h3>{{ item.product.name | productName }}</h3>
-            <p>Bs.&nbsp;{{ item.product.price | number: '1.2-2' }} {{ 'cart.pricePerUnitSuffix' | translate }}</p>
-            <div class="qty-controls">
-              <ion-button fill="clear" size="small" class="qty-btn" (click)="decrease(item)">
-                <ion-icon slot="icon-only" name="remove-circle-outline"></ion-icon>
-              </ion-button>
-              <span class="qty-value">{{ item.quantity }}</span>
-              <ion-button fill="clear" size="small" class="qty-btn" (click)="increase(item)">
-                <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+    } @else if (store.status() === 'ready') {
+      <ion-list class="cart-list" lines="none">
+        @for (item of items(); track item.product.id) {
+          <ion-item class="cart-item" [class.cart-item--sold-out]="item.soldOut">
+            <ion-thumbnail slot="start">
+              <img [src]="mainImage(item)" [alt]="item.product.name | productName" [class.placeholder-logo]="isPlaceholderImage(item)" />
+            </ion-thumbnail>
+            <ion-label>
+              <h3>{{ item.product.name | productName }}</h3>
+              @if (item.soldOut) {
+                <p class="sold-out">{{ 'catalog.soldOut' | translate }}</p>
+              } @else {
+                <p>Bs.&nbsp;{{ item.product.price | number: '1.2-2' }} {{ 'cart.pricePerUnitSuffix' | translate }}</p>
+                <div class="qty-controls">
+                  <ion-button fill="clear" size="small" class="qty-btn" (click)="decrease(item)" [attr.aria-label]="'cart.less' | translate">
+                    <ion-icon slot="icon-only" name="remove-circle-outline"></ion-icon>
+                  </ion-button>
+                  <span class="qty-value">{{ item.line.quantity }}</span>
+                  <ion-button fill="clear" size="small" class="qty-btn" (click)="increase(item)" [attr.aria-label]="'cart.more' | translate">
+                    <ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+                  </ion-button>
+                </div>
+              }
+            </ion-label>
+            <div slot="end" class="item-end">
+              @if (!item.soldOut) {
+                <p class="line-subtotal">Bs.&nbsp;{{ item.product.price * item.line.quantity | number: '1.2-2' }}</p>
+              }
+              <ion-button fill="clear" color="danger" size="small" class="remove-btn" (click)="removeItem(item.product.id)" [attr.aria-label]="'cart.remove' | translate">
+                <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
               </ion-button>
             </div>
-          </ion-label>
-          <div slot="end" class="item-end">
-            <p class="line-subtotal">Bs.&nbsp;{{ lineSubtotal(item) | number: '1.2-2' }}</p>
-            <ion-button
-              fill="clear"
-              color="danger"
-              size="small"
-              class="remove-btn"
-              (click)="removeItem(item.product.id)"
-            >
-              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
-            </ion-button>
-          </div>
-        </ion-item>
+          </ion-item>
+        }
       </ion-list>
 
       <div class="cart-summary">
-        <div class="total-row">
-          <span>{{ 'cart.total' | translate }}</span>
-          <span class="total-value">Bs.&nbsp;{{ (totalPrice$ | async) | number: '1.2-2' }}</span>
-        </div>
-        <ion-button
-          expand="block"
-          class="whatsapp-btn"
-          [disabled]="items.length === 0"
-          (click)="sendWhatsAppOrder()"
-        >
+        @if (pricing(); as p) {
+          @if (!promotionsFailed()) {
+            @for (kit of p.kits; track kit.number) {
+              <div class="discount-row">
+                <span>{{ 'cart.kitDiscount' | translate: { name: kit.name } }}</span>
+                <span>−&nbsp;Bs.&nbsp;{{ kit.discount | number: '1.2-2' }}</span>
+              </div>
+            }
+            @if (promoSavings() > 0) {
+              <div class="discount-row">
+                <span>{{ 'cart.promoDiscount' | translate }}</span>
+                <span>−&nbsp;Bs.&nbsp;{{ promoSavings() | number: '1.2-2' }}</span>
+              </div>
+            }
+          }
+          <div class="total-row">
+            <span>{{ (promotionsFailed() ? 'cart.totalWithoutPromotions' : 'cart.total') | translate }}</span>
+            <span class="total-value">Bs.&nbsp;{{ p.total | number: '1.2-2' }}</span>
+          </div>
+        }
+        @if (priceChanged()) {
+          <p class="cart-alert" role="alert">{{ 'cart.priceChanged' | translate }}</p>
+        }
+        @if (hasSoldOut()) {
+          <p class="cart-alert" role="status">{{ 'cart.removeSoldOut' | translate }}</p>
+        }
+        <ion-button expand="block" class="whatsapp-btn" [disabled]="!canSend()" (click)="sendWhatsAppOrder()">
           <ion-icon slot="start" name="logo-whatsapp"></ion-icon>
           {{ 'cart.sendWhatsAppOrder' | translate }}
         </ion-button>
       </div>
-    </ng-container>
+    } @else if (store.status() !== 'error') {
+      <p class="cart-loading">{{ 'search.loading' | translate }}</p>
+    }
   </div>
   <app-site-footer></app-site-footer>
 </ion-content>

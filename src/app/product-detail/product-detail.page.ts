@@ -90,7 +90,7 @@ export class ProductDetailPage implements OnInit {
   async addToCart(): Promise<void> {
     if (!this.product || this.stockStatus === StockStatus.OutOfStock) return;
 
-    this.cartService.addItem(this.product, this.quantity);
+    this.cartService.add(this.product.id, this.quantity, this.product.stock);
 
     const toast = await this.toastCtrl.create({
       message: this.translateService.instant('product.addedToCartToast', {

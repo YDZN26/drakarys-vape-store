@@ -31,7 +31,7 @@ describe('ProductCardComponent', () => {
   let toastCtrlSpy: jasmine.SpyObj<ToastController>;
 
   beforeEach(async () => {
-    cartServiceSpy = jasmine.createSpyObj('CartService', ['addItem']);
+    cartServiceSpy = jasmine.createSpyObj('CartService', ['add']);
     toastCtrlSpy = jasmine.createSpyObj('ToastController', ['create']);
     toastCtrlSpy.create.and.resolveTo(jasmine.createSpyObj('HTMLIonToastElement', ['present']));
 
@@ -101,7 +101,7 @@ describe('ProductCardComponent', () => {
     spyOn(component.productTap, 'emit');
     const addToCartBtn = fixture.nativeElement.querySelector('.add-to-cart-btn');
     addToCartBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(cartServiceSpy.addItem).toHaveBeenCalledWith(MOCK_PRODUCT, 1);
+    expect(cartServiceSpy.add).toHaveBeenCalledWith(MOCK_PRODUCT.id, 1, MOCK_PRODUCT.stock);
     expect(component.productTap.emit).not.toHaveBeenCalled();
   });
 

@@ -141,3 +141,38 @@ ion-content.cart-content {
     font-weight: 700;
   }
 }
+
+.cart-alert {
+  margin: 12px 16px 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--dk-notice);
+  color: var(--dk-text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.cart-loading {
+  padding: 24px 16px;
+}
+
+.cart-item--sold-out {
+  opacity: 0.7;
+}
+
+.sold-out {
+  font-weight: 600;
+}
+
+.discount-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}

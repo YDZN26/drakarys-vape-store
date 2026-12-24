@@ -109,14 +109,31 @@
     "pricePerUnitSuffix": "c/u",
     "total": "Total",
     "sendWhatsAppOrder": "Enviar pedido por WhatsApp",
-    "outOfStockToast": "No hay más stock disponible de este producto",
     "whatsappMessage": {
       "greeting": "Hola, quiero comprar los siguientes artículos:",
       "quantityLabel": "Cantidad: {{quantity}}",
       "priceLabel": "Precio: Bs. {{price}}",
       "urlLabel": "URL: {{url}}",
       "totalLabel": "Precio Total: Bs. {{total}}",
-      "thanks": "Gracias."
+      "thanks": "Gracias.",
+      "kitDiscount": "Descuento {{name}}: Bs. {{amount}}",
+      "promoDiscount": "Descuento por promoción: Bs. {{amount}}",
+      "totalWithoutPromotions": "Total sin promociones, por confirmar: Bs. {{total}}"
+    },
+    "loadError": "No pudimos cargar tu carrito. Lo guardamos tal como estaba.",
+    "noMoreStock": "No tenemos más unidades disponibles por ahora",
+    "less": "Quitar uno",
+    "more": "Agregar uno",
+    "remove": "Quitar del carrito",
+    "kitDiscount": "Descuento {{name}}",
+    "promoDiscount": "Descuento por promoción",
+    "totalWithoutPromotions": "Total sin promociones, por confirmar",
+    "priceChanged": "Los precios cambiaron. Revisa el total y vuelve a enviar el pedido.",
+    "removeSoldOut": "Quita los productos agotados para enviar el pedido.",
+    "notices": {
+      "removed": "Quitamos un producto que ya no está disponible.",
+      "reduced": "Ajustamos {{name}} a {{quantity}}: no tenemos más unidades por ahora.",
+      "soldOut": "{{name}} está agotado por ahora."
     }
   },
   "productDetail": {
