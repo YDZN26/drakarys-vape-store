@@ -36,6 +36,9 @@ export class CatalogStore {
   );
 
   private loadedAt = 0;
+  private readonly readAtTime = signal(0);
+  /** When products and promotions were last read successfully (ms; 0 = never). */
+  readonly readAt = this.readAtTime.asReadonly();
   private running: Promise<void> | null = null;
 
   /** Current time; a method so tests can move the clock. */
@@ -58,7 +61,12 @@ export class CatalogStore {
     return this.load(this.status() === 'ready');
   }
 
-  /** "Reintentar" (catalog or promotions). */
+  /** Current time as the store sees it (ms). */
+  clock(): number {
+    return this.now();
+  }
+
+  /** "Reintentar" (catalog or promotions); also the new reading before sending an order. */
   retry(): Promise<void> {
     return this.load(this.status() === 'ready');
   }
@@ -91,6 +99,7 @@ export class CatalogStore {
     }
     this.products.set(products);
     this.loadedAt = this.now();
+    this.readAtTime.set(this.loadedAt);
     this.status.set('ready');
   }
 }

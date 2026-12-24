@@ -104,36 +104,64 @@
     }
   },
   "cart": {
-    "title": "Mi Carrito",
-    "emptyMessage": "Tu carrito está vacío",
-    "pricePerUnitSuffix": "c/u",
+    "title": "Tu pedido",
     "total": "Total",
-    "sendWhatsAppOrder": "Enviar pedido por WhatsApp",
-    "whatsappMessage": {
-      "greeting": "Hola, quiero comprar los siguientes artículos:",
-      "quantityLabel": "Cantidad: {{quantity}}",
-      "priceLabel": "Precio: Bs. {{price}}",
-      "urlLabel": "URL: {{url}}",
-      "totalLabel": "Precio Total: Bs. {{total}}",
-      "thanks": "Gracias.",
-      "kitDiscount": "Descuento {{name}}: Bs. {{amount}}",
-      "promoDiscount": "Descuento por promoción: Bs. {{amount}}",
-      "totalWithoutPromotions": "Total sin promociones, por confirmar: Bs. {{total}}"
-    },
     "loadError": "No pudimos cargar tu carrito. Lo guardamos tal como estaba.",
     "noMoreStock": "No tenemos más unidades disponibles por ahora",
     "less": "Quitar uno",
     "more": "Agregar uno",
     "remove": "Quitar del carrito",
     "kitDiscount": "Descuento {{name}}",
-    "promoDiscount": "Descuento por promoción",
     "totalWithoutPromotions": "Total sin promociones, por confirmar",
-    "priceChanged": "Los precios cambiaron. Revisa el total y vuelve a enviar el pedido.",
     "removeSoldOut": "Quita los productos agotados para enviar el pedido.",
     "notices": {
       "removed": "Quitamos un producto que ya no está disponible.",
       "reduced": "Ajustamos {{name}} a {{quantity}}: no tenemos más unidades por ahora.",
-      "soldOut": "{{name}} está agotado por ahora."
+      "soldOut": "{{name}} está agotado por ahora.",
+      "expired": "Terminó la promoción {{names}}. Actualizamos el total.",
+      "priceChanged": "Los precios cambiaron. Actualizamos el total."
+    },
+    "summary": "Resumen",
+    "keepShopping": "Seguir comprando",
+    "promotionsFailed": "No pudimos leer las promociones. El total es sin promociones, por confirmar.",
+    "empty": {
+      "title": "Tu carrito está vacío",
+      "text": "Agrega productos y envíanos tu pedido por WhatsApp.",
+      "catalog": "Ver el catálogo",
+      "promotions": "Ver promociones"
+    },
+    "battery": {
+      "title": "¿Ya tienes la {{battery}}?",
+      "text": "El cartucho no funciona sin ella.",
+      "add": "Agregar batería por {{price}}",
+      "have": "Ya la tengo"
+    },
+    "form": {
+      "name": "Tu nombre",
+      "delivery": "¿Cómo lo recibes?",
+      "pickup": "Recojo en la tienda",
+      "moto": "Entrega en moto",
+      "zone": "Zona o dirección",
+      "motoCost": "El costo de la moto te lo confirmamos por WhatsApp."
+    },
+    "preview": {
+      "title": "Así nos llega tu mensaje",
+      "spanish": "Te lo enviamos en español para que la tienda encuentre cada producto."
+    },
+    "send": {
+      "button": "Enviar pedido por WhatsApp",
+      "checking": "Revisando precios y stock…",
+      "opening": "Abriendo WhatsApp…",
+      "noPayment": "Todavía no pagas nada. Primero confirmamos el stock y coordinamos la entrega.",
+      "opened": "Abrimos WhatsApp con tu pedido. Envía el mensaje desde ahí.",
+      "blocked": "Tu navegador no abrió WhatsApp.",
+      "copy": "Copiar mensaje",
+      "copied": "Mensaje copiado. Pégalo en WhatsApp, en el chat de Drakarys.",
+      "copyFailed": "No pudimos copiarlo. Selecciona el texto y cópialo:",
+      "timeout": "Revisar los precios tardó demasiado y no abrimos WhatsApp.",
+      "failed": "No pudimos revisar los precios y el stock. Revisa tu conexión.",
+      "changed": "Tu pedido cambió. Revisa el total y vuelve a enviarlo.",
+      "sent": "Ya envié mi pedido, vaciar carrito"
     }
   },
   "product": {

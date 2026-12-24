@@ -1,101 +1,231 @@
 <app-header backHref="/catalog"></app-header>
 
-<ion-content [fullscreen]="true" class="dk-page cart-content">
+<ion-content class="dk-page cart-content">
   <div class="dk-page__main">
-    @if (store.status() === 'error') {
-      <!-- The saved cart is kept; nothing is removed until the catalog can be read. -->
-      <div class="cart-alert" role="alert">
-        <p>{{ 'cart.loadError' | translate }}</p>
-        <ion-button fill="outline" (click)="retry()">{{ 'search.retry' | translate }}</ion-button>
-      </div>
-    }
+    <main class="cart">
+      <app-store-closed-notice class="cart__closed"></app-store-closed-notice>
 
-    @for (notice of notices(); track $index) {
-      <p class="cart-alert" role="status">{{ noticeText(notice) }}</p>
-    }
-
-    @if (lines().length === 0) {
-      <div class="empty-cart">
-        <ion-icon name="cart-outline" class="empty-icon"></ion-icon>
-        <p>{{ 'cart.emptyMessage' | translate }}</p>
-        <ion-button fill="outline" (click)="goToCatalog()">
-          {{ 'common.backToCatalog' | translate }}
-        </ion-button>
-      </div>
-    } @else if (store.status() === 'ready') {
-      <ion-list class="cart-list" lines="none">
-        @for (item of items(); track item.product.id) {
-          <ion-item class="cart-item" [class.cart-item--sold-out]="item.soldOut">
-            <ion-thumbnail slot="start">
-              <img [src]="mainImage(item)" [alt]="item.product.name | productName" [class.placeholder-logo]="isPlaceholderImage(item)" />
-            </ion-thumbnail>
-            <ion-label>
-              <h3>{{ item.product.name | productName }}</h3>
-              @if (item.soldOut) {
-                <p class="sold-out">{{ 'catalog.soldOut' | translate }}</p>
-              } @else {
-                <p>Bs.&nbsp;{{ item.product.price | number: '1.2-2' }} {{ 'cart.pricePerUnitSuffix' | translate }}</p>
-                <div class="qty-controls">
-                  <ion-button fill="clear" size="small" class="qty-btn" (click)="decrease(item)">
-                    <ion-icon slot="icon-only" name="remove-circle-outline" aria-hidden="true"></ion-icon>
-                    <span class="dk-visually-hidden">{{ 'cart.less' | translate }}</span>
-                  </ion-button>
-                  <span class="qty-value">{{ item.line.quantity }}</span>
-                  <ion-button fill="clear" size="small" class="qty-btn" (click)="increase(item)">
-                    <ion-icon slot="icon-only" name="add-circle-outline" aria-hidden="true"></ion-icon>
-                    <span class="dk-visually-hidden">{{ 'cart.more' | translate }}</span>
-                  </ion-button>
-                </div>
-              }
-            </ion-label>
-            <div slot="end" class="item-end">
-              @if (!item.soldOut) {
-                <p class="line-subtotal">Bs.&nbsp;{{ item.product.price * item.line.quantity | number: '1.2-2' }}</p>
-              }
-              <ion-button fill="clear" color="danger" size="small" class="remove-btn" (click)="removeItem(item.product.id)">
-                <ion-icon slot="icon-only" name="trash-outline" aria-hidden="true"></ion-icon>
-                <span class="dk-visually-hidden">{{ 'cart.remove' | translate }}</span>
-              </ion-button>
-            </div>
-          </ion-item>
-        }
-      </ion-list>
-
-      <div class="cart-summary">
-        @if (pricing(); as p) {
-          @if (!promotionsFailed()) {
-            @for (kit of p.kits; track kit.number) {
-              <div class="discount-row">
-                <span>{{ 'cart.kitDiscount' | translate: { name: kit.name } }}</span>
-                <span>−&nbsp;Bs.&nbsp;{{ kit.discount | number: '1.2-2' }}</span>
-              </div>
-            }
-            @if (promoSavings() > 0) {
-              <div class="discount-row">
-                <span>{{ 'cart.promoDiscount' | translate }}</span>
-                <span>−&nbsp;Bs.&nbsp;{{ promoSavings() | number: '1.2-2' }}</span>
-              </div>
+      @if (!lines().length) {
+        <section class="cart-empty">
+          <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 4h2.5l2.2 11h10.6L20.5 7H6.2"></path>
+            <circle cx="9" cy="19.5" r="1.3"></circle>
+            <circle cx="17" cy="19.5" r="1.3"></circle>
+          </svg>
+          <h1 class="dk-title cart-empty__title">{{ 'cart.empty.title' | translate }}</h1>
+          <p>{{ 'cart.empty.text' | translate }}</p>
+          @if (notices().length) {
+            @for (n of notices(); track $index) {
+              <p class="cart-notice" role="status">{{ noticeText(n) }}</p>
             }
           }
-          <div class="total-row">
-            <span>{{ (promotionsFailed() ? 'cart.totalWithoutPromotions' : 'cart.total') | translate }}</span>
-            <span class="total-value">Bs.&nbsp;{{ p.total | number: '1.2-2' }}</span>
-          </div>
+          <a class="cart-btn cart-btn--primary" routerLink="/catalog">{{ 'cart.empty.catalog' | translate }}</a>
+          <a class="cart-btn cart-btn--secondary" routerLink="/promotions">{{ 'cart.empty.promotions' | translate }}</a>
+        </section>
+      } @else {
+        <h1 class="dk-title cart__title">{{ 'cart.title' | translate }}</h1>
+
+        @switch (store.status()) {
+          @case ('error') {
+            <div class="cart-notice" role="alert">
+              <p>{{ 'cart.loadError' | translate }}</p>
+              <button type="button" class="cart-link" (click)="retry()">{{ 'search.retry' | translate }}</button>
+            </div>
+          }
+          @case ('ready') {
+            <div class="cart__columns">
+              <div class="cart__main">
+                @if (promotionsFailed()) {
+                  <div class="cart-notice" role="status">
+                    <p>{{ 'cart.promotionsFailed' | translate }}</p>
+                    <button type="button" class="cart-link" (click)="retry()">{{ 'search.retry' | translate }}</button>
+                  </div>
+                }
+                @if (priceNotice(); as pn) {
+                  <p class="cart-notice" role="status">
+                    @if (pn.kind === 'expired') {
+                      {{ 'cart.notices.expired' | translate: { names: pn.names } }}
+                    } @else {
+                      {{ 'cart.notices.priceChanged' | translate }}
+                    }
+                  </p>
+                }
+                @for (n of notices(); track $index) {
+                  <p class="cart-notice" role="status">{{ noticeText(n) }}</p>
+                }
+
+                <ul class="cart-lines" [attr.aria-label]="'cart.title' | translate">
+                  @for (item of items(); track item.product.id) {
+                    @let name = nameParts(item);
+                    <li class="cart-line" [class.cart-line--sold-out]="item.soldOut">
+                      <a class="cart-line__photo" [routerLink]="['/product', item.product.id]" [attr.aria-label]="name.title">
+                        @if (photo(item); as src) {
+                          <img [src]="src" alt="" loading="lazy" />
+                        } @else {
+                          <span class="cart-line__no-photo" aria-hidden="true"></span>
+                        }
+                      </a>
+                      <div class="cart-line__body">
+                        <a class="cart-line__name" [routerLink]="['/product', item.product.id]">{{ name.title }}</a>
+                        @if (name.variant) {
+                          <span class="cart-line__info">{{ name.variant }}</span>
+                        }
+                        @if (item.soldOut) {
+                          <span class="cart-line__sold-out">{{ 'catalog.soldOut' | translate }}</span>
+                        }
+                        <div class="cart-line__row">
+                          @if (item.soldOut) {
+                            <button type="button" class="cart-link" (click)="removeItem(item.product.id)">{{ 'cart.remove' | translate }}</button>
+                          } @else {
+                            <div class="cart-qty" role="group" [attr.aria-label]="'product.quantity' | translate">
+                              <button type="button" class="cart-qty__btn" (click)="decrease(item)">
+                                <span aria-hidden="true">−</span>
+                                <span class="dk-visually-hidden">{{ (item.line.quantity === 1 ? 'cart.remove' : 'cart.less') | translate }}</span>
+                              </button>
+                              <span class="cart-qty__value" aria-live="polite">{{ item.line.quantity }}</span>
+                              <button type="button" class="cart-qty__btn" (click)="increase(item)">
+                                <span aria-hidden="true">+</span>
+                                <span class="dk-visually-hidden">{{ 'cart.more' | translate }}</span>
+                              </button>
+                            </div>
+                            <span class="cart-line__total">
+                              @if (onPromotion(item)) {
+                                <s class="cart-line__was">{{ bs(item.product.price * item.line.quantity) }}</s>
+                              }
+                              <strong>{{ bs(lineTotal(item)) }}</strong>
+                            </span>
+                          }
+                        </div>
+                        @if (limitReached() === item.product.id) {
+                          <span class="cart-line__limit" role="status">{{ 'cart.noMoreStock' | translate }}</span>
+                        }
+                      </div>
+                    </li>
+                  }
+                </ul>
+
+                @for (m of missing(); track m.key) {
+                  <section class="cart-battery" [attr.aria-label]="batteryTitle(m)">
+                    <p><b>{{ batteryTitle(m) }}</b> {{ 'cart.battery.text' | translate }}</p>
+                    @if (fittingText(m); as fitting) {
+                      <p class="cart-battery__fitting">{{ fitting }}</p>
+                    }
+                    <div class="cart-battery__actions">
+                      <button type="button" class="cart-btn cart-btn--outline" (click)="addBattery(m)">
+                        {{ 'cart.battery.add' | translate: { price: bs(m.extra) } }}
+                      </button>
+                      <button type="button" class="cart-link" (click)="dismissBattery(m)">{{ 'cart.battery.have' | translate }}</button>
+                    </div>
+                  </section>
+                }
+
+                <a class="cart-link cart__more" routerLink="/catalog">{{ 'cart.keepShopping' | translate }}</a>
+              </div>
+
+              <aside class="cart-summary" [attr.aria-label]="'cart.summary' | translate">
+                <section class="cart-form">
+                  <label class="cart-field">
+                    <span class="cart-field__label">{{ 'cart.form.name' | translate }}</span>
+                    <input type="text" autocomplete="name" [attr.maxlength]="nameMax" [value]="details().name" (input)="setName($any($event.target).value)" />
+                  </label>
+                  <fieldset class="cart-field cart-delivery">
+                    <legend class="cart-field__label">{{ 'cart.form.delivery' | translate }}</legend>
+                    <div class="cart-delivery__options">
+                      <label class="cart-option">
+                        <input type="radio" name="delivery" [checked]="details().delivery === 'pickup'" (change)="setDelivery('pickup')" />
+                        {{ 'cart.form.pickup' | translate }}
+                      </label>
+                      <label class="cart-option">
+                        <input type="radio" name="delivery" [checked]="details().delivery === 'moto'" (change)="setDelivery('moto')" />
+                        {{ 'cart.form.moto' | translate }}
+                      </label>
+                    </div>
+                  </fieldset>
+                  @if (details().delivery === 'moto') {
+                    <label class="cart-field">
+                      <span class="cart-field__label">{{ 'cart.form.zone' | translate }}</span>
+                      <input type="text" autocomplete="street-address" [attr.maxlength]="zoneMax" [value]="details().zone" (input)="setZone($any($event.target).value)" aria-describedby="moto-cost" />
+                      <span id="moto-cost" class="cart-field__hint">{{ 'cart.form.motoCost' | translate }}</span>
+                    </label>
+                  }
+                </section>
+
+                <section class="cart-preview">
+                  <h2 class="cart-preview__title">{{ 'cart.preview.title' | translate }}</h2>
+                  @if (language.lang() === 'en') {
+                    <p class="cart-field__hint">{{ 'cart.preview.spanish' | translate }}</p>
+                  }
+                  <div class="cart-preview__bubble" lang="es">
+                    @for (line of preview(); track $index) {
+                      <!-- One line, no spaces between the pieces: the preview is the text that is sent. -->
+                      <div class="cart-preview__line" [class.cart-preview__line--bullet]="line.bullet" [class.cart-preview__line--gap]="!line.parts.length">@if (line.bullet) {<span aria-hidden="true">•&nbsp;</span>}@for (part of line.parts; track $index) {@if (part.bold) {<b>{{ part.text }}</b>} @else {<span>{{ part.text }}</span>}}</div>
+                    }
+                  </div>
+                </section>
+
+                <section class="cart-total">
+                  @for (k of kitDiscounts(); track k.name) {
+                    <div class="cart-total__discount">
+                      <span>{{ 'cart.kitDiscount' | translate: { name: k.name } }}@if (k.count > 1) { (x{{ k.count }})}</span>
+                      <span>−&nbsp;{{ bs(k.discount) }}</span>
+                    </div>
+                  }
+                  <div class="cart-total__row">
+                    <span>{{ (promotionsFailed() ? 'cart.totalWithoutPromotions' : 'cart.total') | translate }}</span>
+                    <strong>{{ bs(pricing().total) }}</strong>
+                  </div>
+                  @if (hasSoldOut()) {
+                    <p class="cart-notice" role="status">{{ 'cart.removeSoldOut' | translate }}</p>
+                  }
+                  <button type="button" class="cart-btn cart-btn--primary" [disabled]="!canSend()" (click)="sendOrder()">
+                    {{ (sendState() === 'checking' ? 'cart.send.checking' : 'cart.send.button') | translate }}
+                  </button>
+                  <p class="cart-field__hint">{{ 'cart.send.noPayment' | translate }}</p>
+
+                  <div #statusBox class="cart-send-status" tabindex="-1" role="status">
+                    @switch (sendState()) {
+                      @case ('opened') {
+                        <p>{{ 'cart.send.opened' | translate }}</p>
+                      }
+                      @case ('blocked') {
+                        <p>{{ 'cart.send.blocked' | translate }}</p>
+                        <div class="cart-send-status__actions">
+                          <button type="button" class="cart-btn cart-btn--outline" (click)="openHere()">{{ 'search.retry' | translate }}</button>
+                          <button type="button" class="cart-btn cart-btn--outline" (click)="copyMessage()">{{ 'cart.send.copy' | translate }}</button>
+                        </div>
+                        @if (copied() === 'done') {
+                          <p>{{ 'cart.send.copied' | translate }}</p>
+                        } @else if (copied() === 'failed') {
+                          <p>{{ 'cart.send.copyFailed' | translate }}</p>
+                          <textarea class="cart-send-status__text" readonly rows="8" [value]="blockedMessage()"></textarea>
+                        }
+                      }
+                      @case ('timeout') {
+                        <p>{{ 'cart.send.timeout' | translate }}</p>
+                        <button type="button" class="cart-btn cart-btn--outline" (click)="sendOrder()">{{ 'search.retry' | translate }}</button>
+                      }
+                      @case ('failed') {
+                        <p>{{ 'cart.send.failed' | translate }}</p>
+                        <button type="button" class="cart-btn cart-btn--outline" (click)="sendOrder()">{{ 'search.retry' | translate }}</button>
+                      }
+                      @case ('changed') {
+                        <p>{{ 'cart.send.changed' | translate }}</p>
+                      }
+                    }
+                  </div>
+                  @if (orderOpened()) {
+                    <button type="button" class="cart-btn cart-btn--secondary" (click)="clearAfterSending()">{{ 'cart.send.sent' | translate }}</button>
+                  }
+                </section>
+              </aside>
+            </div>
+          }
+          @default {
+            <p class="cart-loading" aria-busy="true">{{ 'search.loading' | translate }}</p>
+          }
         }
-        @if (priceChanged()) {
-          <p class="cart-alert" role="alert">{{ 'cart.priceChanged' | translate }}</p>
-        }
-        @if (hasSoldOut()) {
-          <p class="cart-alert" role="status">{{ 'cart.removeSoldOut' | translate }}</p>
-        }
-        <ion-button expand="block" class="whatsapp-btn" [disabled]="!canSend()" (click)="sendWhatsAppOrder()">
-          <ion-icon slot="start" name="logo-whatsapp"></ion-icon>
-          {{ 'cart.sendWhatsAppOrder' | translate }}
-        </ion-button>
-      </div>
-    } @else if (store.status() !== 'error') {
-      <p class="cart-loading">{{ 'search.loading' | translate }}</p>
-    }
+      }
+    </main>
   </div>
   <app-site-footer></app-site-footer>
 </ion-content>

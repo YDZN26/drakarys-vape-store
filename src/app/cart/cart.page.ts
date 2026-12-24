@@ -1,39 +1,80 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
-import { ToastController, ViewWillEnter } from '@ionic/angular';
-import { TranslateService } from '@ngx-translate/core';
-import { firstValueFrom } from 'rxjs';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { IonicModule, ViewWillEnter } from '@ionic/angular';
+import { TranslatePipe } from '@ngx-translate/core';
 import { CartNotice, CheckedLine, checkCart } from '../core/cart/cart-check';
 import { buildOrderMessage } from '../core/cart/cart-message';
 import { CartService } from '../core/cart/cart.service';
-import { EMPTY_DETAILS } from '../core/cart/order-details';
+import { MissingBattery, missingBatteries } from '../core/cart/missing-battery';
+import { Delivery, NAME_MAX, OrderDetails, ZONE_MAX, loadDetails, saveDetails } from '../core/cart/order-details';
+import {
+  CHECK_TIMEOUT_MS,
+  FRESH_ENOUGH_MS,
+  ORDER_OPENED_KEY,
+  openWaitingWindow,
+  openWhatsAppWindow,
+  previewLines,
+  withinTime,
+} from '../core/cart/whatsapp-send';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
+import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
+import { splitName } from '../core/catalog-data/model-grouping';
 import { whatsappUrl } from '../core/constants/store-info';
-import { CartPricing, priceCart } from '../core/pricing/pricing-engine';
-import { PricingService } from '../core/pricing/pricing.service';
+import { HeaderComponent } from '../core/header/header.component';
+import { localizedProductName } from '../core/i18n/product-glossary';
+import { CartPricing } from '../core/pricing/pricing-engine';
 import { LanguageService } from '../core/services/language.service';
+import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
+import { StoreClosedNoticeComponent } from '../core/store-hours/store-closed-notice.component';
+import { FITTING_NOTICE } from '../product/content/compatibility';
+import { formatBs } from '../shared/ui/price/format-bs';
+
+const DISMISSED_KEY = 'drakarys_battery_dismissed';
+/** A second tap this soon after opening WhatsApp is ignored. */
+const DOUBLE_TAP_MS = 2_000;
+
+/** What happened with the last "Enviar pedido por WhatsApp". */
+export type SendState = 'idle' | 'checking' | 'opened' | 'blocked' | 'timeout' | 'changed' | 'failed';
+
+/** Messages shown after reading the data again (spec 09, 4.5 and 9.56). */
+export interface PriceNotice {
+  kind: 'expired' | 'priceChanged';
+  names?: string;
+}
+
+function sessionStore(doc: Document): Storage | null {
+  try {
+    return doc.defaultView?.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
+}
 
 /**
- * Cart (current design until phase 5). Since phase 4 it keeps only product ids and
- * quantities, checks them against the catalog, and gets the kits, discounts and total
- * from the pricing service (spec 09, 9.56).
+ * Cart (spec 09, phase 5; CarritoWeb, CarritoMovil, CarritoVacioMovil, CarritoCerradoMovil).
+ * Prices, kits and stock come from CatalogStore and the pricing engine (phase 4); the
+ * order goes by WhatsApp in Spanish, opened from a button and never emptied on its own.
  */
 @Component({
   selector: 'app-cart',
+  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, StoreClosedNoticeComponent],
   templateUrl: 'cart.page.html',
   styleUrls: ['cart.page.scss'],
-  standalone: false,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CartPage implements ViewWillEnter {
   private readonly cart = inject(CartService);
   readonly store = inject(CatalogStore);
-  private readonly pricingService = inject(PricingService);
-  private readonly router = inject(Router);
-  private readonly toastCtrl = inject(ToastController);
-  private readonly translate = inject(TranslateService);
-  private readonly language = inject(LanguageService);
+  readonly language = inject(LanguageService);
+  private readonly text = inject(CatalogTextService);
   private readonly document = inject(DOCUMENT);
+  private readonly session = sessionStore(this.document);
+
+  readonly nameMax = NAME_MAX;
+  readonly zoneMax = ZONE_MAX;
+
+  private readonly statusBox = viewChild<ElementRef<HTMLElement>>('statusBox');
 
   /** The saved lines, also while the catalog is being read (never emptied on an error). */
   readonly lines = this.cart.lines;
@@ -41,23 +82,66 @@ export class CartPage implements ViewWillEnter {
   readonly check = computed(() => (this.store.status() === 'ready' ? checkCart(this.lines(), this.store.products()) : null));
   readonly items = computed<CheckedLine[]>(() => this.check()?.checked ?? []);
   readonly hasSoldOut = computed(() => this.items().some(i => i.soldOut));
-
   readonly notices = signal<CartNotice[]>([]);
-  readonly pricing = signal<CartPricing | null>(null);
-  readonly promotionsFailed = signal(false);
-  /** The total changed right before sending: the customer checks it and sends again. */
-  readonly priceChanged = signal(false);
-  readonly sending = signal(false);
+  readonly priceNotice = signal<PriceNotice | null>(null);
 
-  /** Savings of price promotions outside the kits. */
-  readonly promoSavings = computed(() => {
-    const p = this.pricing();
-    return p ? Math.round((p.savings - p.kits.reduce((sum, k) => sum + k.discount, 0)) * 100) / 100 : 0;
+  readonly pricing = computed<CartPricing>(() =>
+    this.store.priceItems(
+      this.items()
+        .filter(i => !i.soldOut)
+        .map(i => ({ productId: i.product.id, listPrice: i.product.price, quantity: i.line.quantity })),
+    ),
+  );
+  readonly promotionsFailed = this.store.promotionsFailed;
+  private readonly charged = computed(() => new Map(this.pricing().lines.map(l => [l.productId, l])));
+  /** One line per kit, the same kit summed (as in the message). */
+  readonly kitDiscounts = computed(() => {
+    const byPromotion = new Map<number, { name: string; count: number; discount: number }>();
+    for (const kit of this.pricing().kits) {
+      const entry = byPromotion.get(kit.promotionId) ?? { name: kit.name, count: 0, discount: 0 };
+      entry.count++;
+      entry.discount = Math.round((entry.discount + kit.discount) * 100) / 100;
+      byPromotion.set(kit.promotionId, entry);
+    }
+    return Array.from(byPromotion.values());
   });
 
-  readonly canSend = computed(
-    () => this.items().length > 0 && !this.hasSoldOut() && this.pricing() !== null && !this.sending(),
+  readonly details = signal<OrderDetails>(loadDetails(this.session));
+  private readonly dismissed = signal<ReadonlySet<string>>(this.readDismissed());
+  readonly missing = computed<MissingBattery[]>(() =>
+    this.store.status() === 'ready'
+      ? missingBatteries(
+          this.items()
+            .filter(i => !i.soldOut)
+            .map(i => ({ product: i.product, quantity: i.line.quantity })),
+          { models: this.store.models(), priceItems: items => this.store.priceItems(items), dismissed: this.dismissed() },
+        )
+      : [],
   );
+
+  readonly message = computed(() => {
+    const items = this.items().filter(i => !i.soldOut);
+    return buildOrderMessage({
+      lines: items.map(i => i.line),
+      products: new Map(items.map(i => [i.product.id, i.product])),
+      pricing: this.pricing(),
+      promotionsFailed: this.promotionsFailed(),
+      details: this.details(),
+    });
+  });
+  readonly preview = computed(() => previewLines(this.message()));
+
+  readonly sendState = signal<SendState>('idle');
+  /** The message that could not be opened, for "Copiar mensaje". */
+  readonly blockedMessage = signal<string | null>(null);
+  readonly copied = signal<'idle' | 'done' | 'failed'>('idle');
+  /** WhatsApp was opened from this tab: "Ya envié mi pedido, vaciar carrito". */
+  readonly orderOpened = signal(this.session?.getItem(ORDER_OPENED_KEY) === '1');
+  /** "No tenemos más unidades disponibles por ahora" under that product. */
+  readonly limitReached = signal<number | null>(null);
+
+  private lastOpenedAt = -Infinity;
+  readonly canSend = computed(() => this.items().length > 0 && !this.hasSoldOut() && this.sendState() !== 'checking');
 
   constructor() {
     // A product no longer active is removed and a quantity above the stock lowered,
@@ -70,106 +154,253 @@ export class CartPage implements ViewWillEnter {
         if (check.notices.length) this.notices.set(check.notices);
       });
     });
-
-    // The total is calculated again whenever the cart changes.
-    effect(() => {
-      const items = this.items().filter(i => !i.soldOut);
-      untracked(() => void this.price(items));
-    });
+    effect(() => saveDetails(this.session, this.details()));
   }
 
   ionViewWillEnter(): void {
     // Products and promotions are read again when the cart opens (spec 09, 4.5).
-    void this.store.ensureFresh();
-    void this.price(this.items().filter(i => !i.soldOut));
+    if (this.store.status() === 'ready') void this.readAgain();
+    else void this.store.ensureFresh();
   }
 
   retry(): void {
     void this.store.retry();
   }
 
+  // ── Texts ───────────────────────────────────────────────────────────────────
+
+  private lang(): 'es' | 'en' {
+    this.language.textVersion();
+    return this.language.lang() === 'en' ? 'en' : 'es';
+  }
+
+  bs(amount: number): string {
+    return formatBs(amount, this.lang());
+  }
+
+  t(key: string, params?: object): string {
+    this.lang();
+    return this.text.translateKey(key, params);
+  }
+
+  /** Model name (title) and variant of a product, in the page language. */
+  nameParts(item: CheckedLine): { title: string; variant: string | null } {
+    const parts = splitName(localizedProductName(item.product.name, this.lang()));
+    return { title: parts.model, variant: parts.variant };
+  }
+
+  lineTotal(item: CheckedLine): number {
+    const unit = this.charged().get(item.product.id)?.unitPrice ?? item.product.price;
+    return unit * item.line.quantity;
+  }
+
+  onPromotion(item: CheckedLine): boolean {
+    const line = this.charged().get(item.product.id);
+    return !!line && line.unitPrice < line.listPrice - 0.005;
+  }
+
+  noticeText(notice: CartNotice): string {
+    if (notice.kind === 'removed') return this.t('cart.notices.removed');
+    if (notice.kind === 'reduced') return this.t('cart.notices.reduced', { name: notice.name, quantity: notice.quantity });
+    return this.t('cart.notices.soldOut', { name: notice.name });
+  }
+
+  batteryTitle(m: MissingBattery): string {
+    return this.t('cart.battery.title', { battery: splitName(localizedProductName(m.battery.name, this.lang())).model });
+  }
+
+  fittingText(m: MissingBattery): string | null {
+    return m.fitting ? FITTING_NOTICE[m.fitting][this.lang()] : null;
+  }
+
+  photo(item: CheckedLine): string | null {
+    return item.product.imageUrl;
+  }
+
+  // ── Lines ───────────────────────────────────────────────────────────────────
+
   increase(item: CheckedLine): void {
-    if (this.cart.add(item.product.id, 1, item.product.stock) === 0) void this.noMoreStock();
+    if (this.cart.add(item.product.id, 1, item.product.stock) === 0) this.limitReached.set(item.product.id);
   }
 
   decrease(item: CheckedLine): void {
+    this.limitReached.set(null);
     this.cart.setQuantity(item.product.id, item.line.quantity - 1);
   }
 
   removeItem(productId: number): void {
+    this.limitReached.set(null);
     this.cart.remove(productId);
   }
 
-  goToCatalog(): void {
-    void this.router.navigate(['/catalog']);
+  addBattery(m: MissingBattery): void {
+    this.cart.add(m.battery.id, 1, m.battery.stock);
   }
 
-  mainImage(item: CheckedLine): string {
-    return item.product.imageUrl ?? 'assets/icon/logo-head-master.png';
+  dismissBattery(m: MissingBattery): void {
+    const next = new Set(this.dismissed());
+    next.add(m.key);
+    this.dismissed.set(next);
+    try {
+      this.session?.setItem(DISMISSED_KEY, JSON.stringify(Array.from(next)));
+    } catch {
+      // Closed for this visit only.
+    }
   }
 
-  isPlaceholderImage(item: CheckedLine): boolean {
-    return !item.product.imageUrl;
+  // ── Name and delivery ───────────────────────────────────────────────────────
+
+  setName(value: string): void {
+    this.details.update(d => ({ ...d, name: value.slice(0, NAME_MAX) }));
   }
 
-  noticeText(notice: CartNotice): string {
-    this.language.textVersion();
-    if (notice.kind === 'removed') return this.translate.instant('cart.notices.removed');
-    if (notice.kind === 'reduced') return this.translate.instant('cart.notices.reduced', { name: notice.name, quantity: notice.quantity });
-    return this.translate.instant('cart.notices.soldOut', { name: notice.name });
+  setDelivery(delivery: Delivery): void {
+    this.details.update(d => ({ ...d, delivery }));
   }
 
-  /** Reads the promotions again right before sending; a different total is shown first. */
-  async sendWhatsAppOrder(): Promise<void> {
-    if (!this.canSend()) return;
-    this.sending.set(true);
-    const before = this.pricing();
-    const items = this.items();
-    const fresh = await this.calculate(items);
-    this.sending.set(false);
-    if (!before || Math.abs(fresh.pricing.total - before.total) > 0.005 || fresh.failed !== this.promotionsFailed()) {
-      this.pricing.set(fresh.pricing);
-      this.promotionsFailed.set(fresh.failed);
-      this.priceChanged.set(true);
+  setZone(value: string): void {
+    this.details.update(d => ({ ...d, zone: value.slice(0, ZONE_MAX) }));
+  }
+
+  // ── Sending (spec 09, 9.57–9.59) ────────────────────────────────────────────
+
+  async sendOrder(): Promise<void> {
+    // A double tap never opens two windows: one sending at a time, and a pause after opening.
+    if (!this.canSend() || this.store.clock() - this.lastOpenedAt < DOUBLE_TAP_MS) return;
+    const view = this.document.defaultView;
+    if (!view) return;
+    this.copied.set('idle');
+
+    if (this.store.clock() - this.store.readAt() < FRESH_ENOUGH_MS) {
+      this.open(openWhatsAppWindow(view, whatsappUrl(this.message())), this.message());
       return;
     }
-    this.priceChanged.set(false);
-    const message = buildOrderMessage(
-      {
-        lines: items.map(i => i.line),
-        products: new Map(items.map(i => [i.product.id, i.product])),
-        pricing: fresh.pricing,
-        promotionsFailed: fresh.failed,
-        details: EMPTY_DETAILS,
-      },
-    );
-    // Opened from a button, never from a link with the text (spec 09, 9.11).
-    this.document.defaultView?.open(whatsappUrl(message), '_blank', 'noopener');
+
+    this.sendState.set('checking');
+    const waiting = openWaitingWindow(view, this.t('cart.send.opening'), this.lang());
+    const result = await this.readAgain(CHECK_TIMEOUT_MS);
+    if (result !== 'same') {
+      waiting?.close();
+      this.sendState.set(result);
+      this.focusStatus();
+      return;
+    }
+    const message = this.message();
+    if (waiting) {
+      try {
+        waiting.location.replace(whatsappUrl(message));
+      } catch {
+        waiting.close();
+        this.open(null, message);
+        return;
+      }
+    }
+    this.open(waiting, message);
   }
 
-  private async price(items: CheckedLine[]): Promise<void> {
-    const result = await this.calculate(items);
-    this.pricing.set(result.pricing);
-    this.promotionsFailed.set(result.failed);
+  /** "Reintentar" after a blocked window: WhatsApp in this same tab; the cart, name and delivery stay. */
+  openHere(): void {
+    const message = this.blockedMessage() ?? this.message();
+    this.markOpened();
+    this.document.location.assign(whatsappUrl(message));
   }
 
-  /** With promotions; if they cannot be read, list prices marked "por confirmar". */
-  private async calculate(items: CheckedLine[]): Promise<{ pricing: CartPricing; failed: boolean }> {
-    const input = items.map(i => ({ productId: i.product.id, listPrice: i.product.price, quantity: i.line.quantity }));
+  async copyMessage(): Promise<void> {
+    const message = this.blockedMessage() ?? this.message();
     try {
-      return { pricing: await firstValueFrom(this.pricingService.priceCart(input)), failed: false };
+      await this.document.defaultView!.navigator.clipboard.writeText(message);
+      this.copied.set('done');
     } catch {
-      return { pricing: priceCart(input, []), failed: true };
+      // The text stays on screen, selectable.
+      this.copied.set('failed');
     }
   }
 
-  private async noMoreStock(): Promise<void> {
-    const toast = await this.toastCtrl.create({
-      message: this.translate.instant('cart.noMoreStock'),
-      duration: 1800,
-      position: 'bottom',
-      color: 'warning',
-    });
-    await toast.present();
+  /** "Ya envié mi pedido, vaciar carrito". */
+  clearAfterSending(): void {
+    this.cart.clear();
+    this.orderOpened.set(false);
+    this.sendState.set('idle');
+    this.blockedMessage.set(null);
+    this.notices.set([]);
+    this.priceNotice.set(null);
+    try {
+      this.session?.removeItem(ORDER_OPENED_KEY);
+    } catch {
+      // Nothing else to clear.
+    }
+  }
+
+  private open(opened: Window | null, message: string): void {
+    this.lastOpenedAt = this.store.clock();
+    if (opened) {
+      this.blockedMessage.set(null);
+      this.sendState.set('opened');
+      this.markOpened();
+    } else {
+      this.blockedMessage.set(message);
+      this.sendState.set('blocked');
+    }
+    this.focusStatus();
+  }
+
+  private markOpened(): void {
+    this.orderOpened.set(true);
+    try {
+      this.session?.setItem(ORDER_OPENED_KEY, '1');
+    } catch {
+      // The button still shows on this visit.
+    }
+  }
+
+  private focusStatus(): void {
+    setTimeout(() => this.statusBox()?.nativeElement.focus());
+  }
+
+  /**
+   * Reads products and promotions again and compares: "same" when the order can go as
+   * shown; otherwise the cart shows what changed (expired promotion, new total, stock).
+   */
+  private async readAgain(limitMs?: number): Promise<SendState | 'same'> {
+    const before = this.snapshot();
+    const readAt = this.store.readAt();
+    const work = this.store.retry();
+    if (limitMs !== undefined && !(await withinTime(work, limitMs))) return 'timeout';
+    await work;
+    if (this.store.readAt() === readAt || this.store.status() !== 'ready') return 'failed';
+
+    const check = checkCart(this.lines(), this.store.products());
+    const after = this.snapshot();
+    const promotionIds = new Set((this.store.catalogPricing().promotions ?? []).map(p => p.id));
+    const expired = this.store.promotionsFailed() ? [] : before.promotions.filter(p => !promotionIds.has(p.id));
+
+    if (expired.length) this.priceNotice.set({ kind: 'expired', names: expired.map(p => p.name).join(', ') });
+    else if (Math.abs(after.total - before.total) > 0.005 || after.failed !== before.failed) this.priceNotice.set({ kind: 'priceChanged' });
+    const changed = check.changed || check.notices.length > 0 || expired.length > 0 || Math.abs(after.total - before.total) > 0.005 || after.failed !== before.failed;
+    return changed ? 'changed' : 'same';
+  }
+
+  /** Total and the promotions it uses, to compare after reading again. */
+  private snapshot(): { total: number; failed: boolean; promotions: { id: number; name: string }[] } {
+    const pricing = this.pricing();
+    const names = new Map((this.store.catalogPricing().promotions ?? []).map(p => [p.id, p.name]));
+    const ids = new Set<number>();
+    pricing.kits.forEach(k => ids.add(k.promotionId));
+    pricing.lines.forEach(l => l.pricePromotionId !== null && ids.add(l.pricePromotionId));
+    return {
+      total: pricing.total,
+      failed: this.store.promotionsFailed(),
+      promotions: Array.from(ids).map(id => ({ id, name: names.get(id) ?? pricing.kits.find(k => k.promotionId === id)?.name ?? '' })),
+    };
+  }
+
+  private readDismissed(): ReadonlySet<string> {
+    try {
+      const raw = this.session?.getItem(DISMISSED_KEY);
+      const list = raw ? (JSON.parse(raw) as unknown) : [];
+      return new Set(Array.isArray(list) ? list.filter((x): x is string => typeof x === 'string') : []);
+    } catch {
+      return new Set();
+    }
   }
 }

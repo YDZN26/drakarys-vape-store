@@ -24,8 +24,7 @@ export const pageRoutes: Routes = [
   },
   {
     path: 'cart',
-    loadChildren: () =>
-      import('./cart/cart.module').then(m => m.CartModule),
+    loadComponent: () => import('./cart/cart.page').then(m => m.CartPage),
   },
   {
     path: 'product/:id',
