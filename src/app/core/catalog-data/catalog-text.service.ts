@@ -22,19 +22,29 @@ export class CatalogTextService {
   private readonly translate = inject(TranslateService);
   private readonly language = inject(LanguageService);
 
+  /**
+   * Current language. Also reads `textVersion`, so templates and computed values run
+   * again when the language file finishes loading (not only when EN / ES is pressed).
+   */
+  private current(): string {
+    this.language.textVersion();
+    return this.language.lang();
+  }
+
   /** Any text by key, in the current language (read from templates and computed values). */
   translateKey(key: string, params?: object): string {
-    this.language.lang();
+    this.current();
     return this.translate.instant(key, params);
   }
 
   /** "6.000 puffs". */
   puffs(model: ModelView): string | null {
-    return model.duration ? this.translate.instant('catalog.puffs', { count: formatCount(model.duration, this.language.lang()) }) : null;
+    return model.duration ? this.translate.instant('catalog.puffs', { count: formatCount(model.duration, this.current()) }) : null;
   }
 
   /** "3 sabores", "1 color", "4 opciones"; null for a model without variants. */
   variants(model: ModelView): string | null {
+    this.current();
     if (!model.variantCount) return null;
     const amount = model.variantCount === 1 ? 'one' : 'many';
     return this.translate.instant(`catalog.variants.${model.variantWord}.${amount}`, { count: model.variantCount });
@@ -42,19 +52,19 @@ export class CatalogTextService {
 
   /** "6.000 puffs, 3 sabores". */
   info(model: ModelView): string {
-    this.language.lang();
+    this.current();
     return [this.puffs(model), this.variants(model)].filter(Boolean).join(', ');
   }
 
   /** "Entra en el kit Life Pod Eco II Kit · Bs. 335". The kit name is the app's. */
   kitNotice(kit: KitNotice): string {
-    const lang = this.language.lang();
+    const lang = this.current();
     return this.translate.instant('catalog.kitNotice', { name: kit.name, price: formatBs(kit.price, lang === 'en' ? 'en' : 'es') });
   }
 
   /** The variant part of a product name, in the current language ("Strawberry"). */
   variantName(product: Product): string | null {
-    return splitName(localizedProductName(product.name, this.language.lang())).variant;
+    return splitName(localizedProductName(product.name, this.current())).variant;
   }
 
   /** "Grape Ice, Grape y 3 más": the flavors a search matched. */

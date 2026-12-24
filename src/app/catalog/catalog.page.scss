@@ -239,6 +239,17 @@ ion-content {
 
 .catalog__sort-label {
   color: var(--dk-text-2);
+
+  // Phone: "Marca y precio" and the sort list share one row, as in CatalogoMovil;
+  // the word "Orden" stays for screen readers.
+  @media (max-width: 1023px) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 }
 
 .catalog__chips {
@@ -371,6 +382,11 @@ ion-content {
 .sheet__title {
   font-size: 30px;
   outline: none;
+
+  // Focus lands here so screen readers start at the top; it is not a control.
+  &:focus-visible {
+    box-shadow: none;
+  }
 }
 
 .sheet__close {

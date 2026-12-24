@@ -34,7 +34,7 @@ describe('ModelCardComponent', () => {
       imports: [ModelCardComponent, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
-        { provide: LanguageService, useValue: { lang, currentLang$: new BehaviorSubject<SupportedLang>('es') } },
+        { provide: LanguageService, useValue: { lang, textVersion: signal(0), currentLang$: new BehaviorSubject<SupportedLang>('es') } },
       ],
     });
     const translate = TestBed.inject(TranslateService);

@@ -14,10 +14,18 @@ export class LanguageService {
   readonly currentLang$: Observable<SupportedLang> = this.currentLangSubject.asObservable();
   /** Same value as currentLang$, for templates and pipes (OnPush views update with it). */
   readonly lang = signal<SupportedLang>('es');
+  /**
+   * Changes when the texts of a language finish loading. Code that reads texts with
+   * TranslateService.instant() reads this signal too, so it runs again once the new
+   * language file has arrived (it loads after `lang` changes).
+   */
+  readonly textVersion = signal(0);
 
   constructor(private translate: TranslateService) {
     this.translate.addLangs(['es', 'en']);
     this.translate.setDefaultLang('es');
+    this.translate.onLangChange.subscribe(() => this.textVersion.update(v => v + 1));
+    this.translate.onTranslationChange.subscribe(() => this.textVersion.update(v => v + 1));
   }
 
   init(): void {

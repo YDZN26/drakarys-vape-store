@@ -68,7 +68,7 @@ describe('SearchPanelComponent', () => {
       providers: [
         provideRouter([]),
         { provide: CatalogStore, useValue: store },
-        { provide: LanguageService, useValue: { currentLang$: new BehaviorSubject<SupportedLang>('es'), lang } },
+        { provide: LanguageService, useValue: { currentLang$: new BehaviorSubject<SupportedLang>('es'), lang, textVersion: signal(0) } },
       ],
     });
     const translate = TestBed.inject(TranslateService);

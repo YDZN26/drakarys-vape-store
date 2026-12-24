@@ -25,6 +25,17 @@ describe('LanguageService', () => {
     document.documentElement.lang = 'es';
   });
 
+  it('textVersion changes when the texts of a language arrive (they load after the click)', async () => {
+    const service = create();
+    const translate = TestBed.inject(TranslateService);
+    const before = service.textVersion();
+    translate.setTranslation('en', { catalog: { soldOut: 'Sold out for now' } });
+    service.setLanguage('en');
+    await Promise.resolve();
+    expect(service.textVersion()).toBeGreaterThan(before);
+    expect(translate.instant('catalog.soldOut')).toBe('Sold out for now');
+  });
+
   it('remembers the chosen language in this browser', () => {
     create().setLanguage('en');
     expect(localStorage.getItem(KEY)).toBe('en');

@@ -327,7 +327,8 @@
         "one": "{{count}} modelo",
         "many": "{{count}} modelos"
       }
-    }
+    },
+    "seeOne": "Ver el resultado"
   },
   "header": {
     "back": "Volver",

@@ -83,7 +83,7 @@
                 </div>
               } @else {
                 <a class="search-all" [href]="resultsUrl(s.term)" (click)="seeResults($event)">
-                  {{ 'search.seeAll' | translate: { count: s.total } }}
+                  {{ (s.total === 1 ? 'search.seeOne' : 'search.seeAll') | translate: { count: s.total } }}
                 </a>
               }
             }
