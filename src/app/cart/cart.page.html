@@ -130,23 +130,23 @@
                     <input type="text" autocomplete="name" [attr.maxlength]="nameMax" [value]="details().name" (input)="setName($any($event.target).value)" />
                   </label>
                   <fieldset class="cart-field cart-delivery">
-                    <legend class="cart-field__label">{{ 'cart.form.delivery' | translate }}</legend>
+                    <legend class="cart-field__label">{{ 'cart.form.howToGet' | translate }}</legend>
                     <div class="cart-delivery__options">
                       <label class="cart-option">
                         <input type="radio" name="delivery" [checked]="details().delivery === 'pickup'" (change)="setDelivery('pickup')" />
                         {{ 'cart.form.pickup' | translate }}
                       </label>
                       <label class="cart-option">
-                        <input type="radio" name="delivery" [checked]="details().delivery === 'moto'" (change)="setDelivery('moto')" />
-                        {{ 'cart.form.moto' | translate }}
+                        <input type="radio" name="delivery" [checked]="details().delivery === 'delivery'" (change)="setDelivery('delivery')" />
+                        {{ 'cart.form.delivery' | translate }}
                       </label>
                     </div>
                   </fieldset>
-                  @if (details().delivery === 'moto') {
+                  @if (details().delivery === 'delivery') {
                     <label class="cart-field">
                       <span class="cart-field__label">{{ 'cart.form.zone' | translate }}</span>
-                      <input type="text" autocomplete="street-address" [attr.maxlength]="zoneMax" [value]="details().zone" (input)="setZone($any($event.target).value)" aria-describedby="moto-cost" />
-                      <span id="moto-cost" class="cart-field__hint">{{ 'cart.form.motoCost' | translate }}</span>
+                      <input type="text" autocomplete="street-address" [attr.maxlength]="zoneMax" [value]="details().zone" (input)="setZone($any($event.target).value)" aria-describedby="delivery-cost" />
+                      <span id="delivery-cost" class="cart-field__hint">{{ 'cart.form.deliveryCost' | translate }}</span>
                     </label>
                   }
                 </section>

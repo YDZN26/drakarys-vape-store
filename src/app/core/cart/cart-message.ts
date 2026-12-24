@@ -56,7 +56,7 @@ export function buildOrderMessage(input: OrderMessageInput): string {
 
   const name = cleanCustomerText(input.details.name, NAME_MAX);
   const zone = cleanCustomerText(input.details.zone, ZONE_MAX);
-  const delivery = input.details.delivery === 'moto' ? `En moto${zone ? ', ' + zone : ''}` : 'Recojo en la tienda';
+  const delivery = input.details.delivery === 'delivery' ? `Por delivery${zone ? ', ' + zone : ''}` : 'Recojo en la tienda';
 
   return [
     '*Hola Drakarys, quiero hacer este pedido:*',

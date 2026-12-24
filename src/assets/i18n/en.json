@@ -138,11 +138,11 @@
     },
     "form": {
       "name": "Your name",
-      "delivery": "How do you get it?",
+      "howToGet": "How do you get it?",
       "pickup": "Pick up at the store",
-      "moto": "Motorbike delivery",
+      "delivery": "Delivery",
       "zone": "Area or address",
-      "motoCost": "We confirm the delivery cost by WhatsApp."
+      "deliveryCost": "We confirm the delivery cost by WhatsApp."
     },
     "preview": {
       "title": "This is how your message reaches us",

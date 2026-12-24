@@ -205,25 +205,25 @@ describe('CartPage (spec 09, phase 5)', () => {
   });
 
   describe('name and delivery', () => {
-    it('pickup is marked at first; motorbike shows the zone and the cost notice', () => {
+    it('pickup is marked at first; delivery shows the zone and the cost notice', () => {
       show([[36, 1]]);
       const radios = el().querySelectorAll<HTMLInputElement>('.cart-option input');
       expect(radios[0].checked).toBeTrue();
-      expect(el().querySelector('#moto-cost')).toBeNull();
+      expect(el().querySelector('#delivery-cost')).toBeNull();
       radios[1].click();
       fixture.detectChanges();
-      expect(text('#moto-cost')).toBe('cart.form.motoCost');
+      expect(text('#delivery-cost')).toBe('cart.form.deliveryCost');
     });
 
     it('kept only in sessionStorage, never in localStorage', () => {
       show([[36, 1]]);
       page().setName('Carla');
-      page().setDelivery('moto');
+      page().setDelivery('delivery');
       page().setZone('Zona Garcilazo');
       fixture.detectChanges();
-      expect(JSON.parse(sessionStorage.getItem(ORDER_DETAILS_KEY)!)).toEqual({ name: 'Carla', delivery: 'moto', zone: 'Zona Garcilazo' });
+      expect(JSON.parse(sessionStorage.getItem(ORDER_DETAILS_KEY)!)).toEqual({ name: 'Carla', delivery: 'delivery', zone: 'Zona Garcilazo' });
       expect(JSON.stringify(localStorage)).not.toContain('Garcilazo');
-      expect(page().message()).toContain('*Nombre:* Carla\n*Entrega:* En moto, Zona Garcilazo');
+      expect(page().message()).toContain('*Nombre:* Carla\n*Entrega:* Por delivery, Zona Garcilazo');
     });
 
     it('the preview is the message that is sent', () => {

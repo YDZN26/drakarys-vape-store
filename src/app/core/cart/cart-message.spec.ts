@@ -61,7 +61,7 @@ describe('order message (spec 09, 4.7)', () => {
   });
 
   it('Maxbar on promotion with its promotion price, delivery by motorbike', () => {
-    expect(message([[151, 2], [580, 1]], { name: 'Jorge', delivery: 'moto', zone: 'Zona Garcilazo' })).toBe(
+    expect(message([[151, 2], [580, 1]], { name: 'Jorge', delivery: 'delivery', zone: 'Zona Garcilazo' })).toBe(
       [
         '*Hola Drakarys, quiero hacer este pedido:*',
         '',
@@ -71,7 +71,7 @@ describe('order message (spec 09, 4.7)', () => {
         '*Total:* Bs. 633',
         '',
         '*Nombre:* Jorge',
-        '*Entrega:* En moto, Zona Garcilazo',
+        '*Entrega:* Por delivery, Zona Garcilazo',
       ].join('\n'),
     );
   });
@@ -110,13 +110,13 @@ describe('order message (spec 09, 4.7)', () => {
     expect(text).toContain('*Total sin promociones, por confirmar:* Bs. 655');
   });
 
-  it('motorbike without a zone', () => {
-    expect(message([[36, 1]], { name: '', delivery: 'moto', zone: '   ' })).toMatch(/\*Entrega:\* En moto$/);
+  it('delivery without a zone', () => {
+    expect(message([[36, 1]], { name: '', delivery: 'delivery', zone: '   ' })).toMatch(/\*Entrega:\* Por delivery$/);
   });
 
   it('the customer text cannot break the format and is limited', () => {
-    const text = message([[36, 1]], { name: '*Carla*\n_la_ ~jefa~ `x`', delivery: 'moto', zone: 'Calle\r\nJunín\u0000 #5' });
-    expect(text).toContain('*Nombre:* Carla la jefa x\n*Entrega:* En moto, Calle Junín #5');
+    const text = message([[36, 1]], { name: '*Carla*\n_la_ ~jefa~ `x`', delivery: 'delivery', zone: 'Calle\r\nJunín\u0000 #5' });
+    expect(text).toContain('*Nombre:* Carla la jefa x\n*Entrega:* Por delivery, Calle Junín #5');
     expect(cleanCustomerText('a'.repeat(100), 40).length).toBe(40);
     expect(cleanCustomerText('ñ'.repeat(130), 120)).toBe('ñ'.repeat(120));
   });

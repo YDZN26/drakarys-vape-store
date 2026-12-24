@@ -119,7 +119,7 @@ Los importes salen de los precios del 23 dic 2026. Daniel confirma los mismos ca
 - **Descuentos:** una línea por kit, con el nombre de la promoción en la app. Si el mismo kit se repite, se suma en una línea: `*Descuento Life Pod Eco II Kit (x2):* Bs. 70`.
 - **Importes:** sin decimales, salvo que tengan centavos (`Bs. 20,50`).
 - **Nombre:** opcional, hasta 40 caracteres. Si queda vacío, la línea no aparece y el pedido se envía igual.
-- **Entrega:** "Recojo en la tienda" (marcado al inicio) o "Entrega en moto". Con moto aparece "Zona o dirección", opcional, hasta 120 caracteres, y el aviso de que el costo se confirma por WhatsApp. En el mensaje: `En moto, Zona Garcilazo`. El costo de la moto no va en el mensaje.
+- **Entrega:** "Recojo en la tienda" (marcado al inicio) o "Entrega por delivery" (en inglés "Delivery"). Con delivery aparece "Zona o dirección", opcional, hasta 120 caracteres, y el aviso "El costo del delivery te lo confirmamos por WhatsApp". En el mensaje: `Por delivery, Zona Garcilazo`. El costo del delivery no va en el mensaje.
 - Del texto que escribe el cliente se quitan `*`, `_`, `~`, comillas invertidas, saltos de línea y caracteres de control, y se juntan los espacios repetidos, para que no rompa el formato.
 - Nombre y dirección no se guardan en la base, en el almacenamiento permanente del navegador ni en Google Analytics. Viven en `sessionStorage`: siguen al recargar y se borran al cerrar la pestaña. La dirección de WhatsApp con el mensaje no se escribe en registros ni en la consola.
 - **El mensaje siempre llega en español y con el nombre exacto del producto en la app**, aunque el cliente navegue en inglés. La vista previa "Así nos llega tu mensaje" muestra el mismo texto que se envía.

@@ -4,7 +4,7 @@
 
 import { StorageLike } from './cart-storage';
 
-export type Delivery = 'pickup' | 'moto';
+export type Delivery = 'pickup' | 'delivery';
 
 export interface OrderDetails {
   name: string;
@@ -43,7 +43,8 @@ export function loadDetails(storage: StorageLike | null): OrderDetails {
     const value = JSON.parse(raw) as Partial<OrderDetails>;
     return {
       name: typeof value.name === 'string' ? value.name.slice(0, NAME_MAX) : '',
-      delivery: value.delivery === 'moto' ? 'moto' : 'pickup',
+      // 'moto' is the name of phase 5, still possible in an open tab.
+      delivery: (value.delivery as string) === 'delivery' || (value.delivery as string) === 'moto' ? 'delivery' : 'pickup',
       zone: typeof value.zone === 'string' ? value.zone.slice(0, ZONE_MAX) : '',
     };
   } catch {
