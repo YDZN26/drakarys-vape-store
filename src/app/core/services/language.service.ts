@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { CATEGORY_TRANSLATIONS } from '../constants/category-translations';
@@ -12,6 +12,8 @@ export type SupportedLang = 'es' | 'en';
 export class LanguageService {
   private readonly currentLangSubject = new BehaviorSubject<SupportedLang>('es');
   readonly currentLang$: Observable<SupportedLang> = this.currentLangSubject.asObservable();
+  /** Same value as currentLang$, for templates and pipes (OnPush views update with it). */
+  readonly lang = signal<SupportedLang>('es');
 
   constructor(private translate: TranslateService) {
     this.translate.addLangs(['es', 'en']);
@@ -49,6 +51,7 @@ export class LanguageService {
   private applyLanguage(lang: SupportedLang): void {
     this.translate.use(lang);
     this.currentLangSubject.next(lang);
+    this.lang.set(lang);
     document.documentElement.lang = lang;
   }
 }

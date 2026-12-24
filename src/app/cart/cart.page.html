@@ -16,12 +16,12 @@
           <ion-thumbnail slot="start">
             <img
               [src]="mainImage(item)"
-              [alt]="item.product.name"
+              [alt]="item.product.name | productName"
               [class.placeholder-logo]="isPlaceholderImage(item)"
             />
           </ion-thumbnail>
           <ion-label>
-            <h3>{{ item.product.name }}</h3>
+            <h3>{{ item.product.name | productName }}</h3>
             <p>Bs. {{ item.product.price | number: '1.2-2' }} {{ 'cart.pricePerUnitSuffix' | translate }}</p>
             <div class="qty-controls">
               <ion-button fill="clear" size="small" class="qty-btn" (click)="decrease(item)">

@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { IonicModule, ToastController } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 import { ProductCardComponent } from './product-card.component';
+import { ProductNamePipe } from '../../../core/pipes/product-name.pipe';
+import { LanguageService } from '../../../core/services/language.service';
 import { Product } from '../../../core/models/product.model';
 import { StockStatus } from '../../../core/models/stock-status.model';
 import { CartService } from '../../../core/cart/cart.service';
@@ -35,7 +37,7 @@ describe('ProductCardComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ProductCardComponent],
-      imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
+      imports: [IonicModule.forRoot(), TranslateModule.forRoot(), ProductNamePipe],
       providers: [
         { provide: CartService, useValue: cartServiceSpy },
         { provide: ToastController, useValue: toastCtrlSpy },
@@ -101,5 +103,18 @@ describe('ProductCardComponent', () => {
     addToCartBtn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(cartServiceSpy.addItem).toHaveBeenCalledWith(MOCK_PRODUCT, 1);
     expect(component.productTap.emit).not.toHaveBeenCalled();
+  });
+
+  it('shows the English name with EN chosen and the exact name with ES, without reloading', () => {
+    component.product = { ...MOCK_PRODUCT, name: 'Cartucho Life Pod Eco II 10000 Puffs (Fresa)' };
+    const language = TestBed.inject(LanguageService);
+    const name = () => fixture.nativeElement.querySelector('.name')?.textContent?.trim();
+    language.setLanguage('en');
+    fixture.detectChanges();
+    expect(name()).toBe('Life Pod Eco II Cartridge 10000 Puffs (Strawberry)');
+    language.setLanguage('es');
+    fixture.detectChanges();
+    expect(name()).toBe('Cartucho Life Pod Eco II 10000 Puffs (Fresa)');
+    localStorage.removeItem('drakarys_lang');
   });
 });

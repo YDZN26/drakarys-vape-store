@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
@@ -6,6 +6,8 @@ import { Product } from '../core/models/product.model';
 import { StockStatus, getStockStatus } from '../core/models/stock-status.model';
 import { CartService } from '../core/cart/cart.service';
 import { ProductService } from '../catalog/services/product.service';
+import { localizedProductName } from '../core/i18n/product-glossary';
+import { LanguageService } from '../core/services/language.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -17,6 +19,8 @@ export class ProductDetailPage implements OnInit {
   product: Product | null = null;
   loading = true;
   quantity = 0;
+
+  private readonly language = inject(LanguageService);
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -89,7 +93,9 @@ export class ProductDetailPage implements OnInit {
     this.cartService.addItem(this.product, this.quantity);
 
     const toast = await this.toastCtrl.create({
-      message: this.translateService.instant('product.addedToCartToast', { productName: this.product.name }),
+      message: this.translateService.instant('product.addedToCartToast', {
+        productName: localizedProductName(this.product.name, this.language.lang()),
+      }),
       duration: 1500,
       position: 'bottom',
       color: 'success',

@@ -12,7 +12,7 @@
           <div class="image-wrapper">
             <img
               [src]="mainImage"
-              [alt]="p.name"
+              [alt]="p.name | productName"
               [class.placeholder-logo]="!p.imageUrl"
               [class.product-image-unavailable]="stockStatus === 'out_of_stock'"
             />
@@ -20,7 +20,7 @@
 
           <div class="info">
             <p class="brand" *ngIf="p.productType">{{ p.productType }}</p>
-            <h1 class="name">{{ p.name }}</h1>
+            <h1 class="name">{{ p.name | productName }}</h1>
             <p class="price">Bs. {{ p.price | number: '1.2-2' }}</p>
 
             <span

@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -19,6 +20,7 @@ function product(id: number, name: string, price = 185): Product {
 describe('SearchPanelComponent', () => {
   let fixture: ComponentFixture<SearchPanelComponent>;
   let panel: SearchPanelService;
+  const lang = signal<SupportedLang>('es');
   let search: jasmine.Spy<(term: string, limit: number) => Observable<Product[]>>;
   let desktop: boolean;
 
@@ -38,13 +40,14 @@ describe('SearchPanelComponent', () => {
     spyOn(window.history, 'pushState').and.stub();
     spyOn(window.history, 'back').and.stub();
 
+    lang.set('es');
     search = jasmine.createSpy('searchSuggestions').and.returnValue(of([]));
     TestBed.configureTestingModule({
       imports: [SearchPanelComponent, TranslateModule.forRoot()],
       providers: [
         provideRouter([]),
         { provide: ProductService, useValue: { searchSuggestions: search } },
-        { provide: LanguageService, useValue: { currentLang$: new BehaviorSubject<SupportedLang>('es') } },
+        { provide: LanguageService, useValue: { currentLang$: new BehaviorSubject<SupportedLang>('es'), lang } },
       ],
     });
     const translate = TestBed.inject(TranslateService);
@@ -76,6 +79,21 @@ describe('SearchPanelComponent', () => {
     const chips = Array.from(el().querySelectorAll('.search-idle .dk-chip')).map(c => c.textContent?.trim());
     expect(chips).toEqual(['Uva', 'Menta', 'Life Pod', 'Smok']);
   }));
+
+  it('with EN chosen, suggestions show the English name, and EN / ES switches it without searching again', () => {
+    search.and.returnValue(of([product(36, 'Batería Life Pod Eco II')]));
+    lang.set('en');
+    panel.open();
+    render();
+    (el().querySelector('.search-idle .dk-chip') as HTMLButtonElement).click();
+    render();
+    const name = () => el().querySelector('.search-item__name')?.textContent?.trim();
+    expect(name()).toBe('Life Pod Eco II Battery');
+    lang.set('es');
+    render();
+    expect(name()).toBe('Batería Life Pod Eco II');
+    expect(search).toHaveBeenCalledTimes(1);
+  });
 
   it('a chip searches right away', () => {
     search.and.returnValue(of([product(1, 'Gippro 600 Puffs (Grape)', 45)]));

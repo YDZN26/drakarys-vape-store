@@ -140,5 +140,14 @@ describe('CartService', () => {
       expect(decoded).toContain(`URL: ${window.location.origin}/product/7`);
       expect(decoded).toContain('Precio Total: Bs. 420.47');
     });
+
+    it('always carries the exact name of the app, even with the English page', () => {
+      TestBed.inject(TranslateService).use('en');
+      service.addItem(makeProduct({ id: 36, name: 'Batería Life Pod Eco II (Fresa)', price: 185 }), 1);
+      const decoded = decodeURIComponent(service.buildWhatsAppUrl().split('?text=')[1]);
+      expect(decoded).toContain('*Batería Life Pod Eco II (Fresa)*');
+      expect(decoded).not.toContain('Battery');
+      expect(decoded).not.toContain('Strawberry');
+    });
   });
 });

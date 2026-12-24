@@ -16,6 +16,7 @@ import { ProductService } from '../../catalog/services/product.service';
 import { PriceComponent } from '../../shared/ui/price/price.component';
 import { whatsappUrl } from '../constants/store-info';
 import { Product } from '../models/product.model';
+import { ProductNamePipe } from '../pipes/product-name.pipe';
 import { SearchPanelService } from './search-panel.service';
 
 /** Breakpoint from spec 09 (9.21): phone layout up to 1023 px. */
@@ -45,7 +46,7 @@ export function cleanForWhatsApp(text: string): string {
 
 @Component({
   selector: 'app-search-panel',
-  imports: [TranslatePipe, PriceComponent],
+  imports: [TranslatePipe, PriceComponent, ProductNamePipe],
   templateUrl: './search-panel.component.html',
   styleUrls: ['./search-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,9 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { ToastController } from '@ionic/angular';
 import { TranslateService } from '@ngx-translate/core';
 import { Product } from '../../../core/models/product.model';
 import { StockStatus, getStockStatus } from '../../../core/models/stock-status.model';
 import { CartService } from '../../../core/cart/cart.service';
+import { localizedProductName } from '../../../core/i18n/product-glossary';
+import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-product-card',
@@ -14,6 +16,8 @@ import { CartService } from '../../../core/cart/cart.service';
 export class ProductCardComponent {
   @Input() product!: Product;
   @Output() productTap = new EventEmitter<number>();
+
+  private readonly language = inject(LanguageService);
 
   constructor(
     private readonly cartService: CartService,
@@ -50,7 +54,9 @@ export class ProductCardComponent {
     this.cartService.addItem(this.product, 1);
 
     const toast = await this.toastCtrl.create({
-      message: this.translateService.instant('product.addedToCartToast', { productName: this.product.name }),
+      message: this.translateService.instant('product.addedToCartToast', {
+        productName: localizedProductName(this.product.name, this.language.lang()),
+      }),
       duration: 1500,
       position: 'bottom',
       color: 'success',

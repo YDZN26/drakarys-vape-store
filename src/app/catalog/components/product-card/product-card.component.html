@@ -3,7 +3,7 @@
     <ng-container *ngIf="product.imageUrl; else placeholder">
       <img
         [src]="product.imageUrl"
-        [alt]="product.name"
+        [alt]="product.name | productName"
         [class.product-image-unavailable]="stockStatus === 'out_of_stock'"
       />
     </ng-container>
@@ -18,7 +18,7 @@
   </div>
   <ion-card-content>
     <p class="brand" *ngIf="product.productType">{{ product.productType }}</p>
-    <h3 class="name">{{ product.name }}</h3>
+    <h3 class="name">{{ product.name | productName }}</h3>
     <p class="price">Bs. {{ product.price | number: '1.2-2' }}</p>
     <ion-button
       expand="block"
