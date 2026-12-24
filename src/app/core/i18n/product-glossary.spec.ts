@@ -169,7 +169,8 @@ describe('Spanish line and color swatches (spec 09, 9.52 and 9.6)', () => {
 
   it('a double flavor keeps its "/"', () => {
     expect(spanishLine('Sour Apple Ice/Grape Ice')).toBe('Ácido · Manzana · Helado / Uva · Helado');
-    expect(spanishLine('Strawberry Kiwi Ice/Sakura Grape Ice')).toBeNull();
+    expect(spanishLine('Strawberry Kiwi Ice/Sakura Grape Ice')).toBe('Fresa · Kiwi · Helado / Flor de cerezo · Uva · Helado');
+    expect(spanishLine('Sour Apple Ice/Love 66')).toBeNull();
   });
 
   it('words written the same in both languages count as known', () => {

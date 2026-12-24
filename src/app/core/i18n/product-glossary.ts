@@ -110,6 +110,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   f(['fresco'], ['Cool']),
   f(['fresco'], ['Fresh']),
   f(['surtido'], ['Mixed']),
+  f(['flor de cerezo'], ['Sakura']),
   f(['hielo'], ['Ice']),
   f(['chicle', 'chiclete'], ['Bubblegum']),
   f(['carambola'], ['Star Fruit']),
