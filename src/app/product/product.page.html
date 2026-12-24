@@ -138,16 +138,18 @@
                 }
                 @if (options().offers.length) {
                   <fieldset class="product__offers">
-                    <legend class="product__h2">{{ 'product.addWith' | translate }}</legend>
+                    <legend class="product__h2 product__offers-title">{{ 'product.haveBattery' | translate }}</legend>
+                    <p class="product__offers-hint">{{ 'product.haveBatteryHint' | translate }}</p>
                     <label class="product__offer">
                       <input type="radio" name="add-choice" [checked]="choice() === 'alone'" (change)="setChoice('alone')" />
-                      <span>{{ 'product.onlyThis' | translate }}</span>
+                      <strong>{{ 'product.onlyCartridge' | translate }}</strong>
                     </label>
                     @if (batteryOffer(); as offer) {
                       <label class="product__offer">
                         <input type="radio" name="add-choice" [checked]="choice() === 'battery'" (change)="setChoice('battery')" />
                         <span class="product__offer-text">
-                          <strong>{{ 'product.withBattery' | translate: { battery: (offer.battery.name | productName) } }}</strong>
+                          <strong>{{ 'product.addTheBattery' | translate }}</strong>
+                          <span>{{ offer.battery.name | productName }}</span>
                           <span>
                             {{ 'product.togetherPay' | translate: { total: bs(offer.total) } }}
                             @if (offer.savings > 0) {

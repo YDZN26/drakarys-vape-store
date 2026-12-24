@@ -175,9 +175,6 @@
     "allSoldOut": "Este producto está agotado por ahora. Pregúntanos cuándo llega.",
     "variantSoldOut": "{{name}} está agotado. Elige otra opción o pregúntanos cuándo llega.",
     "batteryInCart": "Ya tienes la batería en tu carrito.",
-    "addWith": "Agregar",
-    "onlyThis": "Solo este producto",
-    "withBattery": "Con {{battery}}",
     "togetherPay": "Juntos pagas {{total}}",
     "andSave": "y ahorras {{savings}}",
     "batteryColor": "Batería:",
@@ -193,7 +190,11 @@
     "howItWorks": "Cómo funciona",
     "warranty": "Garantía de 24 horas",
     "otherLifePods": "Otros Life Pod",
-    "compareLifePods": "Comparar los tres"
+    "compareLifePods": "Comparar los tres",
+    "haveBattery": "¿Ya tienes la batería?",
+    "haveBatteryHint": "El cartucho solo funciona con su batería.",
+    "onlyCartridge": "Sí, solo quiero el cartucho",
+    "addTheBattery": "No, agregar la batería"
   },
   "home": {
     "hero": {

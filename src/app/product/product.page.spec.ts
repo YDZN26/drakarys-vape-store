@@ -165,6 +165,25 @@ describe('ProductPage', () => {
     expect(textOf('.product__limit')).toBe('cart.noMoreStock');
   });
 
+  it('cartridge with a confirmed battery: asks if the customer has it, with the battery name, total and saving', () => {
+    render(38);
+    expect(textOf('.product__offers legend')).toBe('product.haveBattery');
+    expect(textOf('.product__offers-hint')).toBe('product.haveBatteryHint');
+    const options = Array.from(el().querySelectorAll('.product__offer')).map(o => o.textContent!.replace(/\s+/g, ' ').trim());
+    expect(options[0]).toBe('product.onlyCartridge');
+    expect(options[1]).toMatch(/^product\.addTheBattery\s*Batería Life Pod Eco II product\.togetherPay product\.andSave$/);
+  });
+
+  it('no battery question on a product without a confirmed battery', () => {
+    render(147);
+    expect(el().querySelector('.product__offers')).toBeNull();
+  });
+
+  it('no battery question on the battery page', () => {
+    render(36);
+    expect(el().querySelector('.product__offers')).toBeNull();
+  });
+
   it('a battery already in the cart is not offered again', () => {
     lines.set([{ productId: 36, quantity: 1 }]);
     render(38);

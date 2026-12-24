@@ -371,6 +371,21 @@ ion-content {
   gap: 10px;
 }
 
+// The legend sits inside the box (a plain legend is drawn over the fieldset edge).
+.product__offers-title {
+  float: left;
+  width: 100%;
+
+  + * {
+    clear: both;
+  }
+}
+
+.product__offers-hint {
+  margin: -4px 0 2px;
+  color: var(--dk-text-2);
+}
+
 .product__offer {
   display: flex;
   align-items: flex-start;
