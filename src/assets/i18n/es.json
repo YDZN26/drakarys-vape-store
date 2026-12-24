@@ -1,19 +1,8 @@
 {
   "common": {
     "addToCart": "Agregar al carrito",
-    "viewMore": "Ver más",
-    "readMore": "Leer más",
-    "backToCatalog": "Volver al catálogo",
-    "guidesTag": "GUÍAS",
-    "brandName": "DRAKARYS",
     "salesVsFreebaseTitle": "Sales o Base Libre: ¿Cuál elegir para tu vape?",
-    "vapeCollectionImgAlt": "Colección de dispositivos de vapeo",
-    "currencySymbol": "Bs.",
-    "goHome": "Ir al inicio",
-    "search": "Buscar",
-    "closeSearch": "Cerrar búsqueda",
-    "seeMoreResults": "Ver más resultados",
-    "noResults": "Sin resultados"
+    "vapeCollectionImgAlt": "Colección de dispositivos de vapeo"
   },
   "catalog": {
     "puffs": "{{count}} puffs",
@@ -245,15 +234,6 @@
     }
   },
   "footer": {
-    "logoAlt": "Drakarys",
-    "tagline": "Vape Store · Bolivia",
-    "productsTitle": "Productos",
-    "contactTitle": "Contáctanos",
-    "instagramTitle": "Instagram",
-    "facebookTitle": "Facebook",
-    "whatsappTitle": "WhatsApp",
-    "address": "Sucre, Bolivia",
-    "copyright": "© 2025 Drakarys Vape Store · Solo para mayores de 18 años",
     "phoneLead": "Productos originales, verificables con código QR",
     "warranty": "Garantía de 24 horas por fallas de fábrica.",
     "writeWhatsApp": "Escribir al WhatsApp {{number}}",
@@ -275,7 +255,6 @@
       "disclaimer": "Venta exclusiva para mayores de 18 años."
     },
     "primerVape": {
-      "toolbarTitle": "Guía para principiantes",
       "title": "Guía completa: Cómo empezar en el vapeo y elegir tu dispositivo ideal",
       "intro": {
         "paragraph1": "Dar el primer paso en el mundo del vapeo suele generar dudas debido a la gran variedad de formatos, potencias y tipos de líquidos. Si fumás y buscás una alternativa de menor impacto, organismos de salud pública como el Servicio Nacional de Salud del Reino Unido (NHS) señalan que vapear es significativamente menos dañino que fumar tabaco por combustión. Sin embargo, no es una práctica libre de riesgos ni está pensada para personas que nunca han fumado.",
@@ -330,7 +309,6 @@
       }
     },
     "salesVsFreebase": {
-      "toolbarTitle": "Sales vs. Base Libre",
       "heroImgAlt": "Botellas de líquido base libre 100ml y sales de nicotina 30ml Kings Crest",
       "intro": "Elegir el líquido equivocado para tu dispositivo no es solo una cuestión de sabor — puede arruinarte la experiencia por completo, o directamente hacerte sentir mal. Acá te explicamos por qué, según el ohmiaje de tu equipo.",
       "section1": {
@@ -396,7 +374,6 @@
       "Smok"
     ],
     "loading": "Buscando…",
-    "seeResults": "Ver resultados",
     "notFoundTitle": "Producto no encontrado",
     "notFoundText": "No tenemos resultados para “{{term}}”. Revisa cómo está escrito o pregúntanos.",
     "askWhatsApp": "Preguntar por WhatsApp",

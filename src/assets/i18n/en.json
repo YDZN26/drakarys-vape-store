@@ -1,19 +1,8 @@
 {
   "common": {
     "addToCart": "Add to Cart",
-    "viewMore": "See More",
-    "readMore": "Read More",
-    "backToCatalog": "Back to Catalog",
-    "guidesTag": "GUIDES",
-    "brandName": "DRAKARYS",
     "salesVsFreebaseTitle": "Salt Nic or Freebase: Which One's Right for Your Vape?",
-    "vapeCollectionImgAlt": "Collection of vaping devices",
-    "currencySymbol": "Bs.",
-    "goHome": "Go to home",
-    "search": "Search",
-    "closeSearch": "Close search",
-    "seeMoreResults": "See more results",
-    "noResults": "No results"
+    "vapeCollectionImgAlt": "Collection of vaping devices"
   },
   "catalog": {
     "puffs": "{{count}} puffs",
@@ -245,15 +234,6 @@
     }
   },
   "footer": {
-    "logoAlt": "Drakarys",
-    "tagline": "Vape Store · Bolivia",
-    "productsTitle": "Products",
-    "contactTitle": "Contact Us",
-    "instagramTitle": "Instagram",
-    "facebookTitle": "Facebook",
-    "whatsappTitle": "WhatsApp",
-    "address": "Sucre, Bolivia",
-    "copyright": "© 2025 Drakarys Vape Store · For adults 18 and older only",
     "phoneLead": "Original products, verifiable with a QR code",
     "warranty": "24-hour warranty for factory defects.",
     "writeWhatsApp": "Message us on WhatsApp {{number}}",
@@ -275,7 +255,6 @@
       "disclaimer": "Exclusively for sale to adults 18 and older."
     },
     "primerVape": {
-      "toolbarTitle": "Beginner's Guide",
       "title": "The Complete Guide: How to Start Vaping and Choose Your Ideal Device",
       "intro": {
         "paragraph1": "Taking your first step into vaping can feel overwhelming given the sheer variety of formats, power levels, and e-liquid types out there. If you smoke and you're looking for a lower-risk alternative, public health bodies like the UK's National Health Service (NHS) note that vaping is significantly less harmful than smoking combustible tobacco. That said, it's not risk-free, and it's not meant for people who have never smoked.",
@@ -330,7 +309,6 @@
       }
     },
     "salesVsFreebase": {
-      "toolbarTitle": "Salt Nic vs. Freebase",
       "heroImgAlt": "100ml freebase e-liquid bottles and 30ml nicotine salt bottles from Kings Crest",
       "intro": "Picking the wrong e-liquid for your device isn't just a flavor issue — it can wreck the whole experience, or straight-up make you feel sick. Here's why, based on your device's ohm rating.",
       "section1": {
@@ -396,7 +374,6 @@
       "Smok"
     ],
     "loading": "Searching…",
-    "seeResults": "See results",
     "notFoundTitle": "Product not found",
     "notFoundText": "We have no results for “{{term}}”. Check the spelling or ask us.",
     "askWhatsApp": "Ask on WhatsApp",

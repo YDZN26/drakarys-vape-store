@@ -21,7 +21,6 @@ import {
 import { searchCatalog } from '../core/catalog-data/catalog-search';
 import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
 import { CatalogQuery, catalogQueryParams, emptyQuery, parseCatalogQuery } from '../core/catalog-data/catalog-url';
-import { CoreModule } from '../core/core.module';
 import { StoreClosedNoticeComponent } from '../core/store-hours/store-closed-notice.component';
 import { FlavorType } from '../core/config/product-attributes';
 import { HeaderComponent } from '../core/header/header.component';
@@ -60,7 +59,6 @@ function toParams(map: ParamMap): Record<string, string> {
     NgTemplateOutlet,
     RouterLink,
     TranslatePipe,
-    CoreModule,
     HeaderComponent,
     SiteFooterComponent,
     BottomNavComponent,
