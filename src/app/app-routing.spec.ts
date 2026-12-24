@@ -27,7 +27,7 @@ describe('App routes', () => {
     return { text: harness.routeNativeElement?.textContent ?? '', path: TestBed.inject(Location).path() };
   };
 
-  for (const path of ['/promotions', '/guides', '/store', '/finder', '/life-pod']) {
+  for (const path of ['/promotions', '/guides', '/store', '/finder']) {
     it(`${path} opens the temporary "coming soon" page`, async () => {
       expect((await open(path)).text).toBe('coming-soon');
     });
@@ -45,6 +45,10 @@ describe('App routes', () => {
     expect((await open('/guias/sales-vs-base-libre')).text).toBe('page:guides/salt-vs-freebase');
   });
 
+  it('/life-pod opens the Life Pod page', async () => {
+    expect((await open('/life-pod')).text).toBe('page:life-pod');
+  });
+
   it('the current addresses keep working', async () => {
     expect((await open('/product/617?x=1')).text).toBe('page:product/:id');
     TestBed.resetTestingModule();
@@ -56,7 +60,7 @@ describe('App routes', () => {
   });
 
   it('each temporary section has a name to show', () => {
-    expect(COMING_SOON_SECTIONS.map(([path]) => path)).toEqual(['promotions', 'guides', 'store', 'finder', 'life-pod']);
+    expect(COMING_SOON_SECTIONS.map(([path]) => path)).toEqual(['promotions', 'guides', 'store', 'finder']);
     COMING_SOON_SECTIONS.forEach(([, key]) => expect(key).toMatch(/^[a-zA-Z]+\.[a-zA-Z]+$/));
   });
 });

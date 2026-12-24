@@ -8,7 +8,6 @@ export const COMING_SOON_SECTIONS: [path: string, sectionKey: string][] = [
   ['guides', 'header.guides'],
   ['store', 'header.store'],
   ['finder', 'comingSoon.finder'],
-  ['life-pod', 'comingSoon.lifePod'],
 ];
 
 /** Every page sits under one parent so the age check covers all of them. */
@@ -31,6 +30,10 @@ export const pageRoutes: Routes = [
   {
     path: 'product/:id',
     loadComponent: () => import('./product/product.page').then(m => m.ProductPage),
+  },
+  {
+    path: 'life-pod',
+    loadComponent: () => import('./life-pod/life-pod.page').then(m => m.LifePodPage),
   },
   {
     path: 'guias/primer-vape',

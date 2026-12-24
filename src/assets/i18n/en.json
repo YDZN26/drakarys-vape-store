@@ -424,5 +424,34 @@
     "catalog": "See the catalog",
     "finder": "Find yours",
     "lifePod": "Life Pod"
+  },
+  "lifePod": {
+    "title": "Life Pod Eco: one battery, many flavors",
+    "chooseEcoII": "Choose an Eco II flavor",
+    "batteryTitle": "The battery",
+    "batteryText": "You buy it once and charge it with USB-C.",
+    "cartridgeTitle": "The cartridge",
+    "cartridgeText": "It brings the flavor. You replace it when it runs out.",
+    "whichOne": "Which one suits you?",
+    "model": "Model",
+    "flavors": "Flavors",
+    "battery": "Battery",
+    "eachCartridge": "Each cartridge",
+    "per1000": "Per 1,000 puffs",
+    "toStart": "To start",
+    "toStartNote": "To start you need a battery and a cartridge. When there is a kit, the kit price is already applied.",
+    "withoutAdapter": "Without adapter",
+    "withoutAdapterText": "{{count}} flavors. It only takes Eco III cartridges.",
+    "withAdapter": "With adapter",
+    "withAdapterText": "{{count}} flavors. It takes Eco III and Eco II cartridges.",
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "adapterQ": "Can I use Eco II cartridges with the Eco III battery?",
+      "adapterA": "Yes, with the adapter. It comes with the Eco III + Eco II Adapter battery; the sealed Eco III Kit does not include it.",
+      "refillQ": "Can the cartridge be refilled?",
+      "refillA": "Eco Pro, Eco II and Eco III cartridges come sealed: when they run out, you replace them. If you want to refill it, there is the Life Pod Eco III Refillable Cartridge, which you fill with nicotine salts.",
+      "originalQ": "How do I know it is original?",
+      "originalA": "Every product is verified with its official QR code."
+    }
   }
 }

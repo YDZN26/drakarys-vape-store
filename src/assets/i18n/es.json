@@ -424,5 +424,34 @@
     "catalog": "Ver el catálogo",
     "finder": "Encuentra el tuyo",
     "lifePod": "Life Pod"
+  },
+  "lifePod": {
+    "title": "Life Pod Eco: una batería, muchos sabores",
+    "chooseEcoII": "Elegir sabor de Eco II",
+    "batteryTitle": "La batería",
+    "batteryText": "La compras una vez y la cargas con USB-C.",
+    "cartridgeTitle": "El cartucho",
+    "cartridgeText": "Trae el sabor. Lo cambias cuando se acaba.",
+    "whichOne": "¿Cuál te conviene?",
+    "model": "Modelo",
+    "flavors": "Sabores",
+    "battery": "Batería",
+    "eachCartridge": "Cada cartucho",
+    "per1000": "Cada 1.000 puffs",
+    "toStart": "Para empezar",
+    "toStartNote": "Para empezar necesitas una batería y un cartucho. Cuando hay kit, ya tiene el precio del kit.",
+    "withoutAdapter": "Sin adaptador",
+    "withoutAdapterText": "{{count}} sabores. Usa solo cartuchos Eco III.",
+    "withAdapter": "Con adaptador",
+    "withAdapterText": "{{count}} sabores. Usa cartuchos Eco III y Eco II.",
+    "faqTitle": "Preguntas frecuentes",
+    "faq": {
+      "adapterQ": "¿Puedo usar cartuchos Eco II en la batería Eco III?",
+      "adapterA": "Sí, con el adaptador. Lo trae la batería Eco III + Adaptador Eco II; el Kit Eco III sellado no lo trae.",
+      "refillQ": "¿Se puede rellenar el cartucho?",
+      "refillA": "Los cartuchos Eco Pro, Eco II y Eco III vienen sellados: cuando se acaban, los cambias. Si quieres rellenarlo, existe el Cartucho Life Pod Eco III Recargable, que se llena con sales de nicotina.",
+      "originalQ": "¿Cómo sé que es original?",
+      "originalA": "Cada producto se verifica con su código QR oficial."
+    }
   }
 }

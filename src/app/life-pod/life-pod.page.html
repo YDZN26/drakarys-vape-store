@@ -1,0 +1,164 @@
+<app-header backHref="/home"></app-header>
+
+<ion-content class="dk-page life-pod-content">
+  <div class="dk-page__main">
+    @if (store.promotionsFailed()) {
+      <div class="lp-notice" role="status">
+        <span>{{ 'catalog.promotionsFailed' | translate }}</span>
+        <button type="button" class="lp-link-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+      </div>
+    }
+
+    <section class="lp-hero">
+      <div class="lp-hero__inner">
+        <div class="lp-hero__text">
+          <h1 class="dk-title lp-hero__title">{{ 'lifePod.title' | translate }}</h1>
+          @if (ecoII(); as eco) {
+            <a class="dk-btn dk-btn--kit" [routerLink]="['/product', eco.productId]">{{ 'lifePod.chooseEcoII' | translate }}</a>
+          }
+        </div>
+        <div class="lp-pieces">
+          <div class="lp-piece">
+            @if (columns()[1]?.battery?.photo; as photo) {
+              <img [src]="photo" alt="" />
+            }
+            <strong>{{ 'lifePod.batteryTitle' | translate }}</strong>
+            <span>{{ 'lifePod.batteryText' | translate }}</span>
+          </div>
+          <span class="lp-plus" aria-hidden="true">+</span>
+          <div class="lp-piece">
+            @if (columns()[1]?.cartridge?.photo; as photo) {
+              <img [src]="photo" alt="" />
+            }
+            <strong>{{ 'lifePod.cartridgeTitle' | translate }}</strong>
+            <span>{{ 'lifePod.cartridgeText' | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="lp">
+      @switch (store.status()) {
+        @case ('error') {
+          <div class="lp-state" role="alert">
+            <h2 class="dk-title">{{ 'catalog.loadError' | translate }}</h2>
+            <button type="button" class="dk-btn" (click)="retry()">{{ 'search.retry' | translate }}</button>
+          </div>
+        }
+        @case ('ready') {
+          <section class="lp-compare">
+            <h2 class="dk-title lp-h2">{{ 'lifePod.whichOne' | translate }}</h2>
+            <div class="lp-table-wrap">
+              <table class="lp-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'lifePod.model' | translate }}</th>
+                    @for (c of columns(); track c.label) {
+                      <th scope="col">
+                        @if (c.cartridge; as model) {
+                          @if (model.photo) {
+                            <img [src]="model.photo" alt="" loading="lazy" />
+                          }
+                          <a [routerLink]="['/product', model.productId]">{{ c.label }}</a>
+                        } @else {
+                          {{ c.label }}
+                        }
+                      </th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">{{ 'product.specs.duration' | translate }}</th>
+                    @for (c of columns(); track c.label) {
+                      <td>{{ puffs(c.puffs) }}</td>
+                    }
+                  </tr>
+                  <tr>
+                    <th scope="row">{{ 'lifePod.flavors' | translate }}</th>
+                    @for (c of columns(); track c.label) {
+                      <td>{{ c.flavors }}</td>
+                    }
+                  </tr>
+                  <tr>
+                    <th scope="row">{{ 'lifePod.battery' | translate }}</th>
+                    @for (c of columns(); track c.label) {
+                      <td>{{ bs(c.batteryPrice) }}</td>
+                    }
+                  </tr>
+                  <tr>
+                    <th scope="row">{{ 'lifePod.eachCartridge' | translate }}</th>
+                    @for (c of columns(); track c.label) {
+                      <td>{{ bs(c.cartridgePrice) }}</td>
+                    }
+                  </tr>
+                  <tr>
+                    <th scope="row">{{ 'lifePod.per1000' | translate }}</th>
+                    @for (c of columns(); track c.label) {
+                      <td>{{ bs(c.per1000) }}</td>
+                    }
+                  </tr>
+                  <tr class="lp-table__start">
+                    <th scope="row">{{ 'lifePod.toStart' | translate }}</th>
+                    @for (c of columns(); track c.label) {
+                      <td>{{ bs(c.start) }}</td>
+                    }
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="lp-note">{{ 'lifePod.toStartNote' | translate }}</p>
+          </section>
+
+          <div class="lp-columns">
+            @if (kits().sealed || kits().withAdapter) {
+              <section class="lp-kit">
+                <h2 class="dk-title lp-h2">Kit Life Pod Eco III</h2>
+                @if (kits().sealed; as sealed) {
+                  <a class="lp-kit__option" [routerLink]="['/product', sealed.model.productId]">
+                    <span>
+                      <b>{{ 'lifePod.withoutAdapter' | translate }}</b><br />
+                      {{ 'lifePod.withoutAdapterText' | translate: { count: sealed.flavors } }}
+                    </span>
+                    <strong>{{ bs(sealed.price) }}</strong>
+                  </a>
+                }
+                @if (kits().withAdapter; as adapter) {
+                  <div class="lp-kit__option">
+                    <span>
+                      <b>{{ 'lifePod.withAdapter' | translate }}</b><br />
+                      {{ 'lifePod.withAdapterText' | translate: { count: adapter.flavors } }}
+                    </span>
+                    <strong>{{ bs(adapter.price) }}</strong>
+                  </div>
+                }
+              </section>
+            }
+
+            <section class="lp-faq">
+              <h2 class="dk-title lp-h2">{{ 'lifePod.faqTitle' | translate }}</h2>
+              <details open>
+                <summary>{{ 'lifePod.faq.adapterQ' | translate }}</summary>
+                <p>{{ 'lifePod.faq.adapterA' | translate }}</p>
+              </details>
+              <details>
+                <summary>{{ 'lifePod.faq.refillQ' | translate }}</summary>
+                <p>{{ 'lifePod.faq.refillA' | translate }}</p>
+              </details>
+              <details>
+                <summary>{{ 'lifePod.faq.originalQ' | translate }}</summary>
+                <p>{{ 'lifePod.faq.originalA' | translate }}</p>
+              </details>
+            </section>
+          </div>
+        }
+        @default {
+          <p class="lp-state" aria-busy="true">{{ 'search.loading' | translate }}</p>
+        }
+      }
+    </main>
+  </div>
+  <app-site-footer></app-site-footer>
+</ion-content>
+
+<app-bottom-nav></app-bottom-nav>
