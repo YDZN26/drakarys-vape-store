@@ -16,7 +16,7 @@ function model(name: string, extra: Partial<ModelView> = {}): ModelView {
   return {
     key: name.toLowerCase(), name, categoryId: 2, brand: null, duration: null, flavorTypes: [], variantCount: 1,
     variantWord: 'flavors', photo: null, available: true, featured: false, price: 100, from: false, was: null,
-    partialPromotion: false, onPromotion: false, kit: null, productId: 1, variants: [], ...extra,
+    partialPromotion: false, onPromotion: false, kit: null, offer: null, productId: 1, variants: [], ...extra,
   };
 }
 

@@ -189,7 +189,6 @@
     "notFound": "Este producto no está disponible",
     "notFoundText": "Puede que ya no lo vendamos. Mira lo que tenemos en el catálogo.",
     "available": "Disponible",
-    "promotionUntil": "Promoción hasta el {{date}}",
     "specs": {
       "duration": "Duración",
       "nicotine": "Nicotina",
@@ -488,5 +487,8 @@
   "storeClosed": {
     "title": "La tienda está cerrada ahora",
     "body": "Puedes enviar tu pedido igual. Te respondemos {{hours}}."
+  },
+  "offer": {
+    "until": "{{name}}, hasta el {{date}}"
   }
 }

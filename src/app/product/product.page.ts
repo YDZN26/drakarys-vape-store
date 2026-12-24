@@ -1,5 +1,5 @@
 import { DOCUMENT, Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonicModule, ToastController, ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -9,6 +9,7 @@ import { CartService } from '../core/cart/cart.service';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { scoreText } from '../core/catalog-data/catalog-search';
 import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
+import { timedOfferOf } from '../core/catalog-data/model-view';
 import { FlavorType, FLAVOR_TYPES } from '../core/config/product-attributes';
 import { whatsappUrl } from '../core/constants/store-info';
 import { localizedProductName, spanishLine } from '../core/i18n/product-glossary';
@@ -25,10 +26,8 @@ import {
   SealedKitOffer,
   VariantView,
   addOptions,
-  boliviaDate,
   modelByName,
   modelOfProduct,
-  promotionEnd,
   variantsOf,
 } from './product-view';
 
@@ -48,6 +47,11 @@ type AddChoice = 'alone' | 'battery' | 'sealedKit';
  * Product page, one per model (spec 09, phase 4; mockups ProductoWeb, ProductoMovil,
  * ProductoColorWeb and ProductoColorMovil). /product/:id opens that variant.
  */
+/** A positive whole number from the address, or null. */
+function positiveId(value: string | null): number | null {
+  return value && /^\d{1,9}$/.test(value) && Number(value) > 0 ? Number(value) : null;
+}
+
 @Component({
   selector: 'app-product',
   imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent],
@@ -108,15 +112,17 @@ export class ProductPage implements ViewWillEnter {
     return this.store.catalogPricing().prices?.get(variant.product.id) ?? { price: variant.product.price, listPrice: variant.product.price, promotionId: null };
   });
   readonly promotionEndsText = computed(() => {
-    const end = promotionEnd(this.price()?.promotionId ?? null, this.store.catalogPricing().promotions ?? []);
-    if (!end) return null;
-    return this.text.translateKey('product.promotionUntil', { date: boliviaDate(end, this.lang()) });
+    const offer = timedOfferOf(this.price()?.promotionId ?? null, this.store.catalogPricing());
+    return offer ? this.text.offerUntil(offer) : null;
   });
 
   // ── Add ────────────────────────────────────────────────────────────────────
   readonly quantity = signal(1);
   readonly choice = signal<AddChoice>('alone');
   readonly chosenBatteryId = signal<number | null>(null);
+  /** "Elegir sabor" from /promotions: `?battery=` marks that battery (spec 09, 9.67). */
+  private readonly preferredBatteryId = positiveId(this.route.snapshot.queryParamMap?.get('battery') ?? null);
+  private preferredApplied = false;
   readonly limitReached = signal(false);
 
   readonly options = computed(() => {
@@ -130,6 +136,8 @@ export class ProductPage implements ViewWillEnter {
       priceItems: items => this.store.priceItems(items),
       basePrice: p => prices?.get(p.id)?.price ?? p.price,
       promotionsFailed: this.store.promotionsFailed(),
+      kits: this.store.catalogPricing().kits,
+      preferredBatteryId: this.preferredBatteryId,
     });
   });
   readonly batteryOffer = computed(() => this.options().offers.find((o): o is BatteryOffer => o.kind === 'battery') ?? null);
@@ -186,6 +194,17 @@ export class ProductPage implements ViewWillEnter {
 
   constructor() {
     // The page reads its product id once; later variants replace the address.
+    // A battery asked in the address is marked once, when its offer exists.
+    effect(() => {
+      const offer = this.batteryOffer();
+      if (this.preferredApplied || this.preferredBatteryId === null || !offer) return;
+      if (offer.battery.id !== this.preferredBatteryId) return;
+      this.preferredApplied = true;
+      untracked(() => {
+        this.chosenBatteryId.set(offer.battery.id);
+        this.choice.set('battery');
+      });
+    });
   }
 
   ionViewWillEnter(): void {

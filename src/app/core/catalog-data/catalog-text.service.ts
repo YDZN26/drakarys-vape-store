@@ -4,7 +4,8 @@ import { localizedProductName } from '../i18n/product-glossary';
 import { Product } from '../models/product.model';
 import { LanguageService } from '../services/language.service';
 import { splitName } from './model-grouping';
-import { KitNotice, ModelView } from './model-view';
+import { KitNotice, ModelView, TimedOffer } from './model-view';
+import { boliviaDate } from '../pricing/bolivia-date';
 import { formatBs } from '../../shared/ui/price/format-bs';
 
 /** "6.000" in Spanish, "6,000" in English. */
@@ -61,6 +62,12 @@ export class CatalogTextService {
     const lang = this.current();
     const key = `catalog.kitWith.${kit.with ?? 'none'}`;
     return this.translate.instant(key, { price: formatBs(kit.price, lang === 'en' ? 'en' : 'es') });
+  }
+
+  /** "Promo Navideña, hasta el 31 de diciembre": the same text everywhere the offer shows (9.66). */
+  offerUntil(offer: TimedOffer): string {
+    const lang = this.current() === 'en' ? 'en' : 'es';
+    return this.translate.instant('offer.until', { name: offer.name, date: boliviaDate(offer.end, lang) });
   }
 
   /** The variant part of a product name, in the current language ("Strawberry"). */

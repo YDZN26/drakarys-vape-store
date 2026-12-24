@@ -127,6 +127,11 @@
     color: var(--dk-text);
   }
 
+  &--offer {
+    background: var(--dk-red);
+    color: #ffffff;
+  }
+
   &--promo {
     background: var(--dk-notice);
     color: var(--dk-text);

@@ -44,6 +44,16 @@ export const CARTRIDGE_COMPATIBILITY: Readonly<Record<string, CartridgeCompatibi
   'Cartucho Relx Pod': { batteries: [{ battery: 'Batería Relx Essential', fitting: null }] },
 };
 
+/**
+ * Products that already bring battery and cartridge (confirmed by Daniel on 24 Dec 2026).
+ * /finder shows them under "Cambiar solo el cartucho" with their own price (spec 09, 9.68).
+ */
+export const COMPLETE_KITS: readonly string[] = [
+  'Kit Life Pod Eco III',
+  'Waka Creator Pro Kit 15000 Puffs',
+  'Maxbar Jupiter By Vapengin 20000 Puffs',
+];
+
 /** Battery page: the cartridges to choose ("Elige tu cartucho"), main one first. */
 export const BATTERY_CARTRIDGES: Readonly<Record<string, string[]>> = Object.entries(CARTRIDGE_COMPATIBILITY).reduce(
   (acc, [cartridge, compatibility]) => {

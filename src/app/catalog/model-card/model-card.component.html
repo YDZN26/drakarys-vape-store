@@ -20,6 +20,9 @@
   @if (m.kit; as kit) {
     <span class="card__tag card__tag--kit">{{ text.kitNotice(kit) }}</span>
   }
+  @if (m.offer; as offer) {
+    <span class="card__tag card__tag--offer">{{ text.offerUntil(offer) }}</span>
+  }
   @if (m.partialPromotion) {
     <span class="card__tag card__tag--promo">{{ 'catalog.partialPromotion' | translate }}</span>
   }

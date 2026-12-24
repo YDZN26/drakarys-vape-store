@@ -30,6 +30,14 @@ export function kitPartnerOf(groupName: string): KitPartner | null {
   return null;
 }
 
+/** A price promotion with an end date: shown the same in the card, product, home and /promotions. */
+export interface TimedOffer {
+  promotionId: number;
+  /** Name of the promotion in the app ("Promo Navideña"). */
+  name: string;
+  end: Date;
+}
+
 export interface ModelView {
   key: string;
   /** Exact name of the app (translated only when shown). */
@@ -57,6 +65,8 @@ export interface ModelView {
   onPromotion: boolean;
   /** Kit it belongs to, only when the kit can be built today with products in stock. */
   kit: KitNotice | null;
+  /** The price shown comes from a promotion with an end date. */
+  offer: TimedOffer | null;
   /** Variant the card opens: the one that gives the price shown. */
   productId: number;
   /** All the variants, for the search (which flavor matched). */
@@ -107,6 +117,13 @@ function kitOf(model: ProductModel, pricing: ModelPricing, stockById: ReadonlyMa
 
 const same = (a: number, b: number) => Math.abs(a - b) <= HALF_CENT;
 
+/** The promotion of a price, when it has an end date. */
+export function timedOfferOf(promotionId: number | null, pricing: Pick<ModelPricing, 'promotions'>): TimedOffer | null {
+  if (promotionId === null) return null;
+  const promotion = pricing.promotions?.find(p => p.id === promotionId);
+  return promotion?.end ? { promotionId, name: promotion.name, end: promotion.end } : null;
+}
+
 export function buildModelView(model: ProductModel, pricing: ModelPricing, stockById: ReadonlyMap<number, number>): ModelView {
   const inStock = model.variants.filter(isAvailable);
   const counted = inStock.length > 0 ? inStock : model.variants;
@@ -144,6 +161,7 @@ export function buildModelView(model: ProductModel, pricing: ModelPricing, stock
     partialPromotion: promoted.length > 0 && !allPromoted,
     onPromotion: promoted.length > 0,
     kit: kitOf(model, pricing, stockById),
+    offer: timedOfferOf(priceOf(chosen).promotionId, pricing),
     productId: chosen.id,
     variants: model.variants,
   };

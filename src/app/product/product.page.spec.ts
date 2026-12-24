@@ -194,7 +194,7 @@ describe('ProductPage', () => {
   it('promotion price with the old one crossed out and its end in Bolivia time', () => {
     render(147);
     expect(textOf('.price__was')).toContain('285');
-    expect(textOf('.product__until')).toBe('product.promotionUntil');
+    expect(textOf('.product__until')).toBe('offer.until');
   });
 
   it('if the promotions failed: list prices, the notice and no kit offer', () => {

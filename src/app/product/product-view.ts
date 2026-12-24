@@ -11,7 +11,8 @@ import { Product } from '../core/models/product.model';
 import { CartItemInput, CartPricing } from '../core/pricing/pricing-engine';
 import { Promotion } from '../core/pricing/promotion.model';
 import { CartLine } from '../core/cart/cart-storage';
-import { Fitting, compatibilityOf } from './content/compatibility';
+import { kitBatteryIds } from '../core/catalog-data/kit-parts';
+import { BatteryOption, Fitting, compatibilityOf } from './content/compatibility';
 
 export function modelOfProduct(models: readonly ModelView[], productId: number): ModelView | null {
   return models.find(m => m.variants.some(v => v.id === productId)) ?? null;
@@ -90,31 +91,40 @@ export function addOptions(
     priceItems: PriceItems;
     basePrice: (p: Product) => number;
     promotionsFailed: boolean;
+    /** Kits of the app: their batteries are offered too (spec 09, 9.69). */
+    kits?: readonly Promotion[];
+    /** "Elegir sabor" from /promotions: that battery is offered (and marked by the page). */
+    preferredBatteryId?: number | null;
   },
 ): AddOptions {
   const compatibility = compatibilityOf(model.name);
-  if (!compatibility || !variant.available || context.promotionsFailed) return NO_OPTIONS;
+  const batteries = batteryOptions(model, compatibility?.batteries ?? [], context.kits ?? [], context.models);
+  if (!batteries.length || !variant.available || context.promotionsFailed) return NO_OPTIONS;
 
   const cartIds = new Set(context.cart.map(l => l.productId));
-  const batteryInCart = compatibility.batteries.some(option =>
+  const batteryInCart = batteries.some(option =>
     modelByName(context.models, option.battery)?.variants.some(v => cartIds.has(v.id)),
   );
 
   const offers: (BatteryOffer | SealedKitOffer)[] = [];
   if (!batteryInCart) {
     let best: BatteryOffer | null = null;
-    for (const option of compatibility.batteries) {
+    let preferred: BatteryOffer | null = null;
+    for (const option of batteries) {
       const choices = cheapestAvailable(context.models, option.battery, context.basePrice);
       if (!choices.length) continue;
-      const pricing = context.priceItems([item(variant.product, quantity), item(choices[0], 1)]);
-      if (!best || pricing.total < best.total - 0.005) {
-        best = { kind: 'battery', battery: choices[0], batteryChoices: choices, fitting: option.fitting, total: pricing.total, savings: pricing.savings };
-      }
+      const wanted = choices.find(c => c.id === context.preferredBatteryId);
+      const battery = wanted ?? choices[0];
+      const pricing = context.priceItems([item(variant.product, quantity), item(battery, 1)]);
+      const offer: BatteryOffer = { kind: 'battery', battery, batteryChoices: choices, fitting: option.fitting, total: pricing.total, savings: pricing.savings };
+      if (wanted) preferred = offer;
+      if (!best || pricing.total < best.total - 0.005) best = offer;
     }
+    best = preferred ?? best;
     if (best) offers.push(best);
   }
 
-  if (compatibility.sealedKit && variant.name) {
+  if (compatibility?.sealedKit && variant.name) {
     const kitModel = modelByName(context.models, compatibility.sealedKit);
     const sameFlavor = kitModel?.variants.find(
       v => isAvailable(v) && glossaryKey(splitName(v.name).variant ?? '') === glossaryKey(variant.name!),
@@ -126,26 +136,26 @@ export function addOptions(
   return { offers, batteryInCart };
 }
 
+/** Confirmed batteries first, then the batteries of the app kits with this cartridge. */
+function batteryOptions(
+  model: ModelView,
+  confirmed: readonly BatteryOption[],
+  kits: readonly Promotion[],
+  models: readonly ModelView[],
+): BatteryOption[] {
+  const options = [...confirmed];
+  const fromKits = kitBatteryIds(new Set(model.variants.map(v => v.id)), kits);
+  for (const battery of models) {
+    if (!battery.variants.some(v => fromKits.has(v.id))) continue;
+    if (!options.some(o => glossaryKey(o.battery) === glossaryKey(battery.name))) options.push({ battery: battery.name, fitting: null });
+  }
+  return options;
+}
+
 /** Promotion end in Bolivia time (UTC−4), for "Hasta el 31 de diciembre". */
 export function promotionEnd(promotionId: number | null, promotions: readonly Promotion[]): Date | null {
   if (promotionId === null) return null;
   return promotions.find(p => p.id === promotionId)?.end ?? null;
 }
 
-const MONTHS: Record<'es' | 'en', string[]> = {
-  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
-  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-};
-
-/** "31 de diciembre" / "December 31"; with the hour when it does not end at 23:59 Bolivia time. */
-export function boliviaDate(end: Date, lang: 'es' | 'en'): string {
-  const bolivia = new Date(end.getTime() - 4 * 60 * 60 * 1000);
-  const day = bolivia.getUTCDate();
-  const month = MONTHS[lang][bolivia.getUTCMonth()];
-  const hours = bolivia.getUTCHours();
-  const minutes = bolivia.getUTCMinutes();
-  const endOfDay = hours === 23 && minutes === 59;
-  const time = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
-  const date = lang === 'es' ? `${day} de ${month}` : `${month} ${day}`;
-  return endOfDay ? date : lang === 'es' ? `${date}, ${time}` : `${date}, ${time}`;
-}
+export { boliviaDate } from '../core/pricing/bolivia-date';
