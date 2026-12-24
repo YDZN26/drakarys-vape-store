@@ -264,7 +264,9 @@
     "askWhatsApp": "Ask on WhatsApp",
     "errorTitle": "We couldn't search",
     "errorText": "Check your internet connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "panelLoading": "Opening search…",
+    "panelErrorTitle": "We couldn't open search"
   },
   "header": {
     "back": "Back",

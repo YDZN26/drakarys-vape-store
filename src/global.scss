@@ -105,3 +105,20 @@ ion-modal.age-gate-modal {
     --color: #e2e8f0;
   }
 }
+
+// ── Page layout: the footer always reaches the bottom of the screen ───────
+// Pages put their content in .dk-page__main and the footer after it. On short
+// pages the main part grows, so there is no empty space under the footer.
+
+ion-content.dk-page::part(scroll) {
+  display: flex;
+  flex-direction: column;
+}
+
+.dk-page__main {
+  flex: 1 0 auto;
+}
+
+ion-content.dk-page > app-site-footer {
+  flex: none;
+}

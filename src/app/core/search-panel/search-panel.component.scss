@@ -27,7 +27,8 @@
   right: 0;
   z-index: 901;
   background: var(--dk-ink);
-  padding: 0 var(--dk-gutter) 14px;
+  // Space between the header and the field, so the field and its focus border are not cut off.
+  padding: 12px var(--dk-gutter) 14px;
   max-height: calc(100dvh - var(--dk-header-height));
   overflow-y: auto;
 }
@@ -52,8 +53,9 @@
   background: var(--dk-surface);
   color: #555d70;
 
+  // One border only: drawn inside the field, blue on white (the input itself has none).
   &:focus-within {
-    box-shadow: var(--dk-focus);
+    box-shadow: inset 0 0 0 2px var(--dk-blue);
   }
 
   input {
@@ -66,10 +68,17 @@
     font-size: 17px;
     color: var(--dk-text);
     outline: none;
+    // No browser search styling (Safari draws its own rounded border).
+    appearance: none;
+    -webkit-appearance: none;
 
     // The whole field already shows the focus ring (:focus-within).
     &:focus-visible {
       box-shadow: none;
+    }
+
+    &::-webkit-search-decoration {
+      -webkit-appearance: none;
     }
 
     &::placeholder {

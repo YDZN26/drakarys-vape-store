@@ -22,9 +22,9 @@ describe('store info', () => {
   });
 
   it('formats the WhatsApp number for display without the country code', () => {
-    expect(whatsappDisplay('59174962405')).toBe('7496 2405');
-    expect(whatsappDisplay('+591 7496-2405')).toBe('7496 2405');
-    expect(whatsappDisplay('74962405')).toBe('7496 2405');
+    expect(whatsappDisplay('59174962405')).toBe('7496 2405');
+    expect(whatsappDisplay('+591 7496-2405')).toBe('7496 2405');
+    expect(whatsappDisplay('74962405')).toBe('7496 2405');
   });
 
   it('builds wa.me links from the digits only', () => {

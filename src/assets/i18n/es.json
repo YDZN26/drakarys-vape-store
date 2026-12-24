@@ -264,7 +264,9 @@
     "askWhatsApp": "Preguntar por WhatsApp",
     "errorTitle": "No pudimos buscar",
     "errorText": "Revisa tu conexión a internet e inténtalo de nuevo.",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "panelLoading": "Abriendo el buscador…",
+    "panelErrorTitle": "No pudimos abrir el buscador"
   },
   "header": {
     "back": "Volver",

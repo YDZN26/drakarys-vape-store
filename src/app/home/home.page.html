@@ -1,168 +1,170 @@
 <app-header></app-header>
 
-<ion-content [fullscreen]="true" class="home-content">
+<ion-content [fullscreen]="true" class="dk-page home-content">
+  <div class="dk-page__main">
 
-  <!-- ════════════════════════════════════════════════════════════════════════
-       HERO BANNER
-       ════════════════════════════════════════════════════════════════════════ -->
-  <section class="hero-section">
-    <swiper-container
-      slides-per-view="1"
-      loop="true"
-      autoplay-delay="5000"
-      autoplay-disable-on-interaction="false"
-      pagination="true"
-      pagination-clickable="true"
-      class="hero-swiper"
-    >
-      <swiper-slide>
-        <a (click)="goToCatalog()" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.viewCatalogAriaLabel' | translate">
-          <picture>
-            <source media="(min-width: 768px)" srcset="assets/images/hero-banner-desktop.png">
-            <img src="assets/images/hero-banner-mobile.png" [attr.alt]="'home.hero.bannerAlt' | translate" class="hero-banner-img">
-          </picture>
-          <span class="hero-banner-cta">
-            {{ 'common.viewMore' | translate }}
-            <ion-icon name="arrow-forward-outline"></ion-icon>
-          </span>
-        </a>
-      </swiper-slide>
+    <!-- ════════════════════════════════════════════════════════════════════════
+         HERO BANNER
+         ════════════════════════════════════════════════════════════════════════ -->
+    <section class="hero-section">
+      <swiper-container
+        slides-per-view="1"
+        loop="true"
+        autoplay-delay="5000"
+        autoplay-disable-on-interaction="false"
+        pagination="true"
+        pagination-clickable="true"
+        class="hero-swiper"
+      >
+        <swiper-slide>
+          <a (click)="goToCatalog()" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.viewCatalogAriaLabel' | translate">
+            <picture>
+              <source media="(min-width: 768px)" srcset="assets/images/hero-banner-desktop.png">
+              <img src="assets/images/hero-banner-mobile.png" [attr.alt]="'home.hero.bannerAlt' | translate" class="hero-banner-img">
+            </picture>
+            <span class="hero-banner-cta">
+              {{ 'common.viewMore' | translate }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </a>
+        </swiper-slide>
 
-      <swiper-slide>
-        <a (click)="goToCatalog('Life Pod Eco II')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco2AriaLabel' | translate">
-          <picture>
-            <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-2-banner-desktop.png">
-            <img src="assets/images/life-pod-eco-2-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco2BannerAlt' | translate" class="hero-banner-img">
-          </picture>
-          <span class="hero-banner-cta">
-            {{ 'common.viewMore' | translate }}
-            <ion-icon name="arrow-forward-outline"></ion-icon>
-          </span>
-        </a>
-      </swiper-slide>
+        <swiper-slide>
+          <a (click)="goToCatalog('Life Pod Eco II')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco2AriaLabel' | translate">
+            <picture>
+              <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-2-banner-desktop.png">
+              <img src="assets/images/life-pod-eco-2-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco2BannerAlt' | translate" class="hero-banner-img">
+            </picture>
+            <span class="hero-banner-cta">
+              {{ 'common.viewMore' | translate }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </a>
+        </swiper-slide>
 
-      <swiper-slide>
-        <a (click)="goToCatalog('Life Pod Eco III')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco3AriaLabel' | translate">
-          <picture>
-            <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-3-banner-desktop.png">
-            <img src="assets/images/life-pod-eco-3-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco3BannerAlt' | translate" class="hero-banner-img">
-          </picture>
-          <span class="hero-banner-cta">
-            {{ 'common.viewMore' | translate }}
-            <ion-icon name="arrow-forward-outline"></ion-icon>
-          </span>
-        </a>
-      </swiper-slide>
-    </swiper-container>
-  </section>
+        <swiper-slide>
+          <a (click)="goToCatalog('Life Pod Eco III')" class="hero-banner-link" role="button" [attr.aria-label]="'home.hero.lifePodEco3AriaLabel' | translate">
+            <picture>
+              <source media="(min-width: 768px)" srcset="assets/images/life-pod-eco-3-banner-desktop.png">
+              <img src="assets/images/life-pod-eco-3-banner-mobile.png" [attr.alt]="'home.hero.lifePodEco3BannerAlt' | translate" class="hero-banner-img">
+            </picture>
+            <span class="hero-banner-cta">
+              {{ 'common.viewMore' | translate }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </a>
+        </swiper-slide>
+      </swiper-container>
+    </section>
 
-  <!-- ════════════════════════════════════════════════════════════════════════
-       CATEGORY TABS + PRODUCT GRID
-       ════════════════════════════════════════════════════════════════════════ -->
-  <section class="catalog-section">
-    <div class="section-header-dark">
-      <h2>{{ 'home.catalogSection.title' | translate }}</h2>
-      <p>{{ 'home.catalogSection.subtitle' | translate }}</p>
-    </div>
-
-    <ion-segment
-      [value]="selectedCategory"
-      (ionChange)="onCategoryChange($event)"
-      class="category-segment"
-      scrollable="true"
-    >
-      <ion-segment-button value="ALL"><ion-label>{{ 'home.catalogSection.allCategoriesLabel' | translate }}</ion-label></ion-segment-button>
-      <ion-segment-button
-        *ngFor="let category of categories$ | async"
-        [value]="category.id"
-      ><ion-label>{{ category.name | categoryName: category.id }}</ion-label></ion-segment-button>
-    </ion-segment>
-
-    <div class="products-grid">
-      <app-product-card
-        *ngFor="let product of filteredProducts$ | async"
-        [product]="product"
-        (productTap)="goToProduct($event)"
-      ></app-product-card>
-    </div>
-
-    <div class="view-all-wrap">
-      <ion-button expand="block" fill="outline" class="view-all-btn" (click)="goToCatalog()">
-        {{ 'home.catalogSection.viewAllButton' | translate }}
-        <ion-icon slot="end" name="grid-outline"></ion-icon>
-      </ion-button>
-    </div>
-  </section>
-
-  <!-- ════════════════════════════════════════════════════════════════════════
-       DISCOVER VAPING
-       ════════════════════════════════════════════════════════════════════════ -->
-  <section class="discover-section">
-    <div class="section-header-light">
-      <h2>{{ 'home.discoverSection.title' | translate }}</h2>
-      <p>{{ 'home.discoverSection.subtitle' | translate }}</p>
-    </div>
-    <div class="discover-grid">
-      <a class="discover-card dc-1" href="https://lifepodoficial.com/eco-3/" target="_blank" rel="noopener noreferrer">
-        <img class="discover-product-img" src="assets/images/life-pod-eco-3.png" [attr.alt]="'home.discoverSection.card1ImgAlt' | translate">
-        <div class="discover-overlay">
-          <span class="discover-tag">{{ 'home.discoverSection.card1Tag' | translate }}</span>
-          <h3>{{ 'home.discoverSection.card1Title' | translate }}</h3>
-          <span class="discover-link">
-            {{ 'common.viewMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
-          </span>
-        </div>
-      </a>
-      <a class="discover-card dc-2" routerLink="/guides/first-vape">
-        <img class="discover-product-img" src="assets/images/vape-display-collection.jpg" [attr.alt]="'common.vapeCollectionImgAlt' | translate">
-        <div class="discover-overlay">
-          <span class="discover-tag">{{ 'common.guidesTag' | translate }}</span>
-          <h3>{{ 'home.discoverSection.card2Title' | translate }}</h3>
-          <span class="discover-link">
-            {{ 'common.readMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
-          </span>
-        </div>
-      </a>
-      <a class="discover-card dc-3" routerLink="/guides/salt-vs-freebase">
-        <img class="discover-product-img" src="assets/images/KingCrest.jpg" [attr.alt]="'home.discoverSection.card3ImgAlt' | translate">
-        <div class="discover-overlay">
-          <span class="discover-tag">{{ 'home.discoverSection.card3Tag' | translate }}</span>
-          <h3>{{ 'common.salesVsFreebaseTitle' | translate }}</h3>
-          <span class="discover-link">
-            {{ 'common.readMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
-          </span>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- ════════════════════════════════════════════════════════════════════════
-       INFORMATIONAL CARDS
-       ════════════════════════════════════════════════════════════════════════ -->
-  <section class="info-section">
-    <div class="info-card">
-      <div class="info-icon-wrap">
-        <ion-icon name="shield-checkmark-outline"></ion-icon>
+    <!-- ════════════════════════════════════════════════════════════════════════
+         CATEGORY TABS + PRODUCT GRID
+         ════════════════════════════════════════════════════════════════════════ -->
+    <section class="catalog-section">
+      <div class="section-header-dark">
+        <h2>{{ 'home.catalogSection.title' | translate }}</h2>
+        <p>{{ 'home.catalogSection.subtitle' | translate }}</p>
       </div>
-      <h3>{{ 'home.infoSection.storeTitle' | translate }}</h3>
-      <p>{{ 'home.infoSection.storeText' | translate }}</p>
-    </div>
-    <div class="info-card">
-      <div class="info-icon-wrap">
-        <ion-icon name="ribbon-outline"></ion-icon>
-      </div>
-      <h3>{{ 'home.infoSection.warrantyTitle' | translate }}</h3>
-      <p>{{ 'home.infoSection.warrantyText' | translate }}</p>
-    </div>
-    <div class="info-card">
-      <div class="info-icon-wrap">
-        <ion-icon name="qr-code-outline"></ion-icon>
-      </div>
-      <h3>{{ 'home.infoSection.verificationTitle' | translate }}</h3>
-      <p>{{ 'home.infoSection.verificationText' | translate }}</p>
-    </div>
-  </section>
 
+      <ion-segment
+        [value]="selectedCategory"
+        (ionChange)="onCategoryChange($event)"
+        class="category-segment"
+        scrollable="true"
+      >
+        <ion-segment-button value="ALL"><ion-label>{{ 'home.catalogSection.allCategoriesLabel' | translate }}</ion-label></ion-segment-button>
+        <ion-segment-button
+          *ngFor="let category of categories$ | async"
+          [value]="category.id"
+        ><ion-label>{{ category.name | categoryName: category.id }}</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <div class="products-grid">
+        <app-product-card
+          *ngFor="let product of filteredProducts$ | async"
+          [product]="product"
+          (productTap)="goToProduct($event)"
+        ></app-product-card>
+      </div>
+
+      <div class="view-all-wrap">
+        <ion-button expand="block" fill="outline" class="view-all-btn" (click)="goToCatalog()">
+          {{ 'home.catalogSection.viewAllButton' | translate }}
+          <ion-icon slot="end" name="grid-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         DISCOVER VAPING
+         ════════════════════════════════════════════════════════════════════════ -->
+    <section class="discover-section">
+      <div class="section-header-light">
+        <h2>{{ 'home.discoverSection.title' | translate }}</h2>
+        <p>{{ 'home.discoverSection.subtitle' | translate }}</p>
+      </div>
+      <div class="discover-grid">
+        <a class="discover-card dc-1" href="https://lifepodoficial.com/eco-3/" target="_blank" rel="noopener noreferrer">
+          <img class="discover-product-img" src="assets/images/life-pod-eco-3.png" [attr.alt]="'home.discoverSection.card1ImgAlt' | translate">
+          <div class="discover-overlay">
+            <span class="discover-tag">{{ 'home.discoverSection.card1Tag' | translate }}</span>
+            <h3>{{ 'home.discoverSection.card1Title' | translate }}</h3>
+            <span class="discover-link">
+              {{ 'common.viewMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </div>
+        </a>
+        <a class="discover-card dc-2" routerLink="/guides/first-vape">
+          <img class="discover-product-img" src="assets/images/vape-display-collection.jpg" [attr.alt]="'common.vapeCollectionImgAlt' | translate">
+          <div class="discover-overlay">
+            <span class="discover-tag">{{ 'common.guidesTag' | translate }}</span>
+            <h3>{{ 'home.discoverSection.card2Title' | translate }}</h3>
+            <span class="discover-link">
+              {{ 'common.readMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </div>
+        </a>
+        <a class="discover-card dc-3" routerLink="/guides/salt-vs-freebase">
+          <img class="discover-product-img" src="assets/images/KingCrest.jpg" [attr.alt]="'home.discoverSection.card3ImgAlt' | translate">
+          <div class="discover-overlay">
+            <span class="discover-tag">{{ 'home.discoverSection.card3Tag' | translate }}</span>
+            <h3>{{ 'common.salesVsFreebaseTitle' | translate }}</h3>
+            <span class="discover-link">
+              {{ 'common.readMore' | translate }} <ion-icon name="arrow-forward-outline"></ion-icon>
+            </span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════════
+         INFORMATIONAL CARDS
+         ════════════════════════════════════════════════════════════════════════ -->
+    <section class="info-section">
+      <div class="info-card">
+        <div class="info-icon-wrap">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+        <h3>{{ 'home.infoSection.storeTitle' | translate }}</h3>
+        <p>{{ 'home.infoSection.storeText' | translate }}</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon-wrap">
+          <ion-icon name="ribbon-outline"></ion-icon>
+        </div>
+        <h3>{{ 'home.infoSection.warrantyTitle' | translate }}</h3>
+        <p>{{ 'home.infoSection.warrantyText' | translate }}</p>
+      </div>
+      <div class="info-card">
+        <div class="info-icon-wrap">
+          <ion-icon name="qr-code-outline"></ion-icon>
+        </div>
+        <h3>{{ 'home.infoSection.verificationTitle' | translate }}</h3>
+        <p>{{ 'home.infoSection.verificationText' | translate }}</p>
+      </div>
+    </section>
+
+  </div>
   <app-site-footer></app-site-footer>
 
 </ion-content>

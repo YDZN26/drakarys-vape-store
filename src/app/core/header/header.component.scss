@@ -45,19 +45,35 @@
   }
 }
 
+// INICIO.png is 1000 × 500 with empty space around the drawing (visible area:
+// x 78–910, y 119–409). The link shows only that area at the mockup height
+// (44 px phone, 58 px computer): the image is scaled up evenly and the empty
+// margins are cut off, so it is never stretched and the bar keeps its height.
 .dk-header__logo {
+  --logo-height: 44px;
   margin-right: auto;
   display: block;
+  flex: none;
+  width: calc(var(--logo-height) * 833 / 291);
+  height: var(--logo-height);
+  overflow: hidden;
   border-radius: var(--dk-radius);
+
+  @media (max-width: 359px) {
+    --logo-height: 36px;
+  }
+
+  @media (min-width: 1024px) {
+    --logo-height: 58px;
+  }
 
   img {
     display: block;
-    height: 44px;
+    max-width: none;
+    height: calc(var(--logo-height) * 500 / 291);
     width: auto;
-
-    @media (min-width: 1024px) {
-      height: 58px;
-    }
+    margin-top: calc(var(--logo-height) * -119 / 291);
+    margin-left: calc(var(--logo-height) * -78 / 291);
   }
 }
 
@@ -84,9 +100,9 @@
   align-items: center;
   gap: 8px;
   height: 46px;
-  // Room for the focus ring without moving the layout.
-  padding: 0 8px;
-  margin: 0 -8px;
+  // Room between the text and the focus ring, without moving the layout.
+  padding: 0 14px;
+  margin: 0 -14px;
   border: 0;
   background: transparent;
   color: var(--dk-on-dark);

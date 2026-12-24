@@ -3,4 +3,35 @@
   <ion-router-outlet [attr.inert]="pageInert() ? '' : null"></ion-router-outlet>
   <!-- The search panel is created here (outside any page or ion-toolbar) the first time it opens. -->
   <ng-container #searchHost></ng-container>
+
+  <!-- In place of the panel while it downloads, or if the download failed. -->
+  @if (showSearchNotice()) {
+    <div class="search-notice-backdrop" (click)="searchPanel.close()" aria-hidden="true"></div>
+    <div
+      #searchNotice
+      class="search-notice"
+      role="dialog"
+      aria-modal="true"
+      tabindex="-1"
+      [attr.inert]="ageGate.pending() ? '' : null"
+      [attr.aria-label]="'search.dialogLabel' | translate"
+    >
+      <div class="search-notice__box">
+        @if (searchLoad() === 'failed') {
+          <div class="search-notice__text" role="alert">
+            <p class="search-notice__title">{{ 'search.panelErrorTitle' | translate }}</p>
+            <p>{{ 'search.errorText' | translate }}</p>
+          </div>
+          <button #searchRetry type="button" class="dk-btn" (click)="retrySearchPanel()">{{ 'search.retry' | translate }}</button>
+        } @else {
+          <p class="search-notice__text" role="status">{{ 'search.panelLoading' | translate }}</p>
+        }
+        <button type="button" class="search-notice__close" (click)="searchPanel.close()" [attr.aria-label]="'search.close' | translate">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M5.5 5.5l13 13M18.5 5.5l-13 13"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  }
 </ion-app>

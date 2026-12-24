@@ -23,7 +23,7 @@ describe('AppComponent', () => {
       providers: [
         { provide: LanguageService, useValue: languageService },
         { provide: AgeGateService, useValue: { pending } },
-        { provide: SearchPanelService, useValue: { isOpen: searchOpen } },
+        { provide: SearchPanelService, useValue: { isOpen: searchOpen, close: () => searchOpen.set(false) } },
       ],
     }).compileComponents();
   });
@@ -84,5 +84,67 @@ describe('AppComponent', () => {
     pending.set(true);
     fixture.detectChanges();
     expect(element.hasAttribute('inert')).toBeTrue();
+  });
+
+  describe('if the search panel cannot be downloaded (no connection)', () => {
+    const notice = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement.querySelector('.search-notice') as HTMLElement | null;
+    const retryButton = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement.querySelector('.search-notice .dk-btn') as HTMLButtonElement | null;
+
+    it('the magnifier shows a notice with "Reintentar", which works once the connection is back', async () => {
+      const element = document.createElement('app-search-panel');
+      const load = spyOn(AppComponent.prototype as any, 'loadSearchPanel').and.returnValues(
+        Promise.reject(new Error('ChunkLoadError')),
+        Promise.resolve({ location: { nativeElement: element } }),
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      searchOpen.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(notice(fixture)?.querySelector('[role="alert"]')).not.toBeNull();
+      expect(retryButton(fixture)?.textContent).toContain('search.retry');
+      expect(document.activeElement).toBe(retryButton(fixture));
+      // The page behind stays inert, as with the panel.
+      expect(fixture.nativeElement.querySelector('ion-router-outlet').hasAttribute('inert')).toBeTrue();
+
+      retryButton(fixture)!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(notice(fixture)).toBeNull();
+      expect(fixture.componentInstance.searchLoad()).toBe('ready');
+    });
+
+    it('closing the notice and pressing the magnifier again tries the download again', async () => {
+      const element = document.createElement('app-search-panel');
+      const load = spyOn(AppComponent.prototype as any, 'loadSearchPanel').and.returnValues(
+        Promise.reject(new Error('ChunkLoadError')),
+        Promise.resolve({ location: { nativeElement: element } }),
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      searchOpen.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(retryButton(fixture)).not.toBeNull();
+
+      // Escape closes the notice like the panel.
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(searchOpen()).toBeFalse();
+      expect(notice(fixture)).toBeNull();
+
+      searchOpen.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(notice(fixture)).toBeNull();
+    });
   });
 });

@@ -36,13 +36,16 @@ export function whatsappDigits(raw: string = environment.whatsappNumber): string
   return (raw ?? '').replace(/\D/g, '');
 }
 
-/** "59174962405" → "7496 2405" (local number in groups of four). */
+/**
+ * "59174962405" → "7496 2405" (local number in groups of four).
+ * The groups are joined with a no-break space so the number never splits across lines.
+ */
 export function whatsappDisplay(raw: string = environment.whatsappNumber): string {
   const digits = whatsappDigits(raw);
   const local = digits.startsWith(BOLIVIA_COUNTRY_CODE) && digits.length > 8
     ? digits.slice(BOLIVIA_COUNTRY_CODE.length)
     : digits;
-  return local.replace(/(\d{4})(?=\d)/g, '$1 ');
+  return local.replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
 /** wa.me link, optionally with a pre-filled message. */

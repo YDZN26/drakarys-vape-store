@@ -1,17 +1,19 @@
 <app-header backHref="/home"></app-header>
 
-<ion-content>
-  <main class="coming-soon">
-    @if (sectionKey) {
-      <p class="coming-soon__section">{{ sectionKey | translate }}</p>
-    }
-    <h1 class="dk-title coming-soon__title">{{ 'comingSoon.title' | translate }}</h1>
-    <p class="coming-soon__text">{{ 'comingSoon.text' | translate }}</p>
-    <div class="coming-soon__actions">
-      <a class="dk-btn" routerLink="/home">{{ 'comingSoon.home' | translate }}</a>
-      <a class="dk-btn dk-btn--secondary" routerLink="/catalog">{{ 'comingSoon.catalog' | translate }}</a>
-    </div>
-  </main>
+<ion-content class="dk-page">
+  <div class="dk-page__main">
+    <main class="coming-soon">
+      @if (sectionKey) {
+        <p class="coming-soon__section">{{ sectionKey | translate }}</p>
+      }
+      <h1 class="dk-title coming-soon__title">{{ 'comingSoon.title' | translate }}</h1>
+      <p class="coming-soon__text">{{ 'comingSoon.text' | translate }}</p>
+      <div class="coming-soon__actions">
+        <a class="dk-btn" routerLink="/home">{{ 'comingSoon.home' | translate }}</a>
+        <a class="dk-btn dk-btn--secondary" routerLink="/catalog">{{ 'comingSoon.catalog' | translate }}</a>
+      </div>
+    </main>
+  </div>
   <app-site-footer></app-site-footer>
 </ion-content>
 
