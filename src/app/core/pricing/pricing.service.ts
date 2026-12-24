@@ -10,6 +10,8 @@ export interface CatalogPricing {
   prices: Map<number, BasePrice>;
   /** Kits in force, oldest first. */
   kits: Promotion[];
+  /** Every promotion read (for end dates and to price a selection with priceCart). */
+  promotions: Promotion[];
 }
 
 /**
@@ -45,6 +47,7 @@ export class PricingService {
           kits: promotions
             .filter(p => p.kind === 'kit' && !hasEnded(p, at) && (p.kitPrice ?? 0) > 0 && p.groups.length > 0)
             .sort((a, b) => a.id - b.id),
+          promotions,
         };
       }),
     );

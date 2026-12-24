@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Product } from '../models/product.model';
+import { CartItemInput, CartPricing, priceCart } from '../pricing/pricing-engine';
 import { PricingService } from '../pricing/pricing.service';
 import { groupByModel } from './model-grouping';
 import { ModelPricing, ModelView, buildModelViews } from './model-view';
@@ -27,6 +28,8 @@ export class CatalogStore {
   readonly promotionsFailed = signal(false);
   readonly products = signal<Product[]>([]);
   private readonly modelPricing = signal<ModelPricing>({ prices: null, kits: [] });
+  /** Prices, kits and promotions of the catalog; prices is null when the promotions failed. */
+  readonly catalogPricing = this.modelPricing.asReadonly();
 
   readonly models = computed<ModelView[]>(() =>
     buildModelViews(groupByModel(this.products()), this.modelPricing(), this.products()),
@@ -38,6 +41,14 @@ export class CatalogStore {
   /** Current time; a method so tests can move the clock. */
   protected now(): number {
     return Date.now();
+  }
+
+  /**
+   * Prices a selection (product page: cartridge + battery) with the same engine and
+   * promotions as the cart; list prices when the promotions could not be read.
+   */
+  priceItems(items: readonly CartItemInput[]): CartPricing {
+    return priceCart(items, this.promotionsFailed() ? [] : this.modelPricing().promotions ?? []);
   }
 
   /** First reading, or a new one when the data is older than 5 minutes. */

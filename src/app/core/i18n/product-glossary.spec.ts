@@ -5,6 +5,8 @@ import {
   searchAlternatives,
   searchPhrases,
   spanishWords,
+  spanishLine,
+  colorSwatch,
 } from './product-glossary';
 
 describe('product glossary (spec 09, 4.9)', () => {
@@ -148,5 +150,29 @@ describe('product glossary (spec 09, 4.9)', () => {
       expect(entry.es.length).toBeGreaterThan(0);
       expect(entry.en.length).toBeGreaterThan(0);
     }
+  });
+});
+
+describe('Spanish line and color swatches (spec 09, 9.52 and 9.6)', () => {
+  it('translates every word of an English variant, separated by "·"', () => {
+    expect(spanishLine('Watermelon Ice')).toBe('Sandía · Helado');
+    expect(spanishLine('Grape Bubblegum')).toBe('Uva · Chicle');
+    expect(spanishLine('Pink Lemonade')).toBe('Limonada rosa');
+  });
+
+  it('nothing when a word is unknown, for proper names and for Spanish names', () => {
+    expect(spanishLine('Strawberry Kiwi')).toBeNull();
+    expect(spanishLine('Love 66')).toBeNull();
+    expect(spanishLine('Miami Mint')).toBeNull();
+    expect(spanishLine('Fresa')).toBeNull();
+    expect(spanishLine(null)).toBeNull();
+  });
+
+  it('a swatch only for a whole known color', () => {
+    expect(colorSwatch('Negro')).toBe('#22252C');
+    expect(colorSwatch('Light Blue')).toBe('#7EC8E3');
+    expect(colorSwatch('Plomo')).toBe('#8A8F99');
+    expect(colorSwatch('Black Carbon Fiber')).toBeNull();
+    expect(colorSwatch('7-Color Armor')).toBeNull();
   });
 });

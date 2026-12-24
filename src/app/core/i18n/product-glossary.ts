@@ -514,3 +514,65 @@ export function knownGlossaryWords(): Set<string> {
   GLOSSARY_EXCEPTIONS.forEach(add);
   return known;
 }
+
+// ── Spanish line under an English variant, and color swatches (spec 09, 9.52 and 9.6) ──
+
+const EN_TO_ES_DISPLAY = buildIndex(['flavor', 'color', 'other'], 'en');
+
+function capitalize(text: string): string {
+  return text.charAt(0).toLocaleUpperCase('es') + text.slice(1);
+}
+
+/**
+ * "Watermelon Ice" → "Sandía · Helado". Only when every word is known; null otherwise
+ * (and for names already in Spanish or proper names such as "Love 66").
+ */
+export function spanishLine(variant: string | null): string | null {
+  if (!variant) return null;
+  const pieces = piecesOf(variant);
+  const parts: string[] = [];
+  for (let i = 0; i < pieces.length; ) {
+    if (!pieces[i].word) {
+      i++;
+      continue;
+    }
+    let found: { text: string; end: number } | null = null;
+    for (let words = MAX_PHRASE_WORDS; words >= 1 && !found; words--) {
+      const phrase = phraseAt(pieces, i, words);
+      if (!phrase) continue;
+      if (EXCEPTION_KEYS.includes(phrase.key)) return null;
+      const translation = EN_TO_ES_DISPLAY.get(phrase.key);
+      if (translation) found = { text: translation.text, end: phrase.end };
+    }
+    if (!found) return null;
+    parts.push(capitalize(found.text));
+    i = found.end + 1;
+  }
+  const line = parts.join(' · ');
+  return parts.length && glossaryKey(line.replace(/ · /g, ' ')) !== glossaryKey(variant) ? line : null;
+}
+
+/** Swatch colors approved by Daniel (24 Dec 2026), by the English name of the color. */
+export const COLOR_SWATCHES: Readonly<Record<string, string>> = {
+  Black: '#22252C',
+  White: '#F2F2F2',
+  Red: '#C4202B',
+  Blue: '#2456C9',
+  Green: '#2E8B57',
+  Grey: '#8A8F99',
+  Silver: '#A9AEB8',
+  Gold: '#C9A54A',
+  Pink: '#E68AB0',
+  Lilac: '#B79BD9',
+  'Light Blue': '#7EC8E3',
+  Purple: '#6A4BA8',
+  Yellow: '#F2C94C',
+};
+
+/** A swatch only when the whole variant is one known color ("Negro", "Light Blue"); else null. */
+export function colorSwatch(variant: string | null): string | null {
+  const key = glossaryKey(variant ?? '');
+  if (!key) return null;
+  const entry = GLOSSARY.find(e => e.kind === 'color' && [...e.es, ...e.en].some(form => glossaryKey(form) === key));
+  return entry ? COLOR_SWATCHES[entry.en[0]] ?? null : null;
+}
