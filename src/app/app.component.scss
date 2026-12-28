@@ -1,0 +1,69 @@
+// Notice shown in place of the search panel while it downloads or if the download
+// failed. Same place and colors as the panel (search-panel.component.scss).
+
+.search-notice-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: linear-gradient(
+    to bottom,
+    transparent var(--dk-header-height),
+    var(--dk-backdrop) var(--dk-header-height)
+  );
+}
+
+.search-notice {
+  position: fixed;
+  top: var(--dk-header-height);
+  left: 0;
+  right: 0;
+  z-index: 901;
+  padding: 12px var(--dk-gutter) 14px;
+  background: var(--dk-ink);
+  font-family: var(--dk-font);
+  font-size: 16px;
+  line-height: 1.4;
+  outline: none;
+}
+
+.search-notice__box {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 8px 14px 16px;
+  border-radius: var(--dk-radius);
+  background: var(--dk-surface);
+  color: var(--dk-text);
+}
+
+.search-notice__text {
+  flex: 1 1 220px;
+  margin: 0;
+  color: var(--dk-text-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+.search-notice__title {
+  color: var(--dk-text);
+  font-weight: 600;
+}
+
+.search-notice__close {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--dk-text);
+  cursor: pointer;
+}

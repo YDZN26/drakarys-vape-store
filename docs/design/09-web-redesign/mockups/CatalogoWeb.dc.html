@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Catálogo computadora</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 17px; line-height: 1.4">
+
+<dc-import name="EncabezadoWeb" hint-size="100%,86px"></dc-import>
+<nav aria-label="Categorías" style="border-bottom: 1px solid #D5DAE5">
+<div style="max-width: 1200px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 0 26px; font-weight: 600">
+<a href="#" aria-current="page" style="padding: 14px 0 11px; text-decoration: none; border-bottom: 3px solid #0327AA">Desechables</a>
+<a href="#" style="padding: 14px 0; color: #10131F; text-decoration: none">Cartuchos y baterías</a>
+<a href="#" style="padding: 14px 0; color: #10131F; text-decoration: none">Recargables</a>
+<a href="#" style="padding: 14px 0; color: #10131F; text-decoration: none">Esencias</a>
+<a href="#" style="padding: 14px 0; color: #10131F; text-decoration: none">Tabaquería</a>
+<a href="#" style="padding: 14px 0; color: #10131F; text-decoration: none">Repuestos</a>
+<a href="PromocionesWeb.dc.html" style="padding: 14px 0; color: #B01722; text-decoration: none">Promociones</a>
+<a href="BlogWeb.dc.html" style="padding: 14px 0; text-decoration: none; margin-left: auto">Guías</a>
+<a href="InfoWeb.dc.html" style="padding: 14px 0; text-decoration: none">La tienda</a>
+</div>
+</nav>
+
+<main style="max-width: 1200px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+<aside aria-label="Filtros" style="flex: 1 1 220px; display: flex; flex-direction: column; gap: 26px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 44px; line-height: 1">Desechables</h1>
+<p style="margin: 0; color: #4A5165; font-size: 16px">Listos para usar. Cuando se acaban, los cambias por otro.</p>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="padding: 0; font-weight: 700; margin-bottom: 8px">¿Cuánto quieres que dure?</legend>
+<sc-for list="{{ranges}}" as="r" hint-placeholder-count="4">
+<button type="button" onClick="{{r.pick}}" aria-pressed="{{r.on}}" style="height: 46px; padding: 0 14px; border-radius: 8px; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; border: 1px solid {{r.bd}}; background: {{r.bg}}; color: {{r.fg}}; display: flex; align-items: center; justify-content: space-between"><span>{{r.label}}</span><span style="font-weight: 400">{{r.n}}</span></button>
+</sc-for>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column">
+<legend style="padding: 0; font-weight: 700; margin-bottom: 4px">Marca</legend>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 38px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #0327AA">Life Pod</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 38px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #0327AA">Waka</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 38px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #0327AA">Black Sheep</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 38px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #0327AA">Elfbar</label>
+<label style="display: flex; align-items: center; gap: 10px; min-height: 38px"><input type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #0327AA">Gippro</label>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="padding: 0; font-weight: 700; margin-bottom: 8px">Precio máximo</legend>
+<input type="range" min="45" max="355" value="355" aria-label="Precio máximo en bolivianos" style="width: 100%; accent-color: #0327AA">
+<div style="display: flex; justify-content: space-between; font-size: 15px; color: #4A5165"><span>Bs. 45</span><span>Bs. 355</span></div>
+</fieldset>
+</aside>
+
+<section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px">
+<p style="margin: 0" aria-live="polite">{{count}}</p>
+<label style="display: flex; align-items: center; gap: 8px"><span style="color: #4A5165">Orden</span><select style="height: 44px; padding: 0 10px; border: 1px solid #8089A0; border-radius: 8px; background: #FFFFFF; font: inherit; font-weight: 600; color: #10131F"><option>Recomendados</option><option>Más sabores</option><option>Menor precio</option><option>Mayor precio</option><option>Más puffs</option></select></label>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 30px 16px">
+<sc-for list="{{items}}" as="m" hint-placeholder-count="12">
+<a href="ProductoWeb.dc.html" style="color: #10131F; text-decoration: none; display: flex; flex-direction: column; gap: 3px">
+<sc-if value="{{m.img}}" hint-placeholder-val="{{true}}">
+<span style="background: #EEF1F7; border-radius: 10px; padding: 16px; display: block; margin-bottom: 8px"><img src="{{m.img}}" alt="" style="display: block; width: 100%; height: 178px; object-fit: contain; mix-blend-mode: multiply"></span>
+</sc-if>
+<sc-if value="{{m.noImg}}" hint-placeholder-val="{{false}}">
+<span style="background: #1B2447; color: #FFFFFF; border-radius: 10px; padding: 18px; height: 210px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 8px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700"><span style="font-size: 36px; line-height: 0.95">{{m.name}}</span><span style="font-size: 23px; line-height: 1; color: #F7D21E">{{m.puffsTxt}}</span></span>
+</sc-if>
+<strong style="font-weight: 600; line-height: 1.25">{{m.name}}</strong>
+<span style="font-size: 15px; color: #4A5165">{{m.info}}</span>
+<span style="font-size: 21px; font-weight: 700">Bs. {{m.price}}</span>
+</a>
+</sc-for>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1250}}'>
+class Component extends DCLogic {
+state = { r: null };
+renderVals() {
+const b = '/_blob/';
+const all = [
+{ name: 'Life Pod SK', puffs: 0, s: 9, price: 225, img: b + 'fe5098d79fda088db82b24c51854bebe' },
+{ name: 'Life Pod One', puffs: 40000, s: 4, price: 335, img: b + '4735a3be976c6e3749c5215ef112f1e8' },
+{ name: 'Black Sheep Cyber Tank', puffs: 55000, s: 3, price: 345, img: b + '708881be7e55b1d645aed1fb62ac5d27' },
+{ name: 'Gippro 600', puffs: 600, s: 6, price: 45, img: b + '2294c294dfc6f78a79e2f9ca521f50bf' },
+{ name: 'Waka Creator Pro Kit', puffs: 15000, s: 2, price: 285, img: b + 'cf6e90946c10770b6591c825ed3aa380' },
+{ name: 'Black Sheep Dual', puffs: 20000, s: 1, price: 265, img: b + 'faa61e545f9cd0faba0fb44ec0218007' },
+{ name: 'Life Pod Fit', puffs: 30000, s: 8, price: 285 },
+{ name: 'Elfbar Ice King', puffs: 40000, s: 6, price: 335 },
+{ name: 'Maxbar Jupiter', puffs: 20000, s: 6, price: 285 },
+{ name: 'Waka Smash Air', puffs: 10000, s: 4, price: 215 },
+{ name: 'UMO', puffs: 3000, s: 4, price: 145 },
+{ name: 'Waka Pocket', puffs: 6000, s: 3, price: 175 }
+];
+const R = [['Hasta 3.000', 1, 3000, 4], ['6.000 a 10.000', 6000, 10000, 4], ['15.000 a 25.000', 15000, 25000, 14], ['30.000 a 55.000', 30000, 55000, 9]];
+const sel = this.state.r;
+const f = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const items = all.filter((m) => sel === null || (m.puffs >= R[sel][1] && m.puffs <= R[sel][2])).map((m) => ({
+...m, noImg: !m.img, puffsTxt: f(m.puffs) + ' puffs',
+info: (m.puffs ? f(m.puffs) + ' puffs, ' : '') + m.s + (m.s === 1 ? ' sabor' : ' sabores')
+}));
+return {
+items,
+count: sel === null ? '35 modelos disponibles' : R[sel][3] + ' modelos de ' + R[sel][0].toLowerCase() + ' puffs',
+ranges: R.map((r, i) => ({ label: r[0] + ' puffs', n: r[3], on: sel === i, bd: sel === i ? '#0327AA' : '#8089A0', bg: sel === i ? '#0327AA' : '#FFFFFF', fg: sel === i ? '#FFFFFF' : '#10131F', pick: () => this.setState({ r: sel === i ? null : i }) }))
+};
+}
+}
+</script>
+</body>
+</html>

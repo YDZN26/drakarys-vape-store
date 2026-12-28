@@ -1,0 +1,20 @@
+// Self-hosted Barlow and Barlow Condensed (SIL Open Font License 1.1, see
+// src/assets/fonts/OFL-*.txt). Files from @fontsource 5.3.1, latin subset,
+// only the weights used by the spec 09 mockups.
+
+@mixin dk-font-face($family, $file, $weight) {
+  @font-face {
+    font-family: $family;
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('/assets/fonts/#{$file}.woff2') format('woff2');
+  }
+}
+
+@include dk-font-face('Barlow', 'barlow-latin-400-normal', 400);
+@include dk-font-face('Barlow', 'barlow-latin-500-normal', 500);
+@include dk-font-face('Barlow', 'barlow-latin-600-normal', 600);
+@include dk-font-face('Barlow', 'barlow-latin-700-normal', 700);
+@include dk-font-face('Barlow Condensed', 'barlow-condensed-latin-600-normal', 600);
+@include dk-font-face('Barlow Condensed', 'barlow-condensed-latin-700-normal', 700);

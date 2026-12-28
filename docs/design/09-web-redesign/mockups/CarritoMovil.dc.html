@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carrito celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1200px; box-sizing: border-box; background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 16px; line-height: 1.4; display: flex; flex-direction: column">
+<dc-import name="EncabezadoMovil" back="CatalogoMovil.dc.html" hint-size="100%,68px"></dc-import>
+<section style="padding: 26px 16px 0"><h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 38px; line-height: 1">Tu pedido</h1></section>
+<section style="padding: 12px 16px 0; display: flex; flex-direction: column">
+<sc-for list="{{items}}" as="m" hint-placeholder-count="2">
+<div style="display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid #D5DAE5">
+<span style="background: #EEF1F7; border-radius: 10px; padding: 6px; flex: none; height: 96px"><img src="{{m.img}}" alt="" style="display: block; width: 84px; height: 96px; object-fit: contain; mix-blend-mode: multiply"></span>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<strong style="font-weight: 600; line-height: 1.25">{{m.name}}</strong><span style="font-size: 15px; color: #4A5165">{{m.info}}</span>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: auto">
+<div style="display: flex; align-items: center; border: 1px solid #8089A0; border-radius: 8px"><button type="button" aria-label="{{m.lessL}}" onClick="{{m.less}}" style="width: 44px; height: 44px; border: 0; background: transparent; font: inherit; font-size: 22px; color: #10131F; cursor: pointer">−</button><span style="width: 20px; text-align: center; font-weight: 700">{{m.q}}</span><button type="button" aria-label="{{m.moreL}}" onClick="{{m.more}}" style="width: 44px; height: 44px; border: 0; background: transparent; font: inherit; font-size: 22px; color: #10131F; cursor: pointer">+</button></div>
+<strong style="font-size: 18px">Bs. {{m.sub}}</strong></div>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{none}}" hint-placeholder-val="{{false}}"><p style="margin: 14px 0">Tu carrito está vacío. <a href="CatalogoMovil.dc.html">Ver el catálogo</a></p></sc-if>
+</section>
+<sc-if value="{{warn}}" hint-placeholder-val="{{false}}">
+<section style="margin: 16px 16px 0; background: #FFF6CC; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px"><p style="margin: 0"><b>¿Ya tienes la batería Eco II?</b> El cartucho no funciona sin ella.</p><button type="button" onClick="{{addBat}}" style="height: 46px; border-radius: 8px; border: 1px solid #10131F; background: transparent; font: inherit; font-weight: 600; color: #10131F; cursor: pointer">Agregar batería por Bs. 150</button></section>
+</sc-if>
+<sc-if value="{{has}}" hint-placeholder-val="{{true}}"><section style="padding: 24px 16px 0; display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Tu nombre</span><input type="text" value="{{name}}" onChange="{{onName}}" autocomplete="name" style="height: 48px; box-sizing: border-box; width: 100%; border: 1px solid #8089A0; border-radius: 8px; background: #FFFFFF; padding: 0 14px; font: inherit; color: #10131F"></label>
+<div role="radiogroup" aria-label="¿Cómo lo recibes?" style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">¿Cómo lo recibes?</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><label style="flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #8089A0; border-radius: 8px; background: #FFFFFF; cursor: pointer"><input type="radio" checked="{{pick}}" onChange="{{pickPick}}" style="width: 20px; height: 20px; margin: 0; accent-color: #0327AA; flex: none">Recojo en la tienda</label><label style="flex: 1 1 150px; display: flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 0 14px; border: 1px solid #8089A0; border-radius: 8px; background: #FFFFFF; cursor: pointer"><input type="radio" checked="{{ship}}" onChange="{{shipPick}}" style="width: 20px; height: 20px; margin: 0; accent-color: #0327AA; flex: none">Entrega en moto</label></div></div>
+<sc-if value="{{ship}}" hint-placeholder-val="{{false}}"><label style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Zona o dirección</span><input type="text" value="{{zone}}" onChange="{{onZone}}" style="height: 48px; box-sizing: border-box; width: 100%; border: 1px solid #8089A0; border-radius: 8px; background: #FFFFFF; padding: 0 14px; font: inherit; color: #10131F"><span style="font-size: 15px; color: #4A5165">El costo de la moto te lo confirmamos por WhatsApp.</span></label></sc-if>
+</section></sc-if>
+<section style="padding: 24px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Así nos llega tu mensaje</h2>
+<sc-if value="{{has}}" hint-placeholder-val="{{true}}"><div style="background: #D9FDD3; border-radius: 10px; padding: 14px; font-size: 15px; display: flex; flex-direction: column; gap: 12px"><b>Hola Drakarys, quiero hacer este pedido:</b><ul style="margin: 0; padding-left: 20px"><sc-for list="{{lines}}" as="l" hint-placeholder-count="2"><li>{{l}}</li></sc-for></ul><div><sc-if value="{{off}}" hint-placeholder-val="{{true}}"><div><b>Descuento Kit Eco II:</b> Bs. {{off}}</div></sc-if><div><b>Total:</b> Bs. {{total}}</div></div><div><sc-if value="{{nm}}" hint-placeholder-val="{{true}}"><div><b>Nombre:</b> {{nm}}</div></sc-if><div><b>Entrega:</b> {{way}}</div></div></div></sc-if>
+</section>
+<div style="margin-top: auto; padding: 24px 16px 20px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{off}}" hint-placeholder-val="{{true}}"><div style="display: flex; justify-content: space-between; font-weight: 600; color: #146C36"><span>Descuento Kit Eco II</span><span>− Bs. {{off}}</span></div></sc-if>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span>Total</span><strong style="font-size: 28px; line-height: 1">Bs. {{total}}</strong></div>
+<a href="{{wa}}" target="_blank" rel="noopener" style="background: #0327AA; color: #FFFFFF; text-decoration: none; font-weight: 600; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 8px">Enviar pedido por WhatsApp</a>
+<p style="margin: 0; font-size: 15px; color: #4A5165">Todavía no pagas nada. Primero confirmamos el stock y coordinamos la entrega.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+state = { c: 1, b: 1, name: 'Carla', ship: false, zone: '' };
+renderVals() {
+const { c, b } = this.state;
+const row = (k, q, name, info, img) => ({ name, info, img, q, sub: q * 185, lessL: 'Quitar uno de ' + name, moreL: 'Agregar uno de ' + name, less: () => this.setState({ [k]: q - 1 }), more: () => this.setState({ [k]: q + 1 }) });
+const items = [];
+if (c) items.push(row('c', c, 'Cartucho Life Pod Eco II', 'Blueberry Mint', '/_blob/71c580ca8278bd06be0eb4b1f9bbebf1'));
+if (b) items.push(row('b', b, 'Batería Life Pod Eco II', 'Sirve para todos los sabores', '/_blob/309fbd49a8f7331b4fe2e36cb52301b6'));
+const off = 35 * Math.min(c, b);
+const total = 185 * (c + b) - off;
+const clean = (x) => x.replace(/[*_~`\n]/g, ' ').trim();
+const nm = clean(this.state.name), zn = clean(this.state.zone);
+const way = this.state.ship ? 'En moto' + (zn ? ', ' + zn : '') : 'Recojo en la tienda';
+const lines = [];
+if (c) lines.push(c + ' x Cartucho Life Pod Eco II, Blueberry Mint: Bs.\u00a0' + 185 * c);
+if (b) lines.push(b + ' x Batería Life Pod Eco II: Bs.\u00a0' + 185 * b);
+const text = '*Hola Drakarys, quiero hacer este pedido:*\n\n' + lines.map(l => '* ' + l).join('\n') + '\n\n' + (off ? '*Descuento Kit Eco II:* Bs. ' + off + '\n' : '') + '*Total:* Bs. ' + total + '\n\n' + (nm ? '*Nombre:* ' + nm + '\n' : '') + '*Entrega:* ' + way;
+return {
+items, total, off, lines, nm, way, name: this.state.name, zone: this.state.zone, ship: this.state.ship, pick: !this.state.ship,
+onName: (e) => this.setState({ name: e.target.value }), onZone: (e) => this.setState({ zone: e.target.value }), pickPick: () => this.setState({ ship: false }), shipPick: () => this.setState({ ship: true }), has: items.length > 0, none: !items.length, warn: c > 0 && b === 0, addBat: () => this.setState({ b: 1 }),
+wa: 'https://wa.me/59174962405' + (items.length ? '?text=' + encodeURIComponent(text) : '')
+};
+}
+}
+</script>
+</body>
+</html>

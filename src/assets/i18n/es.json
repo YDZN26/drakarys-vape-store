@@ -1,76 +1,169 @@
 {
   "common": {
     "addToCart": "Agregar al carrito",
-    "viewMore": "Ver más",
-    "readMore": "Leer más",
-    "backToCatalog": "Volver al catálogo",
-    "guidesTag": "GUÍAS",
-    "brandName": "DRAKARYS",
     "salesVsFreebaseTitle": "Sales o Base Libre: ¿Cuál elegir para tu vape?",
-    "vapeCollectionImgAlt": "Colección de dispositivos de vapeo",
-    "currencySymbol": "Bs.",
-    "goHome": "Ir al inicio",
-    "search": "Buscar",
-    "closeSearch": "Cerrar búsqueda",
-    "seeMoreResults": "Ver más resultados",
-    "noResults": "Sin resultados"
+    "vapeCollectionImgAlt": "Colección de dispositivos de vapeo"
   },
   "catalog": {
-    "title": "Catálogo",
-    "filtersButton": "Filtros",
-    "activeFilterChips": {
+    "puffs": "{{count}} puffs",
+    "variants": {
+      "flavors": {
+        "one": "{{count}} sabor",
+        "many": "{{count}} sabores"
+      },
+      "colors": {
+        "one": "{{count}} color",
+        "many": "{{count}} colores"
+      },
+      "options": {
+        "one": "{{count}} opción",
+        "many": "{{count}} opciones"
+      }
+    },
+    "partialPromotion": "Algunas opciones en promoción",
+    "soldOut": "Agotado por ahora",
+    "allTitle": "Todo el catálogo",
+    "allShort": "Todo",
+    "description": {
+      "2": "Listos para usar. Cuando se acaban, los cambias por otro."
+    },
+    "promotionsFailed": "No pudimos cargar las promociones. Algunos precios pueden ser menores.",
+    "loadError": "No pudimos cargar el catálogo",
+    "noResults": "Ningún modelo cumple estos filtros",
+    "clearFilters": "Limpiar filtros",
+    "count": {
+      "available": {
+        "one": "{{count}} modelo disponible",
+        "many": "{{count}} modelos disponibles"
+      },
+      "models": {
+        "one": "{{count}} modelo",
+        "many": "{{count}} modelos"
+      }
+    },
+    "duration": {
+      "up-to-5000": "Hasta 5.000",
+      "6000-12000": "6.000 a 12.000",
+      "13000-28000": "13.000 a 28.000",
+      "30000-plus": "30.000 o más"
+    },
+    "flavor": {
+      "fruity": "Frutales",
+      "ice": "Helados",
+      "menthol": "Mentolados",
+      "bubblegum": "Chicle",
+      "drink": "Bebidas"
+    },
+    "sort": {
+      "label": "Orden",
+      "recommended": "Recomendados",
+      "flavors": "Más sabores",
+      "price-asc": "Menor precio",
+      "price-desc": "Mayor precio",
+      "puffs": "Más puffs"
+    },
+    "filters": {
+      "label": "Filtros",
+      "title": "Filtros",
+      "open": "Marca y precio",
+      "close": "Cerrar filtros",
+      "clear": "Limpiar",
+      "see": "Ver {{count}} modelos",
+      "duration": "¿Cuánto quieres que dure?",
+      "durationShort": "Duración",
+      "brand": "Marca",
+      "flavor": "Sabor",
+      "price": "Precio máximo",
+      "priceValue": "Hasta {{price}}",
+      "show": "Mostrar",
+      "promotion": "Solo con promoción",
+      "soldOut": "Incluir agotados",
+      "allBrands": "Ver todas",
+      "fewerBrands": "Ver menos"
+    },
+    "chips": {
+      "label": "Filtros activos",
+      "remove": "Quitar filtro {{name}}",
       "clearAll": "Limpiar todo"
     },
-    "categoryList": {
-      "all": "Todos"
-    },
-    "emptyState": {
-      "title": "No pudimos encontrar ese producto",
-      "subtitle": "Intenta ajustar tu búsqueda o filtros, o explora una categoría a continuación.",
-      "clearFilters": "Limpiar filtros",
-      "browseCategories": "Explorar categorías:"
-    },
-    "filterPanel": {
-      "cancel": "Cancelar",
-      "title": "Filtros",
-      "reset": "Restablecer",
-      "priceLabel": "Precio: Bs. {{lower}} – Bs. {{upper}}",
-      "apply": "Aplicar Filtros"
-    },
-    "productGrid": {
-      "resultsFoundSingular": "{{count}} producto encontrado",
-      "resultsFoundPlural": "{{count}} productos encontrados",
-      "loadingMore": "Cargando más..."
-    },
-    "searchBar": {
-      "placeholder": "Buscar productos o marcas..."
-    },
-    "sortSelector": {
-      "placeholder": "Ordenar por"
+    "kitWith": {
+      "battery": "En kit con batería: {{price}}",
+      "cartridge": "En kit con cartucho: {{price}}",
+      "none": "En kit: {{price}}"
     }
   },
   "cart": {
-    "title": "Mi Carrito",
-    "emptyMessage": "Tu carrito está vacío",
-    "pricePerUnitSuffix": "c/u",
+    "title": "Tu pedido",
     "total": "Total",
-    "sendWhatsAppOrder": "Enviar pedido por WhatsApp",
-    "outOfStockToast": "No hay más stock disponible de este producto",
-    "whatsappMessage": {
-      "greeting": "Hola, quiero comprar los siguientes artículos:",
-      "quantityLabel": "Cantidad: {{quantity}}",
-      "priceLabel": "Precio: Bs. {{price}}",
-      "urlLabel": "URL: {{url}}",
-      "totalLabel": "Precio Total: Bs. {{total}}",
-      "thanks": "Gracias."
+    "loadError": "No pudimos cargar tu carrito. Lo guardamos tal como estaba.",
+    "noMoreStock": "No tenemos más unidades disponibles por ahora",
+    "less": "Quitar uno",
+    "more": "Agregar uno",
+    "remove": "Quitar del carrito",
+    "kitDiscount": "Descuento {{name}}",
+    "totalWithoutPromotions": "Total sin promociones, por confirmar",
+    "removeSoldOut": "Quita los productos agotados para enviar el pedido.",
+    "notices": {
+      "removed": "Quitamos un producto que ya no está disponible.",
+      "reduced": "Ajustamos {{name}} a {{quantity}}: no tenemos más unidades por ahora.",
+      "soldOut": "{{name}} está agotado por ahora.",
+      "expired": "Terminó la promoción {{names}}. Actualizamos el total.",
+      "priceChanged": "Los precios cambiaron. Actualizamos el total."
+    },
+    "summary": "Resumen",
+    "keepShopping": "Seguir comprando",
+    "promotionsFailed": "No pudimos leer las promociones. El total es sin promociones, por confirmar.",
+    "empty": {
+      "title": "Tu carrito está vacío",
+      "text": "Agrega productos y envíanos tu pedido por WhatsApp.",
+      "catalog": "Ver el catálogo",
+      "promotions": "Ver promociones"
+    },
+    "battery": {
+      "title": "¿Ya tienes la {{battery}}?",
+      "text": "El cartucho no funciona sin ella.",
+      "add": "Agregar batería por {{price}}",
+      "have": "Ya la tengo"
+    },
+    "form": {
+      "name": "Tu nombre",
+      "howToGet": "¿Cómo lo recibes?",
+      "pickup": "Recojo en la tienda",
+      "delivery": "Entrega por delivery",
+      "zone": "Zona o dirección",
+      "deliveryCost": "El costo del delivery te lo confirmamos por WhatsApp."
+    },
+    "location": {
+      "use": "Usar mi ubicación actual",
+      "useHint": "Úsalo si estás en el lugar de la entrega. Ayuda a calcular mejor el costo.",
+      "locating": "Buscando tu ubicación…",
+      "added": "Ubicación agregada",
+      "view": "Ver en el mapa",
+      "remove": "Quitar",
+      "inaccurate": "Puede no ser exacta: el teléfono la dio con unos {{meters}} metros de margen. Revísala en el mapa.",
+      "failed": "No pudimos obtener tu ubicación. Escribe tu dirección o envíanos tu ubicación por WhatsApp después del pedido.",
+      "zoneHint": "También puedes pegar un enlace de Google Maps.",
+      "otherLink": "Solo agregamos enlaces de Google Maps. El otro enlace no va en el mensaje."
+    },
+    "preview": {
+      "title": "Así nos llega tu mensaje",
+      "spanish": "Te lo enviamos en español para que la tienda encuentre cada producto."
+    },
+    "send": {
+      "button": "Enviar pedido por WhatsApp",
+      "checking": "Revisando precios y stock…",
+      "opening": "Abriendo WhatsApp…",
+      "noPayment": "Todavía no pagas nada. Primero confirmamos el stock y coordinamos la entrega.",
+      "opened": "Abrimos WhatsApp con tu pedido. Envía el mensaje desde ahí.",
+      "blocked": "Tu navegador no abrió WhatsApp.",
+      "copy": "Copiar mensaje",
+      "copied": "Mensaje copiado. Pégalo en WhatsApp, en el chat de Drakarys.",
+      "copyFailed": "No pudimos copiarlo. Selecciona el texto y cópialo:",
+      "timeout": "Revisar los precios tardó demasiado y no abrimos WhatsApp.",
+      "failed": "No pudimos revisar los precios y el stock. Revisa tu conexión.",
+      "changed": "Tu pedido cambió. Revisa el total y vuelve a enviarlo.",
+      "sent": "Ya envié mi pedido, vaciar carrito"
     }
-  },
-  "productDetail": {
-    "title": "Detalle del producto",
-    "selectQuantity": "Selecciona una cantidad",
-    "descriptionTitle": "Descripción",
-    "noDescription": "Sin descripción",
-    "notFound": "Producto no encontrado"
   },
   "product": {
     "noImageAlt": "Sin imagen",
@@ -80,77 +173,91 @@
       "lowStock": "Disponible",
       "outOfStock": "No disponible"
     },
-    "addedToCartToast": "{{productName}} agregado al carrito"
-  },
-  "sort": {
-    "relevance": "Relevancia",
-    "priceLowToHigh": "Precio: Menor a Mayor",
-    "priceHighToLow": "Precio: Mayor a Menor",
-    "newest": "Más recientes"
-  },
-  "home": {
-    "hero": {
-      "viewCatalogAriaLabel": "Ver catálogo completo",
-      "bannerAlt": "Drakarys Vape Store",
-      "lifePodEco2AriaLabel": "Ver Life Pod Eco II en el catálogo",
-      "lifePodEco2BannerAlt": "Life Pod Eco II",
-      "lifePodEco3AriaLabel": "Ver Life Pod Eco III en el catálogo",
-      "lifePodEco3BannerAlt": "Life Pod Eco III"
+    "addedToCartToast": "{{productName}} agregado al carrito",
+    "loadError": "No pudimos cargar el producto",
+    "notFound": "Este producto no está disponible",
+    "notFoundText": "Puede que ya no lo vendamos. Mira lo que tenemos en el catálogo.",
+    "available": "Disponible",
+    "specs": {
+      "duration": "Duración",
+      "nicotine": "Nicotina",
+      "charging": "Carga",
+      "capacity": "Batería",
+      "indicator": "Indicador",
+      "led": "LED"
     },
-    "catalogSection": {
-      "title": "Nuestros Productos",
-      "subtitle": "Calidad garantizada · Precios en Bs.",
-      "allCategoriesLabel": "Todos",
-      "viewAllButton": "Ver catálogo completo"
+    "choose": {
+      "flavors": "Elige tu sabor",
+      "colors": "Elige tu color",
+      "options": "Elige una opción"
     },
-    "discoverSection": {
-      "title": "Descubre el Vaping",
-      "subtitle": "Guías, noticias y tendencias",
-      "card1ImgAlt": "Life Pod Eco 3",
-      "card1Tag": "NOTICIAS",
-      "card1Title": "Nuevo Life Pod Eco 3 Muy Pronto en Bolivia",
-      "card2Title": "Cómo empezar con tu primer vape",
-      "card3ImgAlt": "Líquidos de sales de nicotina y base libre Kings Crest",
-      "card3Tag": "TENDENCIAS"
+    "searchFlavor": "Buscar sabor",
+    "searchFlavorPlaceholder": "Busca un sabor: uva, menta, sandía",
+    "allFlavors": "Todos",
+    "noFlavor": "No tenemos ese sabor en este modelo. Prueba con otra palabra o toca Todos.",
+    "seeAll": {
+      "flavors": "Ver todos los sabores",
+      "colors": "Ver todos los colores",
+      "options": "Ver todas las opciones"
     },
-    "infoSection": {
-      "storeTitle": "Nuestra Tienda",
-      "storeText": "Vendedores y distribuidores de productos de vaping y tabaqueria en Sucre desde 2023.",
-      "warrantyTitle": "Garantía",
-      "warrantyText": "La garantía de nuestros productos es válida por un período de 24 horas ante desperfectos de fábrica o mala funcionalidad. No nos hacemos responsables por el mal uso que el usuario o cliente le dé al producto.",
-      "verificationTitle": "Verificación de Productos",
-      "verificationText": "Todos nuestros productos son 100% originales y verificables con código QR oficial."
+    "allSoldOut": "Este producto está agotado por ahora. Pregúntanos cuándo llega.",
+    "variantSoldOut": "{{name}} está agotado. Elige otra opción o pregúntanos cuándo llega.",
+    "batteryInCart": "Ya tienes la batería en tu carrito.",
+    "togetherPay": "Juntos pagas {{total}}",
+    "andSave": "y ahorras {{savings}}",
+    "batteryColor": "Batería:",
+    "sealedKit": "{{name}}, sellado",
+    "sealedKitPrice": "{{total}}. No trae adaptador.",
+    "quantity": "Cantidad",
+    "addFor": "Agregar por {{total}}",
+    "chooseCartridge": "Elige tu cartucho",
+    "includes": "Qué incluye",
+    "worksWith": "Con qué batería funciona",
+    "worksWithCartridges": "Con qué cartuchos funciona",
+    "liquid": "Líquido",
+    "howItWorks": "Cómo funciona",
+    "warranty": "Garantía de 24 horas",
+    "otherLifePods": "Otros Life Pod",
+    "compareLifePods": "Comparar los tres",
+    "haveBattery": "¿Ya tienes la batería?",
+    "haveBatteryHint": "El cartucho solo funciona con su batería.",
+    "onlyCartridge": "Sí, solo quiero el cartucho",
+    "addTheBattery": "No, agregar la batería",
+    "combo": {
+      "title": "Llévalo en combo",
+      "missing": "Lo que falta:",
+      "thisOne": "Lleva {{count}} de este producto.",
+      "together": "Juntos pagas",
+      "savings": "Ahorras {{savings}}",
+      "add": "Agregar el combo por {{total}}",
+      "added": "{{name}}: agregado al carrito"
     }
   },
   "footer": {
-    "logoAlt": "Drakarys",
-    "tagline": "Vape Store · Bolivia",
-    "productsTitle": "Productos",
-    "contactTitle": "Contáctanos",
-    "instagramTitle": "Instagram",
-    "facebookTitle": "Facebook",
-    "whatsappTitle": "WhatsApp",
-    "address": "Sucre, Bolivia",
-    "copyright": "© 2025 Drakarys Vape Store · Solo para mayores de 18 años"
+    "phoneLead": "Productos originales, verificables con código QR",
+    "warranty": "Garantía de 24 horas por fallas de fábrica.",
+    "writeWhatsApp": "Escribir al WhatsApp {{number}}",
+    "adultsOnly": "Venta solo a mayores de 18 años.",
+    "nicotine": "La nicotina es una sustancia adictiva.",
+    "originalTitle": "Productos originales",
+    "originalText": "Verificables con código QR. Garantía de 24 horas por fallas de fábrica.",
+    "adultsTitle": "Solo mayores de 18 años"
   },
   "ageGate": {
-    "title": "¿Tienes 18 años o más?",
-    "description": "Este sitio vende productos destinados exclusivamente a adultos. Debes tener 18 años o más para ingresar.",
-    "confirmButton": "SÍ, SOY MAYOR DE EDAD",
-    "declineButton": "NO, SOY MENOR DE EDAD"
-  },
-  "storeClosedBanner": {
-    "defaultMessage": "Actualmente estamos cerrados. Vuelve durante nuestro horario de atención."
+    "title": "¿Eres mayor de 18 años?",
+    "description": "Vendemos productos con nicotina, solo para adultos.",
+    "confirmButton": "Sí, soy mayor de 18",
+    "declineButton": "No, salir",
+    "warning": "La nicotina es una sustancia adictiva."
   },
   "guides": {
     "common": {
       "disclaimer": "Venta exclusiva para mayores de 18 años."
     },
     "primerVape": {
-      "toolbarTitle": "Guía para principiantes",
       "title": "Guía completa: Cómo empezar en el vapeo y elegir tu dispositivo ideal",
       "intro": {
-        "paragraph1": "Dar el primer paso en el mundo del vapeo suele generar dudas debido a la gran variedad de formatos, potencias y tipos de líquidos. Si fumás y buscás una alternativa de menor impacto, organismos de salud pública como el Servicio Nacional de Salud del Reino Unido (NHS) señalan que vapear es significativamente menos dañino que fumar tabaco por combustión. Sin embargo, no es una práctica libre de riesgos ni está pensada para personas que nunca han fumado.",
+        "paragraph1": "Dar el primer paso en el mundo del vapeo suele generar dudas debido a la gran variedad de formatos, potencias y tipos de líquidos. Si fumas y buscas una alternativa de menor impacto, organismos de salud pública como el Servicio Nacional de Salud del Reino Unido (NHS) señalan que vapear es significativamente menos dañino que fumar tabaco por combustión. Sin embargo, no es una práctica libre de riesgos ni está pensada para personas que nunca han fumado.",
         "paragraph2": "Para hacer una transición informada, es clave conocer cómo se clasifican los dispositivos y qué tipo de líquido corresponde a cada uno."
       },
       "section1": {
@@ -196,15 +303,14 @@
       },
       "section4": {
         "title": "Cuidados básicos del equipo",
-        "item1": "Usá cargadores estándar o puertos USB de computadora; evitá cargadores ultrarrápidos de celular para no degradar la batería.",
-        "item2": "Mantené los dispositivos lejos de fuentes de calor directo o del interior de vehículos para prevenir filtraciones.",
+        "item1": "Usa cargadores estándar o puertos USB de computadora; evita cargadores ultrarrápidos de celular para no degradar la batería.",
+        "item2": "Mantén los dispositivos lejos de fuentes de calor directo o del interior de vehículos para prevenir filtraciones.",
         "item3": "Da caladas suaves y pausadas para permitir que el algodón se rehidrate adecuadamente entre caladas."
       }
     },
     "salesVsFreebase": {
-      "toolbarTitle": "Sales vs. Base Libre",
       "heroImgAlt": "Botellas de líquido base libre 100ml y sales de nicotina 30ml Kings Crest",
-      "intro": "Elegir el líquido equivocado para tu dispositivo no es solo una cuestión de sabor — puede arruinarte la experiencia por completo, o directamente hacerte sentir mal. Acá te explicamos por qué, según el ohmiaje de tu equipo.",
+      "intro": "Elegir el líquido equivocado para tu dispositivo no es solo una cuestión de sabor — puede arruinarte la experiencia por completo, o directamente hacerte sentir mal. Aquí te explicamos por qué, según el ohmiaje de tu equipo.",
       "section1": {
         "title": "¿Qué son las sales de nicotina?",
         "body1": "Químicamente, son la misma nicotina que la base libre, pero tratada con un ácido (generalmente benzoico) que baja su pH. Ese cambio hace dos cosas clave: suaviza muchísimo la sensación en la garganta —incluso en concentraciones altas, de 20mg a 50mg— y hace que la nicotina llegue más rápido al cuerpo.",
@@ -216,12 +322,12 @@
         "body2": "Funciona mejor en dispositivos de resistencia baja (0.5Ω o menos) y potencia alta (30W en adelante) — los mods y sub-ohm, pensados para calada directa a pulmón y mucha nube."
       },
       "section3": {
-        "title": "Si le ponés sales a un dispositivo de alta potencia (sub-ohm)",
-        "body": "Doble problema. Primero, las sales suelen venir en concentraciones altas (30-50mg) — a alta potencia, cada calada vaporiza mucho más líquido de una sola vez, así que terminás inhalando una cantidad de nicotina muy por encima de lo que tu cuerpo puede procesar cómodamente. El resultado: mareos, náuseas, dolor de cabeza, taquicardia. No es raro, es una reacción química esperable."
+        "title": "Si le pones sales a un dispositivo de alta potencia (sub-ohm)",
+        "body": "Doble problema. Primero, las sales suelen venir en concentraciones altas (30-50mg) — a alta potencia, cada calada vaporiza mucho más líquido de una sola vez, así que terminas inhalando una cantidad de nicotina muy por encima de lo que tu cuerpo puede procesar cómodamente. El resultado: mareos, náuseas, dolor de cabeza, taquicardia. No es raro, es una reacción química esperable."
       },
       "section4": {
-        "title": "Si le ponés base libre a un pod chico (baja potencia)",
-        "body": "Acá el problema es al revés: como la base libre suele venir en concentraciones bajas (3-6mg) y un pod chico ya de por sí genera poco vapor por calada, es difícil sentir satisfacción — vas a terminar dando muchas más caladas de las que darías con sales, sin lograr el mismo efecto. Además, la base libre suele ser más espesa, y en una resistencia chica sin buen flujo puede saturar la mecha más rápido, dejándote sabor a quemado antes de tiempo."
+        "title": "Si le pones base libre a un pod chico (baja potencia)",
+        "body": "Aquí el problema es al revés: como la base libre suele venir en concentraciones bajas (3-6mg) y un pod chico ya de por sí genera poco vapor por calada, es difícil sentir satisfacción — vas a terminar dando muchas más caladas de las que darías con sales, sin lograr el mismo efecto. Además, la base libre suele ser más espesa, y en una resistencia chica sin buen flujo puede saturar la mecha más rápido, dejándote sabor a quemado antes de tiempo."
       },
       "section5": {
         "title": "La regla simple",
@@ -230,6 +336,387 @@
         "item3": "¿Es un pod cerrado, sin ajustes de potencia? → Sales de nicotina.",
         "item4": "¿Es un mod o tanque abierto, con control de watts? → Base libre."
       }
+    },
+    "list": {
+      "title": "Guías y novedades",
+      "subtitle": "Para elegir bien y cuidar tu equipo.",
+      "tag": "Guía",
+      "all": "Todas las guías",
+      "tableLabel": "Tabla: tipos de vape y líquido compatible",
+      "firstVape": {
+        "title": "Cómo empezar con tu primer vape",
+        "text": "Qué formato elegir y qué cuidados tener."
+      },
+      "saltVsFreebase": {
+        "title": "Sales o base libre: ¿cuál elegir para tu vape?",
+        "text": "En qué se diferencian y cuál le va a tu equipo."
+      }
+    },
+    "end": {
+      "title": "¿Todavía con dudas?"
     }
+  },
+  "price": {
+    "from": "Desde",
+    "before": "Antes:"
+  },
+  "search": {
+    "open": "Buscar",
+    "dialogLabel": "Buscar productos",
+    "inputLabel": "Buscar productos",
+    "placeholder": "Marca, sabor o modelo",
+    "close": "Cerrar búsqueda",
+    "tryWith": "Prueba con",
+    "chips": [
+      "Uva",
+      "Menta",
+      "Life Pod",
+      "Smok"
+    ],
+    "loading": "Buscando…",
+    "notFoundTitle": "Producto no encontrado",
+    "notFoundText": "No tenemos resultados para “{{term}}”. Revisa cómo está escrito o pregúntanos.",
+    "askWhatsApp": "Preguntar por WhatsApp",
+    "errorTitle": "No pudimos buscar",
+    "errorText": "Revisa tu conexión a internet e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "panelLoading": "Abriendo el buscador…",
+    "panelErrorTitle": "No pudimos abrir el buscador",
+    "similar": "No hay coincidencias exactas; estos son parecidos.",
+    "soldOutBadge": "Agotado por ahora",
+    "soldOutText": "“{{term}}” está agotado por ahora. Pregúntanos por WhatsApp cuándo vuelve.",
+    "seeAll": "Ver los {{count}} resultados",
+    "andMore": "{{list}} y {{count}} más",
+    "results": {
+      "title": "Resultados de “{{term}}”",
+      "more": "Ver más modelos",
+      "withFlavor": {
+        "one": "{{count}} modelo tiene ese sabor",
+        "many": "{{count}} modelos tienen ese sabor"
+      },
+      "models": {
+        "one": "{{count}} modelo",
+        "many": "{{count}} modelos"
+      }
+    },
+    "seeOne": "Ver el resultado"
+  },
+  "header": {
+    "back": "Volver",
+    "home": "Drakarys Vape Store, ir al inicio",
+    "cart": "Carrito ({{count}})",
+    "cartLabel": "Carrito, {{count}} productos",
+    "categoriesNav": "Categorías",
+    "promotions": "Promociones",
+    "guides": "Guías",
+    "store": "La tienda"
+  },
+  "bottomNav": {
+    "label": "Principal",
+    "home": "Inicio",
+    "catalog": "Catálogo",
+    "cart": "Carrito",
+    "help": "Ayuda"
+  },
+  "lifePod": {
+    "title": "Life Pod Eco: una batería, muchos sabores",
+    "chooseEcoII": "Elegir sabor de Eco II",
+    "batteryTitle": "La batería",
+    "batteryText": "La compras una vez y la cargas con USB-C.",
+    "cartridgeTitle": "El cartucho",
+    "cartridgeText": "Trae el sabor. Lo cambias cuando se acaba.",
+    "whichOne": "¿Cuál te conviene?",
+    "model": "Modelo",
+    "flavors": "Sabores",
+    "battery": "Batería",
+    "eachCartridge": "Cada cartucho",
+    "per1000": "Cada 1.000 puffs",
+    "toStart": "Para empezar",
+    "toStartNote": "Para empezar necesitas una batería y un cartucho.",
+    "withoutAdapter": "Sin adaptador",
+    "withoutAdapterText": "{{count}} sabores. Usa solo cartuchos Eco III.",
+    "withAdapter": "Con adaptador",
+    "withAdapterText": "{{count}} sabores. Usa cartuchos Eco III y Eco II.",
+    "faqTitle": "Preguntas frecuentes",
+    "faq": {
+      "adapterQ": "¿Puedo usar cartuchos Eco II en la batería Eco III?",
+      "adapterA": "Sí, con el adaptador. Lo trae la batería Eco III + Adaptador Eco II; el Kit Eco III sellado no lo trae.",
+      "refillQ": "¿Se puede rellenar el cartucho?",
+      "refillA": "Los cartuchos Eco Pro, Eco II y Eco III vienen sellados: cuando se acaban, los cambias. Si quieres rellenarlo, existe el Cartucho Life Pod Eco III Recargable, que se llena con sales de nicotina.",
+      "originalQ": "¿Cómo sé que es original?",
+      "originalA": "Cada producto se verifica con su código QR oficial."
+    },
+    "kitNote": "En {{models}} el precio es el del kit."
+  },
+  "storeClosed": {
+    "title": "La tienda está cerrada ahora",
+    "body": "Puedes enviar tu pedido igual. Te respondemos {{hours}}."
+  },
+  "offer": {
+    "until": "{{name}}, hasta el {{date}}"
+  },
+  "home": {
+    "cover": {
+      "title": {
+        "one": "{{model}} en {{count}} sabor",
+        "many": "{{model}} en {{count}} sabores"
+      },
+      "text": "Cartuchos de {{puffs}} puffs a {{price}}.",
+      "choose": "Elegir sabor"
+    },
+    "strip": {
+      "title": "Por tiempo limitado",
+      "more": "Ver promociones",
+      "models": "{{count}} modelos desde {{price}}",
+      "seeOffer": "Ver oferta"
+    },
+    "trust": {
+      "qr": "Originales con código QR",
+      "warranty": "Garantía de 24 horas",
+      "whatsapp": "Pides por WhatsApp",
+      "store": "Tienda en Sucre"
+    },
+    "categories": {
+      "title": "¿Qué estás buscando?",
+      "help": {
+        "disposables": "Listos para usar",
+        "cartridges": "Cambias solo el cartucho",
+        "refillables": "Los llenas con esencia",
+        "liquids": "Base libre y sales",
+        "parts": "Pods, resistencias y algodón",
+        "tobacco": "Blunts, papelillos y hojitas"
+      }
+    },
+    "finder": {
+      "title": "¿No sabes cuál elegir?",
+      "text": "Responde dos preguntas y te mostramos opciones de la tienda.",
+      "button": "Encontrar el mío"
+    },
+    "lifePod": {
+      "title": "Life Pod: guardas la batería, cambias el sabor",
+      "text": "Compras la batería una sola vez. Después solo cambias el cartucho.",
+      "prices": "Batería {{battery}}, cartucho {{cartridge}}",
+      "compare": "Comparar los tres",
+      "inKit": "En kit: {{price}}"
+    },
+    "sealedKit": {
+      "title": "Kit Eco III",
+      "text": "Batería y cartucho juntos, sin adaptador.",
+      "see": "Ver el kit por {{price}}"
+    },
+    "durations": {
+      "title": "Desechables según cuánto duran",
+      "text": "Más puffs, más duración.",
+      "from": "{{models}} desde {{price}}",
+      "range": {
+        "up-to-5000": "Hasta 5.000 puffs",
+        "6000-12000": "6.000 a 12.000 puffs",
+        "13000-28000": "13.000 a 28.000 puffs",
+        "30000-plus": "30.000 puffs o más"
+      }
+    },
+    "kits": {
+      "all": "Ver promociones"
+    },
+    "models": {
+      "one": "{{count}} modelo",
+      "many": "{{count}} modelos"
+    },
+    "featured": {
+      "title": "Destacados",
+      "all": "Ver todo el catálogo"
+    },
+    "brands": {
+      "title": "Compra por marca"
+    },
+    "howTo": {
+      "title": "Así compras",
+      "step1": "Elige tu modelo y tu sabor.",
+      "step2": "Envía el carrito por WhatsApp.",
+      "step3": "Te confirmamos el stock y coordinamos la entrega."
+    },
+    "guides": {
+      "title": "Guías para empezar",
+      "firstVape": "Cómo empezar con tu primer vape",
+      "saltVsFreebase": "Sales o base libre: cuál te conviene"
+    }
+  },
+  "promotions": {
+    "kitsTitle": "Kits: batería más cartucho",
+    "chooseFlavor": "Elegir sabor",
+    "parts": {
+      "batteryCartridge": "Batería y un cartucho",
+      "batteryCartridgePuffs": "Batería y un cartucho de {{puffs}} puffs",
+      "batteryAdapterCartridge": "Batería, adaptador y un cartucho",
+      "batteryAdapterCartridgePuffs": "Batería, adaptador y un cartucho de {{puffs}} puffs"
+    },
+    "title": "Promociones",
+    "subtitle": "El descuento se aplica automáticamente en tu carrito.",
+    "othersTitle": "Más ofertas",
+    "empty": "Hoy no hay promociones.",
+    "toCatalog": "Ver el catálogo",
+    "failed": "No pudimos cargar las promociones. Inténtalo de nuevo.",
+    "note": "Las promociones no se suman entre sí. Se aplica la que más te conviene. Válido hasta agotar stock.",
+    "combosTitle": "Combos",
+    "combo": {
+      "tag": "Combo",
+      "until": "Hasta el {{date}}",
+      "or": " o ",
+      "andMore": "{{list}} y {{count}} modelos más",
+      "example": "Ejemplo: {{list}}",
+      "see": "Ver el combo"
+    }
+  },
+  "meta": {
+    "home": {
+      "heading": "Drakarys Vape Store",
+      "title": "Drakarys Vape Store: vapes y tabaquería en Sucre",
+      "description": "Vapes desechables, Life Pod, recargables, esencias y tabaquería en Sucre, Bolivia. Productos originales, garantía de 24 horas y pedidos por WhatsApp."
+    },
+    "promotions": {
+      "title": "Promociones | Drakarys Vape Store",
+      "description": "Kits de batería y cartucho y ofertas por tiempo limitado en Drakarys Vape Store, Sucre. El descuento se aplica solo en tu carrito."
+    },
+    "finder": {
+      "title": "Encuentra el tuyo | Drakarys Vape Store",
+      "description": "Responde dos preguntas y te mostramos vapes de la tienda según cómo quieres usarlo y cuánto quieres gastar."
+    },
+    "catalog": {
+      "title": "Catálogo | Drakarys Vape Store",
+      "description": "Desechables, cartuchos y baterías, recargables, esencias, repuestos y tabaquería, con precios en bolivianos. Pides por WhatsApp."
+    },
+    "catalogCategory": {
+      "title": "{{category}} | Drakarys Vape Store",
+      "description": "{{category}} en Drakarys Vape Store, Sucre, con precios en bolivianos. Pides por WhatsApp."
+    },
+    "product": {
+      "title": "{{name}} | Drakarys Vape Store",
+      "description": "{{name}}: {{price}} en Drakarys Vape Store, Sucre. Producto original, garantía de 24 horas y pedido por WhatsApp."
+    },
+    "lifePod": {
+      "title": "Life Pod: compara Eco Pro, Eco II y Eco III | Drakarys Vape Store",
+      "description": "Compara las tres Life Pod: puffs, sabores, precio de la batería y del cartucho, y el kit Eco III. Guardas la batería y cambias el sabor."
+    },
+    "cart": {
+      "title": "Tu carrito | Drakarys Vape Store",
+      "description": "Revisa tu pedido y envíalo por WhatsApp a Drakarys Vape Store, Sucre."
+    },
+    "store": {
+      "title": "La tienda: dirección, horario y garantía | Drakarys Vape Store",
+      "description": "Drakarys Vape Store en Shopping Center, Calle Junín #558, Sucre. Horario, cómo llegar, garantía de 24 horas y preguntas frecuentes."
+    },
+    "guides": {
+      "title": "Guías y novedades | Drakarys Vape Store",
+      "description": "Guías para elegir tu vape y tu líquido, de Drakarys Vape Store en Sucre."
+    },
+    "guideFirstVape": {
+      "title": "Cómo empezar con tu primer vape | Drakarys Vape Store",
+      "description": "Formatos de vape, qué líquido corresponde a cada uno y cuidados básicos del equipo."
+    },
+    "guideSaltVsFreebase": {
+      "title": "Sales o base libre: ¿cuál elegir para tu vape? | Drakarys Vape Store",
+      "description": "En qué se diferencian las sales de nicotina y la base libre, y cuál corresponde a tu equipo según su ohmiaje."
+    },
+    "notFound": {
+      "title": "Página no encontrada | Drakarys Vape Store",
+      "description": "Esta página no existe. Vuelve al inicio o busca un producto en Drakarys Vape Store."
+    }
+  },
+  "finder": {
+    "title": "Encuentra el tuyo",
+    "subtitle": "Dos preguntas. Las opciones cambian según lo que toques.",
+    "useQuestion": "¿Cómo prefieres usarlo?",
+    "use": {
+      "disposable": {
+        "name": "Desechable",
+        "help": "Listo para usar. Cuando se acaba, compras otro."
+      },
+      "cartridge": {
+        "name": "Cambiar solo el cartucho",
+        "help": "Guardas la batería y eliges un sabor nuevo cada vez."
+      },
+      "refill": {
+        "name": "Llenarlo yo",
+        "help": "Rellenas con la esencia que quieras."
+      }
+    },
+    "budgetQuestion": "¿Cuánto quieres gastar para empezar?",
+    "budget": {
+      "0": "Hasta {{low}}",
+      "1": "{{low}} a {{highNumber}}",
+      "2": "Más de {{high}}"
+    },
+    "results": "Opciones para ti",
+    "loading": "Buscando opciones…",
+    "pickUse": "Elige cómo prefieres usarlo y te mostramos opciones de la tienda.",
+    "withBattery": "{{name}} con batería",
+    "more": "Ver las {{count}} opciones",
+    "none": "En este rango no hay opciones. Se empieza desde {{price}}.",
+    "noneCartridge": "Con cartucho cambiable se empieza desde {{price}}, contando la batería.",
+    "nothing": "Hoy no hay opciones disponibles. Escríbenos por WhatsApp y te ayudamos.",
+    "note": {
+      "cartridge": "El precio incluye batería y primer cartucho.",
+      "disposable": "Los desechables no necesitan nada más.",
+      "refill": "La esencia se compra aparte."
+    },
+    "warning": "Si no fumas ni vapeas, no te recomendamos empezar. La nicotina es adictiva."
+  },
+  "combo": {
+    "notice": {
+      "amount": "En combo: {{price}} menos",
+      "percent": "En combo: {{percent}}% menos",
+      "lowered": "En combo: baja a {{price}}"
+    },
+    "discount": {
+      "amount": "{{price}} menos",
+      "percent": "{{percent}}% menos",
+      "groupTo": "{{group}}: baja a {{price}}",
+      "groupPercent": "{{group}}: {{percent}}% menos"
+    }
+  },
+  "store": {
+    "title": "La tienda",
+    "subtitle": "Vapes y tabaquería en Sucre desde 2023.",
+    "where": "Dónde estamos",
+    "address": "Dirección",
+    "hours": "Horario",
+    "mapTitle": "Mapa de Google con la ubicación de Drakarys Vape Store",
+    "mapLoading": "Cargando el mapa…",
+    "directions": "Cómo llegar en Google Maps",
+    "writeWhatsApp": "Escribir por WhatsApp",
+    "warranty": {
+      "title": "Garantía de 24 horas",
+      "covers": "Cubre desperfectos de fábrica y mal funcionamiento. No cubre daños por mal uso.",
+      "how": "Guarda la caja y mándanos una foto o un video de la falla por WhatsApp. También puedes traerlo a la tienda."
+    },
+    "original": {
+      "title": "Comprueba que es original",
+      "text": "Escanea el código QR de la caja con tu celular. Te lleva a la página de verificación de la marca."
+    },
+    "faq": {
+      "title": "Preguntas frecuentes",
+      "order": {
+        "q": "¿Cómo hago un pedido?",
+        "a": "Agrega productos al carrito y envíalo por WhatsApp. Te confirmamos el stock antes de que pagues."
+      },
+      "delivery": {
+        "q": "¿Hacen entregas?",
+        "a": "Sí, con un servicio de delivery externo. El costo y la hora te los confirmamos por WhatsApp después de confirmar tu pedido."
+      },
+      "payment": {
+        "q": "¿Cómo puedo pagar?",
+        "a": "En efectivo, con QR o por transferencia. Con tarjeta, solo en la tienda por ahora."
+      },
+      "minors": {
+        "q": "¿Venden a menores de edad?",
+        "a": "No. La venta es solo para mayores de 18 años."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Esta página no existe",
+    "text": "Puede que el producto ya no esté o que el enlace esté mal escrito.",
+    "home": "Ir al inicio",
+    "search": "Buscar un producto"
   }
 }

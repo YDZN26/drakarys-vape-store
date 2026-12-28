@@ -1,0 +1,54 @@
+// Spec 09 design tokens (docs/design/09-web-redesign/README.md).
+// Every component uses these `--dk-*` variables.
+
+:root {
+  // Colors
+  --dk-ink: #090b12;            // header and footer background
+  --dk-blue: #0327aa;           // primary actions and links
+  --dk-blue-hover: #021c7a;
+  --dk-yellow: #f7d21e;         // kits and strong notices
+  --dk-red: #b01722;            // "Promociones" link, offers and "-30%"
+  --dk-combo: #0f766e;          // combos (same teal as the sales app, Spec 25)
+  --dk-combo-bg: #ccfbf1;
+  --dk-combo-soft: #f0fdfa;
+  --dk-combo-border: #5eead4;
+  --dk-text: #10131f;
+  --dk-text-2: #4a5165;         // secondary text
+  --dk-on-dark: #ffffff;
+  --dk-on-dark-2: #d3d8e6;      // secondary text on --dk-ink
+  --dk-surface: #ffffff;
+  --dk-card: #eef1f7;
+  --dk-card-2: #dce4fa;
+  --dk-notice: #fff6cc;
+  --dk-no-photo: #1b2447;
+  --dk-border: #d5dae5;
+  --dk-border-strong: #8089a0;
+  --dk-border-on-dark: #5b6480;
+  --dk-backdrop: rgba(9, 11, 18, 0.6);
+
+  // Typography
+  --dk-font: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --dk-font-title: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+
+  // Measures
+  --dk-radius: 8px;
+  --dk-radius-card: 10px;
+  --dk-radius-pill: 22px;
+  --dk-tap: 44px;               // minimum touch target
+  // Page width, the only place it is set (spec 09, 9.78): the content is at most
+  // 1760 px wide; --dk-max-width adds the side margins, so header, menu, content and
+  // footer line up at every width.
+  --dk-content-max: 1760px;
+  --dk-gutter: 16px;
+  --dk-max-width: calc(var(--dk-content-max) + 2 * var(--dk-gutter));
+  --dk-focus: 0 0 0 3px #ffffff, 0 0 0 5px var(--dk-blue);
+
+  // Layout heights (used by the search panel to sit under the header)
+  --dk-header-height: 68px;
+
+  @media (min-width: 1024px) {
+    // 32 px at 1024 up to 80 px from 2000 px wide.
+    --dk-gutter: clamp(32px, 4vw, 80px);
+    --dk-header-height: 86px;
+  }
+}

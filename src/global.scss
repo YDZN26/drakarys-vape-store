@@ -14,87 +14,46 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-// Ionic's built-in dark palette is not used — custom dark tokens are defined in variables.scss.
-// @import "@ionic/angular/css/palettes/dark.system.css";
+/* Self-hosted brand fonts (spec 09) */
+@import "theme/fonts";
+@import "theme/tokens";
+@import "theme/ui";
 
-// ── Global surface defaults ────────────────────────────────────────────────
+// ── Global surface default (every page also sets its own) ────────────────
 
 ion-app {
-  background: var(--dkr-bg);
+  background: var(--dk-surface);
 }
 
 ion-content {
-  --background: var(--dkr-bg);
+  --background: var(--dk-surface);
 }
 
-// ── Global card style ──────────────────────────────────────────────────────
-
-ion-card {
-  --background: var(--dkr-surface);
-  border-radius: var(--dkr-radius-card);
-  box-shadow: var(--dkr-shadow);
-  margin: 0;
-  overflow: hidden;
-}
-
-// ── Global list / item defaults ────────────────────────────────────────────
-
-ion-item {
-  --background: var(--dkr-surface);
-  --color: var(--dkr-text-primary);
-}
-
-ion-list {
-  background: transparent;
-  --ion-item-background: var(--dkr-surface);
-}
-
-// ── Global button defaults ─────────────────────────────────────────────────
-
-ion-button {
-  --border-radius: var(--dkr-radius-btn);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-// ── Cart icon badge (toolbar buttons) ──────────────────────────────────────
-
-.cart-btn {
-  position: relative;
-
-  .cart-badge {
-    position: absolute;
-    top: 2px;
-    right: 2px;
-    --background: #4d7bff;
-    --color: #ffffff;
-    font-size: 0.625rem;
-    font-weight: 700;
-    min-width: 1.1rem;
-    height: 1.1rem;
-    padding: 0 4px;
-    border-radius: 999px;
-  }
-}
-
-// ── Age-gate modal: centered floating dialog ──────────────────────────────
-// IMPORTANT: --height must be a concrete px value. "auto" collapses the
-// modal wrapper to 0 because ion-content's internal scroller cannot expand
-// an unconstrained flex parent in Ionic's shadow DOM.
-
+// ── Age-gate modal ────────────────────────────────────────────────────────
+// Age check (EdadWeb / EdadMovil): a full, opaque screen. Nothing of the page behind
+// can be seen until the visitor answers (spec 09, 9.25).
 ion-modal.age-gate-modal {
-  --border-radius: 20px;
-  --width: min(460px, 92vw);
-  --height: 520px;
-  --background: #0f172a;
-  --backdrop-opacity: 0.82;
-  align-items: center;
-  justify-content: center;
+  --width: 100%;
+  --height: 100%;
+  --border-radius: 0;
+  --background: var(--dk-ink);
+  --ion-backdrop-color: var(--dk-ink);
+  --backdrop-opacity: 1;
+}
 
-  // The global ion-content rule sets --background to the app light color.
-  // Override it here so the modal's ion-content is always dark.
-  ion-content {
-    --background: #0f172a;
-    --color: #e2e8f0;
-  }
+// ── Page layout: the footer always reaches the bottom of the screen ───────
+// Pages put their content in .dk-page__main and the footer after it. On short
+// pages the main part grows, so there is no empty space under the footer.
+
+ion-content.dk-page::part(scroll) {
+  display: flex;
+  flex-direction: column;
+}
+
+.dk-page__main {
+  flex: 1 0 auto;
+}
+
+ion-content.dk-page > app-site-footer {
+  flex: none;
 }

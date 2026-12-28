@@ -1,3 +1,17 @@
+# Node 24 for the build, the same major version used locally (.nvmrc says the same).
+[build.environment]
+  NODE_VERSION = "24"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    # Other sites cannot show our pages inside a frame.
+    X-Frame-Options = "DENY"
+    # Location only for our own page (the map is an embed and does not ask for it).
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=(), payment=()"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

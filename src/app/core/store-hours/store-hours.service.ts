@@ -1,50 +1,36 @@
-import { Injectable } from '@angular/core';
-import { Observable, ReplaySubject, map } from 'rxjs';
-import { StoreSettings } from '../models/store-settings.model';
-
-// Real store hours: Monday to Saturday, 10:30 to 21:00. Closed on Sundays.
-const STORE_SETTINGS: StoreSettings = {
-  id: 1,
-  holiday_mode: false,
-  days_open: [1, 2, 3, 4, 5, 6],
-  opens_at: '10:30',
-  closes_at: '21:00',
-  closed_message: null,
-};
-
-/** Bolivia is UTC−4 all year (no daylight saving time). */
-const BOLIVIA_UTC_OFFSET_MS = -4 * 60 * 60 * 1000;
+import { DestroyRef, Injectable, inject, signal } from '@angular/core';
+import { STORE_HOURS, StoreHours } from '../constants/store-info';
 
 function toMinutes(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number);
   return h * 60 + m;
 }
 
+/**
+ * Open or closed in the store's time (Bolivia, UTC−4), whatever the device's time zone:
+ * the instant is moved to the store's wall clock and read with UTC getters.
+ * Holiday mode is pending for Spec 10 (spec 09, 9.61).
+ */
+export function isStoreOpen(now: Date, hours: StoreHours = STORE_HOURS): boolean {
+  const storeTime = new Date(now.getTime() + hours.utcOffsetMinutes * 60 * 1000);
+  if (!hours.days.includes(storeTime.getUTCDay())) return false;
+  const minutes = storeTime.getUTCHours() * 60 + storeTime.getUTCMinutes();
+  return minutes >= toMinutes(hours.opens) && minutes < toMinutes(hours.closes);
+}
+
+/** Checked again every minute, so a page left open changes when the store opens or closes. */
 @Injectable({ providedIn: 'root' })
 export class StoreHoursService {
-  private settings$ = new ReplaySubject<StoreSettings>(1);
+  private readonly openNow = signal(isStoreOpen(this.now()));
+  readonly open = this.openNow.asReadonly();
 
   constructor() {
-    this.settings$.next(STORE_SETTINGS);
+    const timer = setInterval(() => this.openNow.set(isStoreOpen(this.now())), 60_000);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  isOpen(): Observable<boolean> {
-    return this.settings$.pipe(
-      map(settings => {
-        if (settings.holiday_mode) return false;
-
-        // Shift the current instant to Bolivia's wall clock and read it with UTC getters,
-        // so the result does not depend on the device's time zone.
-        const bolivia = new Date(Date.now() + BOLIVIA_UTC_OFFSET_MS);
-        if (!settings.days_open.includes(bolivia.getUTCDay())) return false;
-
-        const currentMinutes = bolivia.getUTCHours() * 60 + bolivia.getUTCMinutes();
-        return currentMinutes >= toMinutes(settings.opens_at) && currentMinutes < toMinutes(settings.closes_at);
-      })
-    );
-  }
-
-  getClosedMessage(): Observable<string | null> {
-    return this.settings$.pipe(map(s => s.closed_message));
+  /** Current time; a method so tests can move the clock. */
+  protected now(): Date {
+    return new Date();
   }
 }

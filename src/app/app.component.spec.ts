@@ -1,88 +1,152 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { DefaultUrlSerializer, Router } from '@angular/router';
-import { ModalController, Platform } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
 
 import { AppComponent } from './app.component';
-import { AgeVerificationService } from './core/age-gate/age-verification.service';
+import { AgeGateService } from './core/age-gate/age-gate.service';
+import { SearchPanelService } from './core/search-panel/search-panel.service';
 import { LanguageService } from './core/services/language.service';
-import { WindowRef } from './core/window/window-ref.service';
 
 describe('AppComponent', () => {
-  let modalCtrl: jasmine.SpyObj<ModalController>;
-  let ageService: jasmine.SpyObj<AgeVerificationService>;
-  let router: { url: string; parseUrl: (url: string) => unknown; navigateByUrl: jasmine.Spy };
-  let dismissData: { confirmed?: boolean } | undefined;
+  const pending = signal(false);
+  const searchOpen = signal(false);
+  let languageService: jasmine.SpyObj<LanguageService>;
 
   beforeEach(async () => {
-    dismissData = { confirmed: true };
-    const modal = {
-      present: jasmine.createSpy('present').and.resolveTo(),
-      onDidDismiss: jasmine.createSpy('onDidDismiss').and.callFake(() => Promise.resolve({ data: dismissData })),
-    };
-    modalCtrl = jasmine.createSpyObj('ModalController', ['create', 'dismiss']);
-    modalCtrl.create.and.resolveTo(modal as any);
-    ageService = jasmine.createSpyObj('AgeVerificationService', ['isVerified']);
-    ageService.isVerified.and.returnValue(false);
-
-    const serializer = new DefaultUrlSerializer();
-    router = {
-      url: '/home',
-      parseUrl: url => serializer.parse(url),
-      navigateByUrl: jasmine.createSpy('navigateByUrl').and.resolveTo(true),
-    };
-
+    pending.set(false);
+    searchOpen.set(false);
+    languageService = jasmine.createSpyObj('LanguageService', ['init']);
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
       imports: [TranslateModule.forRoot()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
-        { provide: ModalController, useValue: modalCtrl },
-        { provide: Platform, useValue: { ready: () => Promise.resolve('dom') } },
-        { provide: AgeVerificationService, useValue: ageService },
-        { provide: LanguageService, useValue: jasmine.createSpyObj('LanguageService', ['init']) },
-        { provide: Router, useValue: router },
-        { provide: WindowRef, useValue: { nativeWindow: { location: { origin: 'https://drakarysvapestore.com' } } } },
+        { provide: LanguageService, useValue: languageService },
+        { provide: AgeGateService, useValue: { pending } },
+        { provide: SearchPanelService, useValue: { isOpen: searchOpen, close: () => searchOpen.set(false) } },
       ],
     }).compileComponents();
   });
 
-  const init = () => TestBed.createComponent(AppComponent).componentInstance.ngOnInit();
-
-  it('should create the app', () => {
+  it('should create the app and start the language service', () => {
     const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
     expect(fixture.componentInstance).toBeTruthy();
+    expect(languageService.init).toHaveBeenCalled();
   });
 
-  it('after confirming, opens the link the visitor requested, with its params', async () => {
-    router.url = '/home?returnUrl=' + encodeURIComponent('/catalog?categoryId=2&search=uva');
-    await init();
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/catalog?categoryId=2&search=uva', { replaceUrl: true });
+  it('makes the page inert only while the age check is open', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const outlet: HTMLElement = fixture.nativeElement.querySelector('ion-router-outlet');
+    expect(outlet.hasAttribute('inert')).toBeFalse();
+
+    pending.set(true);
+    fixture.detectChanges();
+    expect(outlet.hasAttribute('inert')).toBeTrue();
+
+    pending.set(false);
+    fixture.detectChanges();
+    expect(outlet.hasAttribute('inert')).toBeFalse();
   });
 
-  it('after confirming without a requested link, stays where it is', async () => {
-    await init();
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  it('makes the page inert while the search panel is open', () => {
+    spyOn(AppComponent.prototype as any, 'loadSearchPanel').and.returnValue(new Promise(() => undefined));
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const outlet: HTMLElement = fixture.nativeElement.querySelector('ion-router-outlet');
+    searchOpen.set(true);
+    fixture.detectChanges();
+    expect(outlet.hasAttribute('inert')).toBeTrue();
+    searchOpen.set(false);
+    fixture.detectChanges();
+    expect(outlet.hasAttribute('inert')).toBeFalse();
   });
 
-  it('rejects an external address in the requested link', async () => {
-    router.url = '/home?returnUrl=' + encodeURIComponent('https://evil.example/product/617');
-    await init();
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
+  it('downloads the search panel only the first time it opens', async () => {
+    const element = document.createElement('app-search-panel');
+    const load = spyOn(AppComponent.prototype as any, 'loadSearchPanel')
+      .and.resolveTo({ location: { nativeElement: element } });
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    expect(load).not.toHaveBeenCalled();
+
+    searchOpen.set(true);
+    fixture.detectChanges();
+    searchOpen.set(false);
+    fixture.detectChanges();
+    searchOpen.set(true);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(load).toHaveBeenCalledTimes(1);
+
+    // The panel itself is inert while the age check is open.
+    pending.set(true);
+    fixture.detectChanges();
+    expect(element.hasAttribute('inert')).toBeTrue();
   });
 
-  it('does not navigate when the modal closes without confirmation', async () => {
-    router.url = '/home?returnUrl=' + encodeURIComponent('/product/617');
-    dismissData = undefined;
-    await init();
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
-  });
+  describe('if the search panel cannot be downloaded (no connection)', () => {
+    const notice = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement.querySelector('.search-notice') as HTMLElement | null;
+    const retryButton = (fixture: { nativeElement: HTMLElement }) =>
+      fixture.nativeElement.querySelector('.search-notice .dk-btn') as HTMLButtonElement | null;
 
-  it('does not ask again a visitor who already confirmed', async () => {
-    ageService.isVerified.and.returnValue(true);
-    await init();
-    expect(modalCtrl.create).not.toHaveBeenCalled();
-    expect(router.navigateByUrl).not.toHaveBeenCalled();
+    it('the magnifier shows a notice with "Reintentar", which works once the connection is back', async () => {
+      const element = document.createElement('app-search-panel');
+      const load = spyOn(AppComponent.prototype as any, 'loadSearchPanel').and.returnValues(
+        Promise.reject(new Error('ChunkLoadError')),
+        Promise.resolve({ location: { nativeElement: element } }),
+      );
+      // Which element received focus() (document.activeElement depends on the test window having focus).
+      const focus = spyOn(HTMLElement.prototype, 'focus').and.callThrough();
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+
+      searchOpen.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(notice(fixture)?.querySelector('[role="alert"]')).not.toBeNull();
+      expect(retryButton(fixture)?.textContent).toContain('search.retry');
+      expect(focus.calls.mostRecent().object as unknown).toBe(retryButton(fixture));
+      // The page behind stays inert, as with the panel.
+      expect(fixture.nativeElement.querySelector('ion-router-outlet').hasAttribute('inert')).toBeTrue();
+
+      retryButton(fixture)!.click();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(notice(fixture)).toBeNull();
+      expect(fixture.componentInstance.searchLoad()).toBe('ready');
+    });
+
+    it('closing the notice and pressing the magnifier again tries the download again', async () => {
+      const element = document.createElement('app-search-panel');
+      const load = spyOn(AppComponent.prototype as any, 'loadSearchPanel').and.returnValues(
+        Promise.reject(new Error('ChunkLoadError')),
+        Promise.resolve({ location: { nativeElement: element } }),
+      );
+      const fixture = TestBed.createComponent(AppComponent);
+      fixture.detectChanges();
+      searchOpen.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(retryButton(fixture)).not.toBeNull();
+
+      // Escape closes the notice like the panel.
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      fixture.detectChanges();
+      expect(searchOpen()).toBeFalse();
+      expect(notice(fixture)).toBeNull();
+
+      searchOpen.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(load).toHaveBeenCalledTimes(2);
+      expect(notice(fixture)).toBeNull();
+    });
   });
 });

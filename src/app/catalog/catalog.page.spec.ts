@@ -1,121 +1,307 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { Component, computed, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
-import { Subject, of } from 'rxjs';
-
-import { CatalogPage } from './catalog.page';
-import { CoreModule } from '../core/core.module';
-import { CatalogStateService } from './services/catalog-state.service';
-import { CategoryService } from './services/category.service';
-import { ProductService } from './services/product.service';
+import { BehaviorSubject, of } from 'rxjs';
+import { CartService } from '../core/cart/cart.service';
+import { CatalogStatus, CatalogStore } from '../core/catalog-data/catalog-store.service';
+import { groupByModel } from '../core/catalog-data/model-grouping';
+import { buildModelViews } from '../core/catalog-data/model-view';
 import { Product } from '../core/models/product.model';
+import { StoreHoursService } from '../core/store-hours/store-hours.service';
+import { CatalogPage } from './catalog.page';
+import { CATALOG_CHILDREN } from './catalog.routes';
+import { CategoryService } from './services/category.service';
+import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
 
-const MOCK_PRODUCT: Partial<Product> = { id: 1, name: 'Life Pod Eco II' };
+function product(id: number, name: string, categoryId: number, price: number, stock = 3): Product {
+  return {
+    id, name, categoryId, price, stock, description: null, isActive: true, imageUrl: null, images: [],
+    flavor: null, nicotineMg: null, productType: null, featured: false,
+  };
+}
+
+const PRODUCTS = [
+  product(21, 'Waka Pocket 6000 Puffs (Cereza)', 2, 175),
+  product(22, 'Waka Pocket 6000 Puffs (Menta)', 2, 175),
+  product(45, 'Gippro 600 Puffs (Grape Ice)', 2, 45),
+  product(60, 'Black Sheep Dual 40000 Puffs (Grape/Menthol)', 2, 335),
+  product(70, 'Life Pod Fit 30000 Puffs (Mint Bubblegum)', 2, 285, 0),
+  product(36, 'Batería Life Pod Eco II', 23, 185),
+  product(80, 'Esencia BTV 60ml 3mg (Grape)', 5, 165),
+];
+
+@Component({ selector: 'app-product-stub', template: 'product' })
+class ProductStubComponent {}
 
 describe('CatalogPage', () => {
-  let component: CatalogPage;
-  let fixture: ComponentFixture<CatalogPage>;
-  let catalogState: CatalogStateService;
-  let productServiceSpy: jasmine.SpyObj<ProductService>;
-  let queryParams$: Subject<Record<string, string>>;
+  const status = signal<CatalogStatus>('ready');
+  const promotionsFailed = signal(false);
+  let store: Record<string, unknown> & { ensureFresh: jasmine.Spy; retry: jasmine.Spy };
+  let harness: RouterTestingHarness;
+  let router: Router;
+
+  const el = (): HTMLElement => harness.routeNativeElement!;
+  const canonical = () => document.head.querySelector<HTMLLinkElement>("link[rel='canonical']")?.href ?? null;
+  const cardNames = () => Array.from(el().querySelectorAll('app-model-card .card__name')).map(n => n.textContent?.trim());
+  const open = async (url: string) => {
+    await harness.navigateByUrl(url);
+    harness.detectChanges();
+  };
 
   beforeEach(async () => {
-    queryParams$ = new Subject<Record<string, string>>();
-
-    productServiceSpy = jasmine.createSpyObj('ProductService', ['getProducts']);
-    productServiceSpy.getProducts.and.returnValue(of([MOCK_PRODUCT as Product]));
-
-    const categoryServiceSpy = jasmine.createSpyObj('CategoryService', ['getCategories']);
-    categoryServiceSpy.getCategories.and.returnValue(of([]));
-
-    await TestBed.configureTestingModule({
-      declarations: [CatalogPage],
-      imports: [IonicModule.forRoot(), TranslateModule.forRoot(), CoreModule],
+    status.set('ready');
+    promotionsFailed.set(false);
+    store = {
+      status,
+      promotionsFailed,
+      models: computed(() => buildModelViews(groupByModel(PRODUCTS), { prices: null, kits: [] }, PRODUCTS)),
+      productPath: fakeProductPath(() => PRODUCTS),
+      productSegment: fakeProductSegment(() => PRODUCTS),
+      ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
+      retry: jasmine.createSpy('retry').and.resolveTo(),
+    };
+    TestBed.configureTestingModule({
+      imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
       providers: [
-        CatalogStateService,
-        { provide: ProductService, useValue: productServiceSpy },
-        { provide: CategoryService, useValue: categoryServiceSpy },
-        { provide: ActivatedRoute, useValue: { queryParams: queryParams$.asObservable() } },
+        provideRouter([
+          { path: 'catalog', component: CatalogPage, children: CATALOG_CHILDREN },
+          { path: 'product/:id', component: ProductStubComponent },
+        ]),
+        { provide: CatalogStore, useValue: store },
+        {
+          provide: CategoryService,
+          useValue: { getCategories: () => of([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 24, name: 'Accesorios Únicos' }]) },
+        },
+        { provide: CartService, useValue: { totalItemCount$: new BehaviorSubject(0) } },
+        { provide: StoreHoursService, useValue: { open: signal(true) } },
       ],
-      schemas: [CUSTOM_ELEMENTS_SCHEMA],
-    }).compileComponents();
+    });
+    harness = await RouterTestingHarness.create();
+    router = TestBed.inject(Router);
   });
 
-  afterEach(() => {
-    fixture?.destroy();
+  it('a category shows its available models, its description and the count', async () => {
+    await open('/catalog/desechables');
+    // Recommended: more variants in stock first (Waka Pocket has 2), then by name.
+    expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs', 'Black Sheep Dual 40000 Puffs', 'Gippro 600 Puffs']);
+    expect(el().querySelector('.catalog__description')?.textContent).toContain('catalog.description.2');
+    expect(el().querySelector('.catalog__count')?.textContent).toContain('catalog.count.available.many');
   });
 
-  // CatalogStateService's constructor subscribes to a debounceTime(300)
-  // pipeline (see catalog-state.service.spec.ts). That timer must be
-  // scheduled inside the same fakeAsync zone that later calls tick(), so
-  // fixture creation (which instantiates the service via DI) happens inside
-  // each fakeAsync test instead of this plain beforeEach.
-  function createFixture(): void {
-    fixture = TestBed.createComponent(CatalogPage);
-    component = fixture.componentInstance;
-    catalogState = TestBed.inject(CatalogStateService);
-  }
+  it('without a category: the whole catalog', async () => {
+    await open('/catalog');
+    expect(cardNames().length).toBe(5);
+    expect(el().querySelector('.catalog__title')?.textContent).toContain('catalog.allTitle');
+    expect(canonical()).toBe('https://drakarysvapestore.com/catalog');
+  });
 
-  it('creates the component', fakeAsync(() => {
-    createFixture();
-    fixture.detectChanges();
-    tick(400);
-    expect(component).toBeTruthy();
-  }));
+  describe('category addresses (spec 09, 4.2)', () => {
+    it('each category in its own address, with its title and canonical address without filters', async () => {
+      await open('/catalog/desechables?brand=waka&sort=price-asc');
+      expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs']);
+      expect(router.url).toBe('/catalog/desechables?brand=waka&sort=price-asc');
+      expect(el().querySelector('.catalog__title')?.textContent?.trim()).toBe('Desechables');
+      expect(canonical()).toBe('https://drakarysvapestore.com/catalog/desechables');
+      expect(el().querySelector('.catalog-strip a[aria-current="page"]')?.getAttribute('href')).toBe('/catalog/desechables');
+      await open('/catalog/cartuchos-y-baterias');
+      expect(cardNames()).toEqual(['Batería Life Pod Eco II']);
+      expect(canonical()).toBe('https://drakarysvapestore.com/catalog/cartuchos-y-baterias');
+    });
 
-  it('clears a previous search when the URL stops carrying a search param (hero banner -> header catalog icon)', fakeAsync(() => {
-    createFixture();
-    spyOn(catalogState, 'setSearch').and.callThrough();
-    spyOn(catalogState, 'clearSearch').and.callThrough();
+    it('a category created in the app works with its name and number', async () => {
+      await open('/catalog/accesorios-unicos-24');
+      expect(el().querySelector('app-not-found-content')).toBeNull();
+      expect(router.url).toBe('/catalog/accesorios-unicos-24');
+      expect(canonical()).toBe('https://drakarysvapestore.com/catalog/accesorios-unicos-24');
+      expect(el().querySelector('.catalog-strip a:nth-child(4)')?.getAttribute('href')).toBe('/catalog/accesorios-unicos-24');
+    });
 
-    fixture.detectChanges(); // ngOnInit subscribes to queryParams
-    tick(400);
-    productServiceSpy.getProducts.calls.reset();
+    it('the old address opens its category and is corrected, keeping the filters, without a new history entry', async () => {
+      const navigate = spyOn(router, 'navigate').and.callThrough();
+      await open('/catalog?categoryId=2&brand=waka&sort=price-asc');
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs']);
+      expect(router.url).toBe('/catalog/desechables?brand=waka&sort=price-asc');
+      expect(navigate.calls.mostRecent().args[1]?.replaceUrl).toBeTrue();
+      navigate.calls.reset();
+      await open('/catalog?categoryId=23');
+      await harness.fixture.whenStable();
+      expect(router.url).toBe('/catalog/cartuchos-y-baterias');
+      await open('/catalog/desechables-2'); // a wrong name: the number counts
+      await harness.fixture.whenStable();
+      expect(router.url).toBe('/catalog/desechables');
+      await open('/catalog/otro-nombre-24');
+      await harness.fixture.whenStable();
+      expect(router.url).toBe('/catalog/accesorios-unicos-24');
+    });
 
-    // Click on hero banner -> /catalog?search=Life+Pod+Eco+II
-    queryParams$.next({ search: 'Life Pod Eco II' });
-    tick(400);
+    for (const url of ['/catalog/no-existe', '/catalog/algo-999', '/catalog?categoryId=999', '/catalog?categoryId=abc', '/catalog/0']) {
+      it(`a category that does not exist shows the page not found (${url})`, async () => {
+        await open(url);
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(el().querySelector('app-not-found-content')).not.toBeNull();
+        expect(cardNames()).toEqual([]);
+        expect(router.url).toBe(url);
+        expect(document.head.querySelector("meta[name='robots']")?.getAttribute('content')).toBe('noindex');
+        expect(canonical()).toBeNull();
+      });
+    }
 
-    expect(catalogState.setSearch).toHaveBeenCalledWith('Life Pod Eco II');
-    expect(catalogState.clearSearch).not.toHaveBeenCalled();
-    expect(productServiceSpy.getProducts).toHaveBeenCalledWith(
-      jasmine.objectContaining({ searchTerm: 'Life Pod Eco II' }),
-      jasmine.anything(),
-      jasmine.anything(),
-      jasmine.anything()
+    it('changing category clears the filters and goes back to the top, in the same page', async () => {
+      await open('/catalog/desechables?brand=waka');
+      const page = harness.routeDebugElement!.componentInstance;
+      const scrollToTop = spyOn((page as any).content(), 'scrollToTop').and.resolveTo();
+      const strip = Array.from(el().querySelectorAll('.catalog-strip a')).find(a => a.getAttribute('href') === '/catalog/cartuchos-y-baterias') as HTMLAnchorElement;
+      strip.click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(router.url).toBe('/catalog/cartuchos-y-baterias');
+      expect(harness.routeDebugElement!.componentInstance).toBe(page); // not a second page
+      expect(cardNames()).toEqual(['Batería Life Pod Eco II']);
+      expect(scrollToTop).toHaveBeenCalled();
+    });
+  });
+
+  it('filters and sort come from the address; badly written values are ignored', async () => {
+    await open('/catalog/desechables?brand=waka,nope&flavor=salty&max=abc&sort=price-asc');
+    expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs']);
+    await open('/catalog/desechables?sort=price-asc&soldout=1');
+    expect(cardNames()).toEqual(['Gippro 600 Puffs', 'Waka Pocket 6000 Puffs', 'Black Sheep Dual 40000 Puffs', 'Life Pod Fit 30000 Puffs']);
+  });
+
+  it('a chip removes its filter (address replaced, not added to the history)', async () => {
+    await open('/catalog/desechables?brand=waka&puffs=up-to-5000');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const chips = el().querySelectorAll('.catalog__chip');
+    expect(chips.length).toBe(2);
+    (chips[0] as HTMLButtonElement).click();
+    const [, extras] = navigate.calls.mostRecent().args;
+    expect(extras?.replaceUrl).toBeTrue();
+    expect(navigate.calls.mostRecent().args[0]).toEqual(['/catalog/desechables']);
+    expect(extras?.queryParams).toEqual(jasmine.objectContaining({ puffs: null, brand: 'waka' }));
+  });
+
+  it('"Limpiar todo" keeps the category and the sort', async () => {
+    await open('/catalog/desechables?brand=waka&sort=price-desc');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    (el().querySelector('.catalog__clear') as HTMLButtonElement).click();
+    expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(
+      jasmine.objectContaining({ brand: null, sort: 'price-desc' }),
     );
-
-    // Click on header catalog icon -> /catalog (no query params at all)
-    queryParams$.next({});
-    tick(400);
-
-    expect(catalogState.clearSearch).toHaveBeenCalled();
-    expect(catalogState.currentFilters.categoryId).toBeUndefined();
-    expect(productServiceSpy.getProducts).toHaveBeenCalledWith(
-      jasmine.objectContaining({ searchTerm: undefined }),
-      jasmine.anything(),
-      jasmine.anything(),
-      jasmine.anything()
+    expect(navigate.calls.mostRecent().args[0]).toEqual(['/catalog/desechables']);
+    expect(navigate.calls.mostRecent().args[1]?.replaceUrl).toBeTrue(
     );
-  }));
+  });
 
-  it('removes a previous category filter when the URL stops carrying categoryId', fakeAsync(() => {
-    createFixture();
-    spyOn(catalogState, 'removeFilter').and.callThrough();
+  it('an active filter with 0 results can still be removed', async () => {
+    await open('/catalog/cartuchos-y-baterias?brand=waka');
+    expect(cardNames()).toEqual([]);
+    expect(el().querySelector('.catalog__empty h2')?.textContent).toContain('catalog.noResults');
+    expect(el().querySelectorAll('.catalog__chip').length).toBe(1);
+  });
 
-    fixture.detectChanges();
-    tick(400);
+  it('the sort list changes the address', async () => {
+    await open('/catalog/desechables');
+    const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+    const select = el().querySelector('.catalog__sort select') as HTMLSelectElement;
+    select.value = 'puffs';
+    select.dispatchEvent(new Event('change'));
+    expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({ sort: 'puffs' }));
+  });
 
-    queryParams$.next({ categoryId: '3' });
-    tick(400);
-    expect(catalogState.currentFilters.categoryId).toBe(3);
+  it('loading, error with "Reintentar" and the promotions notice', async () => {
+    status.set('loading');
+    await open('/catalog/desechables');
+    expect(el().querySelectorAll('.catalog__skeleton').length).toBe(8);
+    status.set('error');
+    harness.detectChanges();
+    (el().querySelector('.catalog__empty button') as HTMLButtonElement).click();
+    expect(store.retry).toHaveBeenCalled();
+    status.set('ready');
+    promotionsFailed.set(true);
+    harness.detectChanges();
+    expect(el().querySelector('.catalog-notice')?.textContent).toContain('catalog.promotionsFailed');
+  });
 
-    queryParams$.next({});
-    tick(400);
+  describe('phone filter screen', () => {
+    let back: jasmine.Spy;
 
-    expect(catalogState.removeFilter).toHaveBeenCalledWith('categoryId');
-    expect(catalogState.currentFilters.categoryId).toBeUndefined();
-  }));
+    beforeEach(() => {
+      spyOn(window.history, 'pushState').and.stub();
+      back = spyOn(window.history, 'back').and.callFake(() => window.dispatchEvent(new PopStateEvent('popstate')));
+    });
+
+    // The filters reach the address right after the router handles the back button.
+    const afterRouter = async () => {
+      await new Promise(resolve => setTimeout(resolve));
+      harness.detectChanges();
+    };
+
+    const openSheet = async () => {
+      await open('/catalog/desechables');
+      (el().querySelector('.catalog__filters-button') as HTMLButtonElement).click();
+      harness.detectChanges();
+      return el().querySelector('.sheet') as HTMLElement;
+    };
+    const tickWaka = () => {
+      const waka = Array.from(el().querySelectorAll('.sheet .filters__check')).find(l => /Waka/.test(l.textContent ?? ''))!;
+      (waka.querySelector('input') as HTMLInputElement).click();
+      harness.detectChanges();
+    };
+
+    it('opens as a dialog with its own history entry (same address)', async () => {
+      const sheet = await openSheet();
+      expect(sheet.getAttribute('role')).toBe('dialog');
+      expect(window.history.pushState).toHaveBeenCalledWith(jasmine.objectContaining({ dkFilterScreen: true }), '', jasmine.any(String));
+    });
+
+    it('the back button closes it, keeps the catalog and applies the filters chosen', async () => {
+      await openSheet();
+      const navigate = spyOn(router, 'navigate').and.resolveTo(true);
+      tickWaka();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(el().querySelector('.sheet__footer .dk-btn:not(.dk-btn--secondary)')?.textContent).toContain('catalog.filters.see');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      await afterRouter();
+      expect(el().querySelector('.sheet')).toBeNull();
+      expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({ brand: 'waka' }));
+      expect(back).not.toHaveBeenCalled();
+    });
+
+    it('X, Escape and "Ver N modelos" go back one entry, then apply the filters', async () => {
+      const navigate = spyOn(router, 'navigate').and.callThrough();
+      for (const close of [
+        () => (el().querySelector('.sheet__close') as HTMLButtonElement).click(),
+        () => el().querySelector('.sheet')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+        () => (el().querySelector('.sheet__footer .dk-btn:not(.dk-btn--secondary)') as HTMLButtonElement).click(),
+      ]) {
+        await openSheet();
+        navigate.calls.reset();
+        tickWaka();
+        close();
+        await afterRouter();
+        expect(el().querySelector('.sheet')).toBeNull();
+        expect(navigate.calls.mostRecent().args[1]?.queryParams).toEqual(jasmine.objectContaining({ brand: 'waka' }));
+      }
+      expect(back).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  it('/catalog?search= shows the search results', async () => {
+    await open('/catalog?search=uva');
+    expect(el().querySelector('app-search-results')).not.toBeNull();
+    const names = Array.from(el().querySelectorAll('.results__name')).map(n => n.textContent?.trim());
+    expect(names).toEqual(['Gippro 600 Puffs', 'Black Sheep Dual 40000 Puffs', 'Esencia BTV 60ml 3mg']);
+  });
+
+  it('reads old data again when the page opens', async () => {
+    await open('/catalog');
+    harness.routeDebugElement!.componentInstance.ionViewWillEnter();
+    expect(store.ensureFresh).toHaveBeenCalled();
+  });
 });

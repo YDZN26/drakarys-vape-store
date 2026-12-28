@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tienda cerrada celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0327AA}a:hover{color:#021C7A}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 760px; box-sizing: border-box; background: #FFFFFF; color: #10131F; font-family: Barlow, sans-serif; font-size: 16px; line-height: 1.4; display: flex; flex-direction: column">
+<dc-import name="EncabezadoMovil" back="CatalogoMovil.dc.html" hint-size="100%,68px"></dc-import>
+<main style="padding: 26px 16px 40px; display: flex; flex-direction: column; gap: 26px; flex: 1">
+<section style="background: #1B2447; color: #FFFFFF; border-radius: 10px; padding: 16px 18px"><strong style="font-weight: 700; display: block">La tienda está cerrada ahora</strong><span>Puedes enviar tu pedido igual. Te respondemos de lunes a sábado, de 10:30 a 21:00.</span></section>
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; line-height: 1.05; font-size: 38px; line-height: 1">Tu pedido</h1>
+<div style="display: flex; gap: 12px; border-bottom: 1px solid #D5DAE5; padding-bottom: 16px"><span style="background: #EEF1F7; border-radius: 10px; padding: 6px; flex: none"><img src="/_blob/71c580ca8278bd06be0eb4b1f9bbebf1" alt="" style="display: block; width: 76px; height: 86px; object-fit: contain; mix-blend-mode: multiply"></span><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-weight: 600">Cartucho Life Pod Eco II</strong><span style="font-size: 15px; color: #4A5165">Blueberry Mint, 1 unidad</span><strong style="margin-top: auto; font-size: 18px">Bs. 185</strong></div></div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 12px"><div style="display: flex; justify-content: space-between; align-items: baseline"><span>Total</span><strong style="font-size: 28px; line-height: 1">Bs. 185</strong></div><a href="https://wa.me/59174962405?text=%2AHola%20Drakarys%2C%20quiero%20hacer%20este%20pedido%3A%2A%0A%0A%2A%201%20x%20Cartucho%20Life%20Pod%20Eco%20II%2C%20Blueberry%20Mint%3A%20Bs.%20185%0A%0A%2ATotal%3A%2A%20Bs.%20185" target="_blank" rel="noopener" style="background: #0327AA; color: #FFFFFF; text-decoration: none; font-weight: 600; height: 50px; padding: 0 24px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 0; font-family: inherit; font-size: inherit; cursor: pointer">Enviar pedido por WhatsApp</a></div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":760}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
