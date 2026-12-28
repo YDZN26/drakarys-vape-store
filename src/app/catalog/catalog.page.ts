@@ -1,8 +1,8 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { IonContent, IonicModule, ViewWillEnter } from '@ionic/angular';
+import { IonContent, IonicModule, ViewDidEnter, ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, map } from 'rxjs/operators';
 import { BottomNavComponent } from '../core/bottom-nav/bottom-nav.component';
@@ -37,6 +37,7 @@ import { CatalogFiltersComponent } from './filters/catalog-filters.component';
 import { ModelCardComponent } from './model-card/model-card.component';
 import { SearchResultsComponent } from './search-results/search-results.component';
 import { CategoryService } from './services/category.service';
+import { revealActive } from './strip-scroll';
 
 /** Categories with a description confirmed by Daniel (spec 09, 9.50). */
 const DESCRIBED_CATEGORIES = [2];
@@ -75,7 +76,7 @@ interface Chip {
   styleUrls: ['./catalog.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CatalogPage implements ViewWillEnter {
+export class CatalogPage implements ViewWillEnter, ViewDidEnter {
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   readonly store = inject(CatalogStore);
@@ -84,6 +85,8 @@ export class CatalogPage implements ViewWillEnter {
   private readonly content = viewChild(IonContent);
   private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
   private readonly sheetTitle = viewChild<ElementRef<HTMLElement>>('sheetTitle');
+  private readonly strip = viewChild<ElementRef<HTMLElement>>('strip');
+  private readonly injector = inject(Injector);
 
   /**
    * The catalog address (category and parameters). Read from the router, so it follows the
@@ -202,6 +205,14 @@ export class CatalogPage implements ViewWillEnter {
       last = key;
     });
 
+    // The phone strip shows the active category whole (9.82), after it is drawn.
+    effect(() => {
+      this.query().categoryId;
+      this.search();
+      this.categories();
+      untracked(() => this.revealActiveCategory());
+    });
+
     // The phone back button closes the filter screen, as in the search panel.
     const win = this.document.defaultView;
     const onPopState = () => {
@@ -216,6 +227,20 @@ export class CatalogPage implements ViewWillEnter {
 
   ionViewWillEnter(): void {
     void this.store.ensureFresh();
+  }
+
+  ionViewDidEnter(): void {
+    this.revealActiveCategory();
+  }
+
+  private revealActiveCategory(): void {
+    afterNextRender(
+      () => {
+        const strip = this.strip()?.nativeElement;
+        if (strip) revealActive(strip, this.document.defaultView);
+      },
+      { injector: this.injector },
+    );
   }
 
   update(patch: Partial<CatalogFilters>): void {
