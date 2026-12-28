@@ -100,6 +100,13 @@
     "less": "Remove one",
     "more": "Add one",
     "remove": "Remove from cart",
+    "removeNamed": "Remove {{name}}",
+    "expired": "We emptied your cart because it went a long time without changes.",
+    "undo": {
+      "removed": "Product removed",
+      "action": "Undo",
+      "restored": "{{name}} is back in the cart"
+    },
     "kitDiscount": "{{name}} discount",
     "totalWithoutPromotions": "Total without promotions, to be confirmed",
     "removeSoldOut": "Remove the sold-out products to send the order.",

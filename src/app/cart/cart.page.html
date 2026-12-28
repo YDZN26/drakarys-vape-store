@@ -13,7 +13,11 @@
             <circle cx="17" cy="19.5" r="1.3"></circle>
           </svg>
           <h1 class="dk-title cart-empty__title">{{ 'cart.empty.title' | translate }}</h1>
-          <p>{{ 'cart.empty.text' | translate }}</p>
+          @if (expiredNotice()) {
+            <p class="cart-notice cart-empty__expired" role="status">{{ 'cart.expired' | translate }}</p>
+          } @else {
+            <p>{{ 'cart.empty.text' | translate }}</p>
+          }
           @if (notices().length) {
             @for (n of notices(); track $index) {
               <p class="cart-notice" role="status">{{ noticeText(n) }}</p>
@@ -80,7 +84,7 @@
                         }
                         <div class="cart-line__row">
                           @if (item.soldOut) {
-                            <button type="button" class="cart-link" (click)="removeItem(item.product.id)">{{ 'cart.remove' | translate }}</button>
+                            <button type="button" class="cart-link cart-line__remove-text" [attr.data-remove]="item.product.id" (click)="removeItem(item)">{{ 'cart.remove' | translate }}<span class="dk-visually-hidden">: {{ name.title }}</span></button>
                           } @else {
                             <div class="cart-qty" role="group" [attr.aria-label]="'product.quantity' | translate">
                               <button type="button" class="cart-qty__btn" (click)="decrease(item)">
@@ -93,6 +97,10 @@
                                 <span class="dk-visually-hidden">{{ 'cart.more' | translate }}</span>
                               </button>
                             </div>
+                            <!-- Removes the whole product (9.82); apart from − and + so a tap never hits the wrong one. -->
+                            <button type="button" class="cart-line__remove" [attr.data-remove]="item.product.id" [attr.aria-label]="removeLabel(item)" (click)="removeItem(item)">
+                              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"></path></svg>
+                            </button>
                             <span class="cart-line__total">
                               @if (onPromotion(item)) {
                                 <s class="cart-line__was">{{ bs(item.product.price * item.line.quantity) }}</s>
@@ -266,3 +274,23 @@
   </div>
   <app-site-footer></app-site-footer>
 </ion-content>
+
+<!-- "Producto eliminado · Deshacer" (9.82). The region is always there so screen readers announce it. -->
+<div class="cart-undo-region" role="status" aria-live="polite">
+  @if (undo(); as u) {
+    <div class="cart-undo">
+      <span class="cart-undo__text">
+        @if (u.noStock) {
+          {{ 'cart.noMoreStock' | translate }}
+        } @else {
+          {{ 'cart.undo.removed' | translate }}<span class="dk-visually-hidden">: {{ u.name }}</span>
+        }
+      </span>
+      @if (!u.noStock) {
+        <button #undoButton type="button" class="cart-undo__btn" (click)="undoRemove()" (blur)="undoBlurred()">{{ 'cart.undo.action' | translate }}</button>
+      }
+    </div>
+  } @else if (undoDone(); as done) {
+    <span class="dk-visually-hidden">{{ done }}</span>
+  }
+</div>

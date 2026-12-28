@@ -87,7 +87,10 @@ function validGps(value: unknown): GpsPosition | null {
 
 export function saveDetails(storage: StorageLike | null, details: OrderDetails): void {
   try {
-    storage?.setItem(ORDER_DETAILS_KEY, JSON.stringify(details));
+    const empty = JSON.stringify(details) === JSON.stringify(EMPTY_DETAILS);
+    // Nothing typed: nothing kept.
+    if (empty) storage?.removeItem(ORDER_DETAILS_KEY);
+    else storage?.setItem(ORDER_DETAILS_KEY, JSON.stringify(details));
   } catch {
     // Private mode or full storage: the details stay on screen only.
   }
