@@ -278,12 +278,76 @@ ion-content {
   margin-top: auto;
   padding-top: 8px;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+// Removes the whole product (9.82): 44 px to tap, 16 px away from − and +.
+.cart-line__remove {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--dk-radius);
+  background: transparent;
+  color: var(--dk-text-2);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--dk-blue-soft, #eef1fb);
+    color: var(--dk-text);
+  }
+}
+
+// "Producto eliminado · Deshacer": above everything, at the bottom.
+.cart-undo-region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 30;
+  width: min(480px, calc(100% - 32px));
+  pointer-events: none;
+}
+
+.cart-undo {
+  pointer-events: auto;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  min-height: 52px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--dk-radius);
+  background: var(--dk-text, #10131f);
+  color: #ffffff;
+  font-family: var(--dk-font);
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(16, 19, 31, 0.25);
+}
+
+.cart-undo__btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--dk-radius);
+  background: transparent;
+  color: #9db8ff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
 }
 
 .cart-line__total {
+  margin-left: auto;
   display: flex;
   flex-direction: column;
   align-items: flex-end;

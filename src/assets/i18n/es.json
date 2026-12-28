@@ -100,6 +100,13 @@
     "less": "Quitar uno",
     "more": "Agregar uno",
     "remove": "Quitar del carrito",
+    "removeNamed": "Eliminar {{name}}",
+    "expired": "Vaciamos tu carrito porque pasó mucho tiempo sin cambios.",
+    "undo": {
+      "removed": "Producto eliminado",
+      "action": "Deshacer",
+      "restored": "{{name}} volvió al carrito"
+    },
     "kitDiscount": "Descuento {{name}}",
     "totalWithoutPromotions": "Total sin promociones, por confirmar",
     "removeSoldOut": "Quita los productos agotados para enviar el pedido.",

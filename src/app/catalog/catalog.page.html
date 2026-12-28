@@ -5,7 +5,7 @@
     <app-store-closed-notice class="catalog__closed"></app-store-closed-notice>
 
     <!-- Phone: categories in a strip (CatalogoMovil). The computer has them in the header. -->
-    <nav class="catalog-strip" [attr.aria-label]="'header.categoriesNav' | translate">
+    <nav #strip class="catalog-strip" [attr.aria-label]="'header.categoriesNav' | translate">
       <a routerLink="/catalog" [attr.aria-current]="!query().categoryId && !search() ? 'page' : null">{{ 'catalog.allShort' | translate }}</a>
       @for (c of categories(); track c.id) {
         <a [routerLink]="c | categoryLink" [attr.aria-current]="query().categoryId === c.id && !search() ? 'page' : null">{{ c.name | categoryName: c.id }}</a>

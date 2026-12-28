@@ -65,6 +65,8 @@ describe('CartPage (spec 09, phase 5)', () => {
   let open: jasmine.Spy;
   let cart: {
     lines: typeof lines; add: jasmine.Spy; setQuantity: jasmine.Spy; remove: jasmine.Spy; replace: jasmine.Spy; clear: jasmine.Spy;
+    restore: jasmine.Spy; markSent: jasmine.Spy; holdWhileSending: jasmine.Spy; dismissExpiredNotice: jasmine.Spy;
+    expiredNotice: ReturnType<typeof signal<boolean>>; expiries: ReturnType<typeof signal<number>>;
     totalItemCount$: BehaviorSubject<number>;
   };
 
@@ -108,8 +110,30 @@ describe('CartPage (spec 09, phase 5)', () => {
         lines.set(current ? lines().map(l => (l.productId === id ? { ...l, quantity: l.quantity + q } : l)) : [...lines(), { productId: id, quantity: q }]);
         return q;
       }),
-      setQuantity: jasmine.createSpy('setQuantity'),
-      remove: jasmine.createSpy('remove'),
+      setQuantity: jasmine.createSpy('setQuantity').and.callFake((id: number, q: number) =>
+        lines.set(q > 0 ? lines().map(l => (l.productId === id ? { ...l, quantity: q } : l)) : lines().filter(l => l.productId !== id)),
+      ),
+      // As the real service: the whole line goes, and comes back to its place with "Deshacer".
+      remove: jasmine.createSpy('remove').and.callFake((id: number) => {
+        const index = lines().findIndex(l => l.productId === id);
+        if (index < 0) return null;
+        const line = lines()[index];
+        lines.set(lines().filter(l => l.productId !== id));
+        return { line, index };
+      }),
+      restore: jasmine.createSpy('restore').and.callFake((removed: { line: CartLine; index: number }, stock: number) => {
+        const quantity = Math.min(removed.line.quantity, stock);
+        if (quantity <= 0) return 0;
+        const next = [...lines()];
+        next.splice(removed.index, 0, { productId: removed.line.productId, quantity });
+        lines.set(next);
+        return quantity;
+      }),
+      markSent: jasmine.createSpy('markSent'),
+      holdWhileSending: jasmine.createSpy('holdWhileSending').and.callFake((work: Promise<unknown>) => work),
+      dismissExpiredNotice: jasmine.createSpy('dismissExpiredNotice'),
+      expiredNotice: signal(false),
+      expiries: signal(0),
       replace: jasmine.createSpy('replace').and.callFake((l: CartLine[]) => lines.set(l)),
       clear: jasmine.createSpy('clear').and.callFake(() => lines.set([])),
       totalItemCount$: new BehaviorSubject(0),
@@ -386,6 +410,13 @@ describe('CartPage (spec 09, phase 5)', () => {
       expect(retry).not.toHaveBeenCalled();
     });
 
+    it('a blocked window is not a sent order: the 2 hours do not start', async () => {
+      open.and.returnValue(null);
+      show([[36, 1]]);
+      await page().sendOrder();
+      expect(cart.markSent).not.toHaveBeenCalled();
+    });
+
     it('older data: a waiting window "Abriendo WhatsApp…", the data read again, then WhatsApp', async () => {
       clock = NOW + 120_000;
       const waiting = waitingWindow();
@@ -465,11 +496,12 @@ describe('CartPage (spec 09, phase 5)', () => {
       expect(writeText).toHaveBeenCalledWith(page().message());
     });
 
-    it('never empties the cart on its own: "Ya envié mi pedido, vaciar carrito"', async () => {
+    it('after opening WhatsApp the time of sending is kept (2 hours); "Ya envié mi pedido, vaciar carrito" stays', async () => {
       show([[36, 1]]);
       await page().sendOrder();
       fixture.detectChanges();
       expect(cart.clear).not.toHaveBeenCalled();
+      expect(cart.markSent).toHaveBeenCalledTimes(1);
       expect(sessionStorage.getItem(ORDER_OPENED_KEY)).toBe('1');
       const sent = Array.from(el().querySelectorAll('button')).find(b => b.textContent!.includes('cart.send.sent')) as HTMLButtonElement;
       sent.click();
@@ -511,6 +543,202 @@ describe('CartPage (spec 09, phase 5)', () => {
       expect(total()).toBe('Bs.\u00a0370');
       await page().sendOrder();
       expect(decodeURIComponent(open.calls.mostRecent().args[0])).toContain('*Total sin promociones, por confirmar:* Bs. 370');
+    });
+  });
+
+  describe('removing a product (spec 09, 9.82)', () => {
+    const removeButtons = () => Array.from(el().querySelectorAll<HTMLButtonElement>('.cart-line__remove'));
+    const undoText = () => text('.cart-undo-region');
+    const undoButton = () => el().querySelector<HTMLButtonElement>('.cart-undo__btn');
+    // The toast lives outside ion-content: the fixture root holds both.
+    const lineIds = () => lines().map(l => [l.productId, l.quantity]);
+    /** The element the page gives the focus to (independent of the window focus in the test run). */
+    let focused: HTMLElement | null;
+    beforeEach(() => {
+      focused = null;
+      const native = HTMLElement.prototype.focus;
+      spyOn(HTMLElement.prototype, 'focus').and.callFake(function (this: HTMLElement, options?: FocusOptions) {
+        focused = this;
+        native.call(this, options);
+      });
+    });
+
+
+    it('a trash button next to the quantity, named "Eliminar [producto]", apart from − and +', () => {
+      show([[36, 1], [37, 1]]);
+      const buttons = removeButtons();
+      expect(buttons.length).toBe(2);
+      expect(buttons[0].getAttribute('aria-label')).toBe('cart.removeNamed');
+      expect(buttons[0].closest('.cart-qty')).toBeNull();
+      expect(buttons[0].querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+      const spy = spyOn(page(), 't').and.callThrough();
+      page().removeLabel(page().items()[0]);
+      expect(spy).toHaveBeenCalledWith('cart.removeNamed', { name: 'Batería Life Pod Eco II' });
+    });
+
+    for (const quantity of [1, 5]) {
+      it(`one tap removes the whole product with ${quantity} unit(s), without asking; "Deshacer" brings back ${quantity}`, fakeAsync(() => {
+        show([[36, 1], [151, quantity], [37, 1]]);
+        removeButtons()[1].click();
+        fixture.detectChanges();
+        expect(lineIds()).toEqual([[36, 1], [37, 1]]);
+        expect(undoText()).toContain('cart.undo.removed');
+        undoButton()!.click();
+        fixture.detectChanges();
+        expect(lineIds()).toEqual([[36, 1], [151, quantity], [37, 1]]);
+        expect(undoButton()).toBeNull();
+        expect(undoText()).toBe('cart.undo.restored');
+        tick(10);
+        expect(focused?.getAttribute('data-remove')).toBe('151');
+      }));
+    }
+
+    it('"Deshacer" respects the current stock', fakeAsync(() => {
+      show([[151, 5]]);
+      removeButtons()[0].click();
+      products.set(PRODUCTS.map(p => (p.id === 151 ? { ...p, stock: 2 } : p)));
+      fixture.detectChanges();
+      undoButton()!.click();
+      fixture.detectChanges();
+      expect(lineIds()).toEqual([[151, 2]]);
+      tick(10);
+    }));
+
+    it('"Deshacer" with no stock left: it says so and adds nothing', fakeAsync(() => {
+      show([[151, 1]]);
+      removeButtons()[0].click();
+      products.set(PRODUCTS.map(p => (p.id === 151 ? { ...p, stock: 0 } : p)));
+      fixture.detectChanges();
+      undoButton()!.click();
+      fixture.detectChanges();
+      expect(lineIds()).toEqual([]);
+      expect(undoText()).toBe('cart.noMoreStock');
+      tick(6_000);
+      fixture.detectChanges();
+    }));
+
+    it('"Producto eliminado" goes after about 6 seconds', fakeAsync(() => {
+      show([[36, 1], [37, 1]]);
+      removeButtons()[0].click();
+      fixture.detectChanges();
+      tick(5_900);
+      fixture.detectChanges();
+      expect(undoButton()).not.toBeNull();
+      tick(200);
+      fixture.detectChanges();
+      expect(undoButton()).toBeNull();
+      expect(lineIds()).toEqual([[37, 1]]);
+    }));
+
+    it('never goes away under the keyboard focus: it waits for the focus to leave', fakeAsync(() => {
+      show([[36, 1], [37, 1]]);
+      document.body.appendChild(el());
+      removeButtons()[0].click();
+      fixture.detectChanges();
+      tick(10);
+      undoButton()!.focus();
+      tick(6_100);
+      fixture.detectChanges();
+      expect(undoButton()).not.toBeNull();
+      undoButton()!.blur();
+      fixture.detectChanges();
+      expect(undoButton()).toBeNull();
+      el().remove();
+    }));
+
+    it('the focus goes to the next product, or the previous one when it was the last', fakeAsync(() => {
+      show([[36, 1], [37, 1], [38, 1]]);
+      document.body.appendChild(el());
+      removeButtons()[1].click();
+      fixture.detectChanges();
+      tick(10);
+      expect(focused?.getAttribute('data-remove')).toBe('38');
+      removeButtons()[1].click();
+      fixture.detectChanges();
+      tick(10);
+      expect(focused?.getAttribute('data-remove')).toBe('36');
+      el().remove();
+      tick(6_000);
+    }));
+
+    it('the last product: the empty cart, and the focus on "Deshacer"', fakeAsync(() => {
+      show([[36, 3]]);
+      document.body.appendChild(el());
+      removeButtons()[0].click();
+      fixture.detectChanges();
+      tick(10);
+      expect(text('.cart-empty h1')).toBe('cart.empty.title');
+      expect(focused).toBe(undoButton());
+      undoButton()!.click();
+      fixture.detectChanges();
+      expect(lineIds()).toEqual([[36, 3]]);
+      tick(10);
+      el().remove();
+    }));
+
+    it('a piece of a kit: the kit discount goes and the battery notice comes back at once', fakeAsync(() => {
+      show([[36, 1], [37, 1]]);
+      expect(total()).toBe('Bs. 335');
+      expect(el().querySelector('.cart-battery')).toBeNull();
+      removeButtons()[0].click();
+      fixture.detectChanges();
+      expect(total()).toBe('Bs. 185');
+      expect(el().querySelector('.cart-total__discount')).toBeNull();
+      expect(el().querySelector('.cart-battery')).not.toBeNull();
+      expect(page().message()).not.toContain('Batería');
+      expect(page().message()).toContain('*Total:* Bs. 185');
+      undoButton()!.click();
+      fixture.detectChanges();
+      expect(total()).toBe('Bs. 335');
+      tick(10);
+    }));
+
+    it('"−" at 1 removes it too, with "Deshacer"', fakeAsync(() => {
+      show([[36, 1], [37, 2]]);
+      (el().querySelector('.cart-qty__btn') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(lineIds()).toEqual([[37, 2]]);
+      expect(undoButton()).not.toBeNull();
+      tick(6_100);
+    }));
+
+    it('the toast is announced: a polite live region that is always there', () => {
+      show([[36, 1]]);
+      const region = el().querySelector('.cart-undo-region')!;
+      expect(region.getAttribute('aria-live')).toBe('polite');
+      expect(region.getAttribute('role')).toBe('status');
+    });
+  });
+
+  describe('emptied because of the time (spec 09, 9.82)', () => {
+    it('shows "Vaciamos tu carrito…" with "Ver el catálogo", and clears name and delivery', () => {
+      show([[36, 1]]);
+      page().setName('Ana');
+      page().setDelivery('delivery');
+      fixture.detectChanges();
+      lines.set([]);
+      cart.expiredNotice.set(true);
+      cart.expiries.set(1);
+      fixture.detectChanges();
+      expect(text('.cart-empty__expired')).toBe('cart.expired');
+      expect(el().querySelector('.cart-empty a')?.getAttribute('href')).toBe('/catalog');
+      expect(page().details().name).toBe('');
+      expect(page().details().delivery).toBe('pickup');
+      expect(sessionStorage.getItem(ORDER_DETAILS_KEY)).toBeNull();
+    });
+
+    it('shown once: leaving the cart forgets it', () => {
+      show([]);
+      page().ionViewDidLeave();
+      expect(cart.dismissExpiredNotice).toHaveBeenCalled();
+    });
+
+    it('never in the middle of sending: the check runs inside holdWhileSending', async () => {
+      readAt.set(NOW - 120_000);
+      open.and.returnValue(waitingWindow() as unknown as Window);
+      show([[36, 1]]);
+      await page().sendOrder();
+      expect(cart.holdWhileSending).toHaveBeenCalledTimes(1);
     });
   });
 

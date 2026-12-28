@@ -1,13 +1,14 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonicModule, ViewWillEnter } from '@ionic/angular';
+import { IonicModule, ViewDidLeave, ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CartNotice, CheckedLine, checkCart } from '../core/cart/cart-check';
 import { buildOrderMessage } from '../core/cart/cart-message';
-import { CartService } from '../core/cart/cart.service';
+import { BATTERY_DISMISSED_KEY, CartService } from '../core/cart/cart.service';
+import { CartLine } from '../core/cart/cart-storage';
 import { MissingBattery, missingBatteries } from '../core/cart/missing-battery';
-import { Delivery, NAME_MAX, OrderDetails, ZONE_INPUT_MAX, chosenLocation, loadDetails, saveDetails } from '../core/cart/order-details';
+import { Delivery, EMPTY_DETAILS, NAME_MAX, OrderDetails, ZONE_INPUT_MAX, chosenLocation, loadDetails, saveDetails } from '../core/cart/order-details';
 import { ACCURACY_WARNING_M, locate, removeLink, splitZone } from '../core/cart/order-location';
 import {
   CHECK_TIMEOUT_MS,
@@ -34,9 +35,19 @@ import { FITTING_NOTICE } from '../product/content/compatibility';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
-const DISMISSED_KEY = 'drakarys_battery_dismissed';
+const DISMISSED_KEY = BATTERY_DISMISSED_KEY;
 /** A second tap this soon after opening WhatsApp is ignored. */
 const DOUBLE_TAP_MS = 2_000;
+/** How long "Producto eliminado · Deshacer" stays (spec 09, 9.82). */
+export const UNDO_MS = 6_000;
+
+/** The last product removed, for "Deshacer". */
+export interface RemovedLine {
+  removed: { line: CartLine; index: number };
+  name: string;
+  /** "Deshacer" could not bring it back: no stock now. */
+  noStock?: boolean;
+}
 
 /** What happened with the last "Enviar pedido por WhatsApp". */
 export type SendState = 'idle' | 'checking' | 'opened' | 'blocked' | 'timeout' | 'changed' | 'failed';
@@ -67,7 +78,7 @@ function sessionStore(doc: Document): Storage | null {
   styleUrls: ['cart.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CartPage implements ViewWillEnter {
+export class CartPage implements ViewWillEnter, ViewDidLeave {
   private readonly cart = inject(CartService);
   readonly store = inject(CatalogStore);
   readonly language = inject(LanguageService);
@@ -80,6 +91,18 @@ export class CartPage implements ViewWillEnter {
   readonly zoneMax = ZONE_INPUT_MAX;
 
   private readonly statusBox = viewChild<ElementRef<HTMLElement>>('statusBox');
+  private readonly undoButton = viewChild<ElementRef<HTMLButtonElement>>('undoButton');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** "Producto eliminado · Deshacer" (about 6 seconds). */
+  readonly undo = signal<RemovedLine | null>(null);
+  /** Said by the screen reader after "Deshacer". */
+  readonly undoDone = signal<string | null>(null);
+  private undoTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The time ran out while "Deshacer" had the focus: it goes when the focus leaves. */
+  private undoOnBlur = false;
+  /** The cart was emptied because of the time (shown once). */
+  readonly expiredNotice = this.cart.expiredNotice;
 
   /** The saved lines, also while the catalog is being read (never emptied on an error). */
   readonly lines = this.cart.lines;
@@ -176,6 +199,33 @@ export class CartPage implements ViewWillEnter {
     });
     effect(() => saveDetails(this.session, this.details()));
     effect(() => this.pageMeta.set('cart'));
+    // The cart emptied itself (9.82): name, delivery and location go too.
+    let expiries = this.cart.expiries();
+    effect(() => {
+      const now = this.cart.expiries();
+      if (now === expiries) return;
+      expiries = now;
+      untracked(() => this.resetAfterExpiry());
+    });
+    inject(DestroyRef).onDestroy(() => this.clearUndoTimer());
+  }
+
+  ionViewDidLeave(): void {
+    // "Vaciamos tu carrito…" is shown once.
+    this.cart.dismissExpiredNotice();
+  }
+
+  private resetAfterExpiry(): void {
+    this.details.set(EMPTY_DETAILS);
+    this.orderOpened.set(false);
+    this.sendState.set('idle');
+    this.blockedMessage.set(null);
+    this.notices.set([]);
+    this.priceNotice.set(null);
+    this.limitReached.set(null);
+    this.dismissed.set(new Set());
+    this.locating.set('idle');
+    this.closeUndo();
   }
 
   ionViewWillEnter(): void {
@@ -253,13 +303,88 @@ export class CartPage implements ViewWillEnter {
   }
 
   decrease(item: CheckedLine): void {
+    // From 1 to 0 is removing it: with "Deshacer".
+    if (item.line.quantity <= 1) {
+      this.removeItem(item);
+      return;
+    }
     this.limitReached.set(null);
     this.cart.setQuantity(item.product.id, item.line.quantity - 1);
   }
 
-  removeItem(productId: number): void {
+  /** "Eliminar [producto]" (spec 09, 9.82). */
+  removeLabel(item: CheckedLine): string {
+    return this.t('cart.removeNamed', { name: localizedProductName(item.product.name, this.lang()) });
+  }
+
+  /**
+   * Removes the whole product with one tap, whatever the quantity, without asking; then
+   * "Producto eliminado · Deshacer" for about 6 seconds. The focus goes to the next product
+   * (or the previous one); with the cart empty, to "Deshacer".
+   */
+  removeItem(item: CheckedLine): void {
     this.limitReached.set(null);
-    this.cart.remove(productId);
+    const position = this.items().findIndex(i => i.product.id === item.product.id);
+    const removed = this.cart.remove(item.product.id);
+    if (!removed) return;
+    this.undoDone.set(null);
+    this.undo.set({ removed, name: localizedProductName(item.product.name, this.lang()) });
+    this.startUndoTimer();
+    this.focusAfter(() => {
+      const buttons = this.removeButtons();
+      return buttons[Math.min(position, buttons.length - 1)] ?? this.undoButton()?.nativeElement ?? null;
+    });
+  }
+
+  /** "Deshacer": back to its place with the same quantity, up to the current stock. */
+  undoRemove(): void {
+    const undo = this.undo();
+    if (!undo) return;
+    const product = this.store.products().find(p => p.id === undo.removed.line.productId);
+    const restored = this.cart.restore(undo.removed, product?.stock ?? undo.removed.line.quantity);
+    if (!restored) {
+      this.undo.set({ ...undo, noStock: true });
+      return;
+    }
+    this.closeUndo();
+    this.undoDone.set(this.t('cart.undo.restored', { name: undo.name }));
+    const id = undo.removed.line.productId;
+    this.focusAfter(() => this.host.nativeElement.querySelector<HTMLElement>(`[data-remove="${id}"]`));
+  }
+
+  /** The focus left "Deshacer" after its time ran out. */
+  undoBlurred(): void {
+    if (this.undoOnBlur) this.closeUndo();
+  }
+
+  private startUndoTimer(): void {
+    this.clearUndoTimer();
+    this.undoOnBlur = false;
+    this.undoTimer = setTimeout(() => {
+      this.undoTimer = null;
+      // Never taken away under the keyboard focus.
+      if (this.undoButton()?.nativeElement === this.document.activeElement) this.undoOnBlur = true;
+      else this.closeUndo();
+    }, UNDO_MS);
+  }
+
+  private clearUndoTimer(): void {
+    if (this.undoTimer) clearTimeout(this.undoTimer);
+    this.undoTimer = null;
+  }
+
+  private closeUndo(): void {
+    this.clearUndoTimer();
+    this.undoOnBlur = false;
+    this.undo.set(null);
+  }
+
+  private removeButtons(): HTMLElement[] {
+    return Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('.cart-line__remove'));
+  }
+
+  private focusAfter(target: () => HTMLElement | null): void {
+    setTimeout(() => target()?.focus());
   }
 
   addBattery(m: MissingBattery): void {
@@ -339,7 +464,8 @@ export class CartPage implements ViewWillEnter {
 
     this.sendState.set('checking');
     const waiting = openWaitingWindow(view, this.t('cart.send.opening'), this.lang());
-    const result = await this.readAgain(CHECK_TIMEOUT_MS);
+    // The cart never empties itself in the middle of sending.
+    const result = await this.cart.holdWhileSending(this.readAgain(CHECK_TIMEOUT_MS));
     if (result !== 'same') {
       waiting?.close();
       this.sendState.set(result);
@@ -407,6 +533,7 @@ export class CartPage implements ViewWillEnter {
 
   private markOpened(): void {
     this.orderOpened.set(true);
+    this.cart.markSent();
     try {
       this.session?.setItem(ORDER_OPENED_KEY, '1');
     } catch {
