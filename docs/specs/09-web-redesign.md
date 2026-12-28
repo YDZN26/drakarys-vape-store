@@ -54,6 +54,8 @@ El catálogo pasa de 461 tarjetas a 194, que es buena parte de la mejora. Tambi�
 - Ningún modelo mezcla categorías. Cuatro modelos de sales tienen variantes con distinto precio (Hypnos 20mg y 35mg, Migo 35mg y 50mg): la tarjeta dice **"Desde Bs. X"** y el precio exacto aparece al elegir.
 
 ### 4.2 Direcciones
+
+**Productos**
 - Cada producto (cada variante) tiene una sola dirección, con su nombre y su `producto_id` al final: `/product/cartucho-life-pod-eco-ii-10000-puffs-grape-ice-38`. Abre el modelo con esa variante elegida, así se puede enviar por WhatsApp un sabor específico.
 - **El nombre** es el de la app, siempre en español, también en la página en inglés. Va en minúsculas, sin tildes ni ñ, con guiones en lugar de espacios y símbolos (`/`, `+`, `&`, paréntesis, puntos, comillas), sin guiones dobles ni al inicio o al final. Si pasa de 80 caracteres se corta en una palabra completa; el número nunca se corta. Un producto sin letras ni números en el nombre queda solo con el número.
 - **Manda el número del final.** El nombre es solo para leer: `/product/38` (la dirección de antes) y cualquier dirección con el nombre viejo o equivocado abren el producto y se corrigen solas en la barra, sin recargar ni agregar historial, conservando los parámetros (`?battery=…`). En nombres con números o medidas ("20000 Puffs", "1 1/4", "0.8 ohm") solo cuenta el último número.
@@ -62,6 +64,35 @@ El catálogo pasa de 461 tarjetas a 194, que es buena parte de la mejora. Tambi�
 - Cada producto declara su dirección canónica con el dominio real (`<link rel="canonical" href="https://drakarysvapestore.com/product/…">`), para que Google no vea duplicados entre `/product/38`, nombres viejos y la dirección actual.
 - **Una sola función** crea las direcciones (`productPath`) y otra las lee (`productIdFromAddress`), en `core/catalog-data/product-address.ts`. Las pantallas usan el pipe `productLink` (o `CatalogStore.productPath` en código); ninguna arma `/product/…` por su cuenta.
 - Si en la app cambia el nombre de un producto, su dirección cambia; las viejas siguen funcionando por el número.
+- Un producto en un parámetro usa la misma forma: `?battery=bateria-life-pod-eco-ii-36` (también se lee `?battery=36`).
+
+**Categorías**
+
+| Categoría (`categoria_id`) | Dirección |
+|---|---|
+| Desechables (2) | `/catalog/desechables` |
+| Cartuchos y baterías (23) | `/catalog/cartuchos-y-baterias` |
+| Esencias (5) | `/catalog/esencias` |
+| Repuestos (4) | `/catalog/repuestos` |
+| Recargables (1) | `/catalog/recargables` |
+| Tabaquería (3) | `/catalog/tabaqueria` |
+| Una nueva creada en la app | `/catalog/<nombre>-<id>`, por ejemplo `/catalog/accesorios-24` |
+| Todo el catálogo | `/catalog` |
+| Búsqueda | `/catalog?search=…` |
+
+- Siempre en español, también en la página en inglés. Los seis nombres están fijos por id en `core/catalog-data/category-address.ts`: cambiar el nombre de una categoría en la app no cambia su dirección.
+- Una categoría nueva funciona sola, sin tocar código, con el mismo formato que los productos (nombre de la app y su número al final). Allí manda el número.
+- **Una sola función** crea las direcciones (`categoryPath`, en las pantallas el pipe `categoryLink`) y otra las lee (`categoryIdFromAddress`).
+- Los filtros y el orden siguen como parámetros: `/catalog/desechables?brand=waka&sort=price-asc`. Cambiar de categoría limpia los filtros y vuelve arriba; volver desde un producto conserva categoría, filtros y posición. La categoría activa se marca en el menú y en la tira del celular.
+- Hay **una sola página de catálogo** para todas las categorías: la categoría es una ruta hija sin componente (`catalog/catalog.routes.ts`). Así Ionic no apila una página por categoría ni deja la anterior en pantalla, y atrás y adelante recorren las categorías visitadas.
+- **Direcciones antiguas:** `/catalog?categoryId=2`, con o sin filtros, abre su categoría y se corrige sola a `/catalog/desechables?…`, sin recargar, sin agregar historial y sin perder los filtros ni otros parámetros. También se corrigen `/catalog/desechables-2` y nombres escritos a mano (`/catalog/Tabaquería`).
+- Una categoría que no existe (`/catalog/no-existe`, `/catalog/algo-999`, `/catalog?categoryId=999`) muestra la página no encontrada, sin indexar (antes mostraba todo el catálogo). Si la lista de categorías no se pudo leer, las seis fijas siguen funcionando y no se rechaza ninguna otra.
+- Cada categoría tiene título, descripción y dirección canónica propios, con el dominio real y sin filtros (`https://drakarysvapestore.com/catalog/desechables`). `/catalog` tiene la suya; la búsqueda no.
+- Las seis están en `sitemap.xml`.
+
+**Otras direcciones**
+- El finder guarda el presupuesto por nombre: `/finder?use=cartridge&budget=de-150-a-300` (`hasta-150`, `de-150-a-300`, `mas-de-300`); `budget=0/1/2` se sigue leyendo.
+- Ningún enlace visible lleva un número interno, salvo el número final de productos y categorías nuevas. Los números que quedan son valores reales: puffs (`puffs=6000-12000`) y precio (`max=300`).
 
 ### 4.3 Disponibilidad
 - El catálogo oculta los modelos sin ninguna variante disponible, salvo que se marque "Incluir agotados".
@@ -320,7 +351,7 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
 45. **Aviso de kit en la tarjeta:** solo si hoy se puede armar el kit con productos disponibles en todos sus grupos.
 46. **Promoción parcial:** "Algunas opciones en promoción", sin precio tachado. La tarjeta dice "sabores", "colores" u "opciones" según el producto.
 47. **Datos al día:** si el catálogo en memoria tiene más de 5 minutos, al entrar se vuelven a leer productos y promociones, sin vaciar la pantalla ni perder la posición.
-48. **Filtros y navegación:** cambiar de categoría desde el encabezado limpia los filtros y vuelve arriba; al volver desde un producto se conservan. Un filtro activo no desaparece aunque quede en 0. Una dirección con filtros mal escritos no rompe la página: se ignora lo inválido.
+48. **Filtros y navegación:** cambiar de categoría desde el encabezado limpia los filtros y vuelve arriba; al volver desde un producto se conservan. Un filtro activo no desaparece aunque quede en 0. Una dirección con filtros mal escritos no rompe la página: se ignora lo inválido. Una categoría que no existe muestra la página no encontrada (4.2).
 49. **Si fallan las promociones en el catálogo:** precios normales con el aviso "No pudimos cargar las promociones. Algunos precios pueden ser menores." y "Reintentar". Sin precios tachados, avisos de kit ni filtro de promoción.
 50. **Descripción de categoría:** solo se muestra la de Desechables, que viene de la maqueta. Las demás categorías no llevan descripción hasta que Daniel la confirme.
 51. **Página de producto por modelo:** `/product/<nombre>-<id>` (4.2) abre el modelo con esa variante elegida. Al cambiar de variante la dirección se reemplaza sin llenar el historial: el botón atrás vuelve al catálogo con sus filtros y su posición, y recargar o compartir abre la variante elegida.
@@ -373,3 +404,4 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
     - El sitio no usa service worker. Si una pestaña abierta con una versión anterior no encuentra un archivo de esa versión, abre la dirección otra vez (una sola vez) para cargar la nueva.
     - En inglés, los avisos del carrito nombran el producto en inglés; el mensaje de WhatsApp sigue en español (4.7).
 80. **Direcciones con nombre (antes de publicar):** `/product/<nombre-con-variante>-<producto_id>`, según 4.2. Las direcciones de antes (`/product/38`) siguen funcionando y se corrigen solas. Con los datos del 28 dic 2026, los 672 productos activos generan 672 direcciones distintas que vuelven a abrir su mismo producto; las dos de prueba ocultas ("Producto Prueba", "producto prueba 2") muestran no encontrado, como antes.
+81. **Direcciones de categoría (antes de publicar):** `/catalog/desechables` y las otras cinco, según 4.2, con `/catalog?categoryId=` corregida sola. Una categoría inexistente pasa a "no encontrada". El presupuesto del finder y la batería en `?battery=` dejan de mostrar números internos.
