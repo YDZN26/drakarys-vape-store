@@ -9,6 +9,7 @@ export type MetaPage =
   | 'promotions'
   | 'finder'
   | 'catalog'
+  | 'catalogCategory'
   | 'product'
   | 'lifePod'
   | 'cart'

@@ -14,7 +14,7 @@ import { Promotion } from '../core/pricing/promotion.model';
 import { LanguageService } from '../core/services/language.service';
 import { StoreHoursService } from '../core/store-hours/store-hours.service';
 import { HomePage } from './home.page';
-import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
+import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
 
 @Component({ selector: 'app-stub', template: 'stub' })
 class StubComponent {}
@@ -58,6 +58,7 @@ describe('HomePage', () => {
             promotionsFailed,
             products: signal(catalog.products),
             productPath: fakeProductPath(() => catalog.products),
+            productSegment: fakeProductSegment(() => catalog.products),
             models: computed(() => catalog.models),
             catalogPricing: () => catalog.pricing,
             priceItems: catalog.priceItems,
@@ -101,6 +102,9 @@ describe('HomePage', () => {
     setUp();
     await open();
     expect(texts('.home-category__name')).toEqual(['Desechables', 'Cartuchos y baterías', 'Recargables', 'Esencias']);
+    expect(Array.from(el().querySelectorAll('.home-category')).map(a => a.getAttribute('href'))).toEqual([
+      '/catalog/desechables', '/catalog/cartuchos-y-baterias', '/catalog/recargables', '/catalog/esencias',
+    ]);
     const photos = Array.from(el().querySelectorAll('.home-category__photo img')).map(i => i.getAttribute('src'));
     expect(new Set(photos).size).toBe(photos.length);
     const cover = Array.from(el().querySelectorAll('.home-cover__photos img')).map(i => i.getAttribute('src'));
@@ -123,7 +127,7 @@ describe('HomePage', () => {
     // one is listed by promotionList (tested there).
     expect(el().querySelectorAll('app-kit-offer-card').length).toBe(3);
     const first = el().querySelector('app-kit-offer-card a') as HTMLAnchorElement;
-    expect(first.getAttribute('href')).toMatch(/^\/product\/[a-z0-9-]+-\d+\?battery=\d+$/);
+    expect(first.getAttribute('href')).toMatch(/^\/product\/[a-z0-9-]+-\d+\?battery=[a-z0-9-]+-\d+$/);
   });
 
   it('durations link to the disposables of that range', async () => {
@@ -131,7 +135,7 @@ describe('HomePage', () => {
     await open();
     const links = Array.from(el().querySelectorAll('.home-duration')).map(a => a.getAttribute('href'));
     expect(links.length).toBeGreaterThan(0);
-    links.forEach(href => expect(href).toMatch(/^\/catalog\?categoryId=2&puffs=/));
+    links.forEach(href => expect(href).toMatch(/^\/catalog\/desechables\?puffs=/));
   });
 
   it('brands link to the catalog filtered by brand', async () => {

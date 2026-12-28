@@ -24,6 +24,7 @@ import { formatBs } from '../shared/ui/price/format-bs';
 import { DISPOSABLE_CATEGORY_ID } from '../finder/finder-view';
 import { COVER_LABEL, brandCards, categoryCards, durationCards, featuredModels, homeCover, sealedKit } from './home-view';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
+import { CategoryLinkPipe } from '../core/pipes/category-link.pipe';
 
 /** Photos of the cover: up to 5 different flavors of the cover model. */
 const COVER_PHOTOS = 5;
@@ -34,7 +35,7 @@ const COVER_PHOTOS = 5;
  */
 @Component({
   selector: 'app-home',
-  imports: [ProductLinkPipe,
+  imports: [ProductLinkPipe, CategoryLinkPipe,
     IonicModule,
     RouterLink,
     TranslatePipe,

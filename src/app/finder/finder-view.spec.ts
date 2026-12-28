@@ -66,7 +66,10 @@ describe('finder (spec 09, 9.68)', () => {
   });
 
   it('the address keeps the answers; anything else is ignored', () => {
-    expect(parseFinder('cartridge', '1')).toEqual({ use: 'cartridge', budget: 1 });
+    expect(parseFinder('cartridge', 'de-150-a-300')).toEqual({ use: 'cartridge', budget: 1 });
+    expect(parseFinder('cartridge', 'hasta-150')).toEqual({ use: 'cartridge', budget: 0 });
+    expect(parseFinder('cartridge', 'mas-de-300')).toEqual({ use: 'cartridge', budget: 2 });
+    expect(parseFinder('cartridge', '1')).toEqual({ use: 'cartridge', budget: 1 }); // the old number
     expect(parseFinder('plane', '7')).toEqual({ use: null, budget: null });
     expect(parseFinder(null, null)).toEqual({ use: null, budget: null });
   });

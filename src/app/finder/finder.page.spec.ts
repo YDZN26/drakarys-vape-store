@@ -13,7 +13,7 @@ import { NOW, PRODUCTS, PROMOTIONS, catalogOf, product } from '../core/catalog-d
 import { Promotion } from '../core/pricing/promotion.model';
 import { StoreHoursService } from '../core/store-hours/store-hours.service';
 import { FinderPage } from './finder.page';
-import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
+import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
 
 @Component({ selector: 'app-stub', template: 'stub' })
 class StubComponent {}
@@ -41,6 +41,7 @@ describe('FinderPage', () => {
             promotionsFailed: signal(false),
             products: signal(catalog.products),
             productPath: fakeProductPath(() => catalog.products),
+            productSegment: fakeProductSegment(() => catalog.products),
             models: computed(() => catalog.models),
             catalogPricing: () => catalog.pricing,
             priceItems: catalog.priceItems,
@@ -66,10 +67,10 @@ describe('FinderPage', () => {
   });
 
   it('"Cambiar solo el cartucho" up to 300: kits with their battery and the complete kits at their own price', async () => {
-    await open('/finder?use=cartridge&budget=1');
+    await open('/finder?use=cartridge&budget=de-150-a-300');
     const hrefs = links();
-    expect(hrefs).toContain('/product/cartucho-life-pod-eco-pro-8000-puffs-monster-drink-56?battery=35'); // Eco Pro + Eco I battery, kit 265
-    expect(hrefs).toContain('/product/cartucho-waka-creator-15000-puffs-fresa-25?battery=31'); // Waka Creator kit 285
+    expect(hrefs).toContain('/product/cartucho-life-pod-eco-pro-8000-puffs-monster-drink-56?battery=bateria-life-pod-eco-i-35'); // Eco Pro + Eco I battery, kit 265
+    expect(hrefs).toContain('/product/cartucho-waka-creator-15000-puffs-fresa-25?battery=bateria-waka-creator-plomo-31'); // Waka Creator kit 285
     expect(hrefs).toContain('/product/waka-creator-pro-kit-15000-puffs-sandia-576'); // Waka Creator Pro Kit, complete
     expect(hrefs).toContain('/product/maxbar-jupiter-by-vapengin-20000-puffs-grape-ice-sakura-grape-ice-147'); // Maxbar Jupiter 20000 with Promo Navideña (199)
     expect(hrefs).not.toContain('/product/kit-life-pod-eco-iii-blueberry-bubblegum-617'); // Kit Eco III is 405: next range
@@ -89,12 +90,12 @@ describe('FinderPage', () => {
   });
 
   it('choosing changes the address without a new history entry', async () => {
-    await open('/finder?use=cartridge&budget=1');
+    await open('/finder?use=cartridge&budget=de-150-a-300');
     const radio = el().querySelectorAll('input[name=finder-budget]')[2] as HTMLInputElement;
     radio.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
-    expect(TestBed.inject(Location).path()).toBe('/finder?use=cartridge&budget=2');
+    expect(TestBed.inject(Location).path()).toBe('/finder?use=cartridge&budget=mas-de-300');
     expect(links()).toContain('/product/kit-life-pod-eco-iii-blueberry-bubblegum-617');
   });
 
@@ -115,7 +116,7 @@ describe('FinderPage', () => {
       ],
     };
     await open('/finder?use=cartridge&budget=0', [...PRODUCTS, product(900, 'Batería Relx Infinity', 100), product(901, 'Cartucho Relx Pod (Mango)', 50)], [...PROMOTIONS, relx]);
-    expect(links()).toEqual(['/product/cartucho-relx-pod-mango-901?battery=900']);
+    expect(links()).toEqual(['/product/cartucho-relx-pod-mango-901?battery=bateria-relx-infinity-900']);
     expect(el().querySelector('.finder__option .price__now')?.textContent).toContain('120');
   });
 

@@ -20,7 +20,7 @@ import { PriceComponent } from '../shared/ui/price/price.component';
 import { NotFoundContentComponent } from '../not-found/not-found-content.component';
 import { ProductPage } from './product.page';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
-import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
+import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
 
 const p = (id: number, name: string, price: number, stock = 5, categoryId = 23): Product => ({
   id, name, price, stock, isActive: true, categoryId, description: null, imageUrl: null, images: [],
@@ -116,6 +116,7 @@ describe('ProductPage', () => {
             promotionsFailed,
             products: signal(CATALOG),
             productPath: fakeProductPath(() => CATALOG),
+            productSegment: fakeProductSegment(() => CATALOG),
             catalogPricing: pricing,
             models: computed(() => buildModelViews(groupByModel(CATALOG), pricing(), CATALOG)),
             priceItems: (items: readonly CartItemInput[]) => priceCart(items, promotionsFailed() ? [] : [KIT, NAVIDAD]),
@@ -289,6 +290,13 @@ describe('ProductPage', () => {
       render(38, 'battery=36', { battery: '36' });
       expect(location.replaceState).toHaveBeenCalledOnceWith(ECO_II_38, 'battery=36');
       expect(location.path()).toBe(ECO_II_38 + '?battery=36');
+    });
+
+    it('?battery= with the name and number of the battery marks it (only the number counts)', () => {
+      render('cartucho-life-pod-eco-ii-10000-puffs-watermelon-ice-38', 'battery=bateria-life-pod-eco-ii-36', { battery: 'bateria-life-pod-eco-ii-36' });
+      expect(fixture.componentInstance.choice()).toBe('battery');
+      expect(fixture.componentInstance.battery()?.id).toBe(36);
+      expect(location.replaceState).not.toHaveBeenCalled();
     });
 
     for (const segment of ['cartucho-life-pod-eco-ii', 'cartucho-38x', 'cartucho-0', '9999', 'cartucho-life-pod-eco-ii-10000-puffs-9999']) {

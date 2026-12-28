@@ -1,4 +1,5 @@
-import { SLUG_MAX_LENGTH, canonicalProductUrl, productIdFromAddress, productPath, productSlug } from './product-address';
+import { SLUG_MAX_LENGTH, addressSlug as productSlug } from './address-slug';
+import { canonicalProductUrl, productIdFromAddress, productPath } from './product-address';
 
 describe('product addresses (spec 09, 4.2)', () => {
   describe('productPath', () => {

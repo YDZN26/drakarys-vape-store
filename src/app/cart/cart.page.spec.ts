@@ -16,7 +16,7 @@ import { Promotion } from '../core/pricing/promotion.model';
 import { LanguageService, SupportedLang } from '../core/services/language.service';
 import { CartPage } from './cart.page';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
-import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
+import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
 
 const product = (id: number, name: string, price: number, stock = 5): Product => ({
   id, name, price, stock, isActive: true, categoryId: 23, description: null, imageUrl: null, images: [],
@@ -127,6 +127,7 @@ describe('CartPage (spec 09, phase 5)', () => {
             status,
             products,
             productPath: fakeProductPath(products),
+            productSegment: fakeProductSegment(products),
             promotionsFailed,
             readAt,
             catalogPricing,

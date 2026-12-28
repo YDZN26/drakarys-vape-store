@@ -585,6 +585,10 @@
       "title": "Catalog | Drakarys Vape Store",
       "description": "Disposables, cartridges and batteries, refillables, e-liquids, spare parts and smoke shop, with prices in bolivianos. Order by WhatsApp."
     },
+    "catalogCategory": {
+      "title": "{{category}} | Drakarys Vape Store",
+      "description": "{{category}} at Drakarys Vape Store, Sucre, with prices in bolivianos. Order by WhatsApp."
+    },
     "product": {
       "title": "{{name}} | Drakarys Vape Store",
       "description": "{{name}}: {{price}} at Drakarys Vape Store, Sucre. Original product, 24-hour warranty and orders by WhatsApp."

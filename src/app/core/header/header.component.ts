@@ -9,6 +9,8 @@ import { CategoryService } from '../../catalog/services/category.service';
 import { CartService } from '../cart/cart.service';
 import { whatsappDisplay, whatsappUrl } from '../constants/store-info';
 import { LanguageToggleComponent } from '../language-toggle/language-toggle.component';
+import { catalogCategoryIdOf } from '../catalog-data/catalog-url';
+import { CategoryLinkPipe } from '../pipes/category-link.pipe';
 import { CategoryNamePipe } from '../pipes/category-name.pipe';
 import { SearchPanelService } from '../search-panel/search-panel.service';
 
@@ -19,7 +21,7 @@ import { SearchPanelService } from '../search-panel/search-panel.service';
  */
 @Component({
   selector: 'app-header',
-  imports: [IonicModule, RouterLink, TranslatePipe, LanguageToggleComponent, CategoryNamePipe],
+  imports: [IonicModule, RouterLink, TranslatePipe, LanguageToggleComponent, CategoryNamePipe, CategoryLinkPipe],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,9 +53,7 @@ export class HeaderComponent {
   /** Category shown in the catalog right now, to mark it in the menu. */
   readonly activeCategoryId = computed(() => {
     const tree = this.router.parseUrl(this.url());
-    const path = tree.root.children['primary']?.segments.map(s => s.path).join('/');
-    const id = Number(tree.queryParams['categoryId']);
-    return path === 'catalog' && Number.isFinite(id) ? id : null;
+    return tree.queryParams['search'] ? null : catalogCategoryIdOf(tree);
   });
 
   openSearch(event: Event): void {

@@ -13,7 +13,7 @@ import { NOW, PRODUCTS, PROMOTIONS, catalogOf, product } from '../core/catalog-d
 import { Promotion } from '../core/pricing/promotion.model';
 import { StoreHoursService } from '../core/store-hours/store-hours.service';
 import { PromotionsPage } from './promotions.page';
-import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
+import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
 
 @Component({ selector: 'app-stub', template: 'stub' })
 class StubComponent {}
@@ -53,6 +53,7 @@ describe('PromotionsPage', () => {
             promotionsFailed,
             products: signal(catalog.products),
             productPath: fakeProductPath(() => catalog.products),
+            productSegment: fakeProductSegment(() => catalog.products),
             models: computed(() => catalog.models),
             catalogPricing: () => catalog.pricing,
             priceItems: catalog.priceItems,
@@ -81,7 +82,7 @@ describe('PromotionsPage', () => {
     await open([...PRODUCTS, ...RELX_PRODUCTS], [...PROMOTIONS, RELX]);
     expect(texts('.kit-offer__name')).toContain('Kit Relx inventado');
     const card = Array.from(el().querySelectorAll('app-kit-offer-card')).find(c => c.textContent?.includes('Kit Relx inventado'))!;
-    expect(card.querySelector('a')?.getAttribute('href')).toBe('/product/cartucho-relx-pod-1500-puffs-mango-901?battery=900');
+    expect(card.querySelector('a')?.getAttribute('href')).toBe('/product/cartucho-relx-pod-1500-puffs-mango-901?battery=bateria-relx-infinity-900');
     expect(card.querySelector('.price__now')?.textContent).toContain('200');
     expect(card.querySelector('.price__was')?.textContent).toContain('240');
   });

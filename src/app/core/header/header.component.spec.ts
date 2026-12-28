@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
 import { Router, provideRouter } from '@angular/router';
+import { CATALOG_CHILDREN } from '../../catalog/catalog.routes';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of } from 'rxjs';
@@ -40,7 +41,7 @@ describe('HeaderComponent', () => {
     await TestBed.configureTestingModule({
       imports: [HeaderComponent, IonicModule.forRoot(), TranslateModule.forRoot()],
       providers: [
-        provideRouter([{ path: 'catalog', component: CatalogStubComponent }]),
+        provideRouter([{ path: 'catalog', component: CatalogStubComponent, children: CATALOG_CHILDREN }]),
         { provide: CategoryService, useValue: { getCategories: () => of(CATEGORIES) } },
         { provide: CartService, useValue: { totalItemCount$: count$.asObservable() } },
         {
@@ -77,15 +78,23 @@ describe('HeaderComponent', () => {
 
   it('links each category to the catalog filtered by it, and the sections to their pages', () => {
     const hrefs = Array.from(el().querySelectorAll('.dk-header__nav a')).map(a => a.getAttribute('href'));
-    expect(hrefs[0]).toBe('/catalog?categoryId=2');
+    expect(hrefs.slice(0, 6)).toEqual([
+      '/catalog/desechables', '/catalog/cartuchos-y-baterias', '/catalog/esencias', '/catalog/repuestos', '/catalog/recargables', '/catalog/tabaqueria',
+    ]);
     expect(hrefs.slice(-3)).toEqual(['/promotions', '/guides', '/store']);
   });
 
   it('marks the category being shown in the catalog', async () => {
-    await TestBed.inject(Router).navigateByUrl('/catalog?categoryId=23');
+    const current = () => el().querySelectorAll('.dk-header__nav a[aria-current="page"]');
+    await TestBed.inject(Router).navigateByUrl('/catalog/cartuchos-y-baterias?brand=waka');
     fixture.detectChanges();
-    const current = el().querySelector('.dk-header__nav a[aria-current="page"]');
-    expect(current?.textContent?.trim()).toBe('Cartuchos y baterías');
+    expect(Array.from(current()).map(a => a.textContent?.trim())).toEqual(['Cartuchos y baterías']);
+    await TestBed.inject(Router).navigateByUrl('/catalog?categoryId=5'); // old address
+    fixture.detectChanges();
+    expect(Array.from(current()).map(a => a.textContent?.trim())).toEqual(['Esencias']);
+    await TestBed.inject(Router).navigateByUrl('/catalog?search=uva');
+    fixture.detectChanges();
+    expect(current().length).toBe(0);
   });
 
   it('opens the search panel from both search buttons, passing the button for focus return', () => {

@@ -6,9 +6,9 @@
 
     <!-- Phone: categories in a strip (CatalogoMovil). The computer has them in the header. -->
     <nav class="catalog-strip" [attr.aria-label]="'header.categoriesNav' | translate">
-      <a routerLink="/catalog" [attr.aria-current]="!category() && !search() ? 'page' : null">{{ 'catalog.allShort' | translate }}</a>
+      <a routerLink="/catalog" [attr.aria-current]="!query().categoryId && !search() ? 'page' : null">{{ 'catalog.allShort' | translate }}</a>
       @for (c of categories(); track c.id) {
-        <a routerLink="/catalog" [queryParams]="{ categoryId: c.id }" [attr.aria-current]="category()?.id === c.id ? 'page' : null">{{ c.name | categoryName: c.id }}</a>
+        <a [routerLink]="c | categoryLink" [attr.aria-current]="query().categoryId === c.id && !search() ? 'page' : null">{{ c.name | categoryName: c.id }}</a>
       }
       <a routerLink="/promotions" class="catalog-strip__promo">{{ 'header.promotions' | translate }}</a>
     </nav>
@@ -20,7 +20,12 @@
       </div>
     }
 
-    @if (search()) {
+    @if (categoryMissing()) {
+      <!-- Same page as an unknown address (phase 7). -->
+      <main class="catalog catalog--missing">
+        <app-not-found-content></app-not-found-content>
+      </main>
+    } @else if (search()) {
       <main class="catalog catalog--results">
         @switch (store.status()) {
           @case ('error') {
@@ -39,8 +44,8 @@
         <aside class="catalog__side" [attr.aria-label]="'catalog.filters.label' | translate">
           <div class="catalog__heading">
             <h1 class="dk-title catalog__title">
-              @if (category(); as c) {
-                {{ c.name | categoryName: c.id }}
+              @if (query().categoryId; as id) {
+                {{ category()?.name ?? '' | categoryName: id }}
               } @else {
                 {{ 'catalog.allTitle' | translate }}
               }

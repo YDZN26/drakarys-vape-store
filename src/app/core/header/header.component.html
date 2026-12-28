@@ -53,8 +53,7 @@
     <div class="dk-header__nav-inner">
       @for (category of categories(); track category.id) {
         <a
-          routerLink="/catalog"
-          [queryParams]="{ categoryId: category.id }"
+          [routerLink]="category | categoryLink"
           [attr.aria-current]="activeCategoryId() === category.id ? 'page' : null"
         >{{ category.name | categoryName: category.id }}</a>
       }

@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
+import { CATALOG_CHILDREN } from './catalog/catalog.routes';
 import { AGE_GATE_OVERLAY, ageGuard } from './core/age-gate/age.guard';
 
 /** Every page sits under one parent so the age check covers all of them. */
@@ -13,6 +14,7 @@ export const pageRoutes: Routes = [
   {
     path: 'catalog',
     loadComponent: () => import('./catalog/catalog.page').then(m => m.CatalogPage),
+    children: CATALOG_CHILDREN,
   },
   {
     path: 'cart',

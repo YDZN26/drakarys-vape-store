@@ -10,7 +10,7 @@ import { LanguageService, SupportedLang } from '../services/language.service';
 import { Product } from '../models/product.model';
 import { SearchPanelComponent, cleanForWhatsApp } from './search-panel.component';
 import { SearchPanelService } from './search-panel.service';
-import { fakeProductPath } from '../catalog-data/testing/fake-product-path';
+import { fakeProductPath, fakeProductSegment } from '../catalog-data/testing/fake-product-path';
 
 function product(id: number, name: string, price = 185, stock = 5): Product {
   return {
@@ -35,7 +35,7 @@ describe('SearchPanelComponent', () => {
   const lang = signal<SupportedLang>('es');
   const status = signal<CatalogStatus>('ready');
   const products = signal<Product[]>(CATALOG);
-  let store: { status: typeof status; models: ReturnType<typeof computed>; productPath: (id: number) => string; ensureFresh: jasmine.Spy; retry: jasmine.Spy };
+  let store: { status: typeof status; models: ReturnType<typeof computed>; productPath: (id: number) => string; productSegment: (id: number) => string; ensureFresh: jasmine.Spy; retry: jasmine.Spy };
   let desktop: boolean;
 
   const el = (): HTMLElement => fixture.nativeElement;
@@ -62,6 +62,7 @@ describe('SearchPanelComponent', () => {
       status,
       models: computed(() => buildModelViews(groupByModel(products()), { prices: null, kits: [] }, products())),
       productPath: fakeProductPath(products),
+      productSegment: fakeProductSegment(products),
       ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
       retry: jasmine.createSpy('retry').and.resolveTo(),
     };

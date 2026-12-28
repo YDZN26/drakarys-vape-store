@@ -585,6 +585,10 @@
       "title": "Catálogo | Drakarys Vape Store",
       "description": "Desechables, cartuchos y baterías, recargables, esencias, repuestos y tabaquería, con precios en bolivianos. Pides por WhatsApp."
     },
+    "catalogCategory": {
+      "title": "{{category}} | Drakarys Vape Store",
+      "description": "{{category}} en Drakarys Vape Store, Sucre, con precios en bolivianos. Pides por WhatsApp."
+    },
     "product": {
       "title": "{{name}} | Drakarys Vape Store",
       "description": "{{name}}: {{price}} en Drakarys Vape Store, Sucre. Producto original, garantía de 24 horas y pedido por WhatsApp."

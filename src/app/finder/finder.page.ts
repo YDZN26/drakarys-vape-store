@@ -14,19 +14,19 @@ import { PageMetaService } from '../core/services/page-meta.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { PriceComponent } from '../shared/ui/price/price.component';
-import { BUDGETS, BUDGET_LIMITS, Budget, FINDER_USES, FinderOption, FinderUse, finderOptions, finderResult, parseFinder } from './finder-view';
-import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
+import { BUDGETS, BUDGET_LIMITS, BUDGET_SLUGS, Budget, FINDER_USES, FinderOption, FinderUse, finderOptions, finderResult, parseFinder } from './finder-view';
+import { ProductLinkPipe, ProductRefPipe } from '../core/pipes/product-link.pipe';
 
 /** Options shown before "Ver más opciones". */
 export const FINDER_FIRST = 6;
 
 /**
  * /finder (spec 09, 9.67; mockups GuiaWeb / GuiaMovil): two questions, the options of the
- * store change as you choose. The choice lives in the address: /finder?use=cartridge&budget=1.
+ * store change as you choose. The choice lives in the address: /finder?use=cartridge&budget=de-150-a-300.
  */
 @Component({
   selector: 'app-finder',
-  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PriceComponent, ProductNamePipe],
+  imports: [ProductLinkPipe, ProductRefPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PriceComponent, ProductNamePipe],
   templateUrl: './finder.page.html',
   styleUrls: ['./finder.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,7 +89,7 @@ export class FinderPage implements ViewWillEnter {
     const budget = change.budget ?? current.budget;
     this.showAll.set(false);
     void this.router.navigate([], {
-      queryParams: { use, budget },
+      queryParams: { use, budget: budget === null ? null : BUDGET_SLUGS[budget] },
       replaceUrl: true,
     });
   }

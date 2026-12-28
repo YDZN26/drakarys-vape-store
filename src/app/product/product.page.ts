@@ -53,11 +53,6 @@ type AddChoice = 'alone' | 'battery' | 'sealedKit';
  * ProductoColorWeb and ProductoColorMovil). /product/<name>-<id> opens that variant
  * (spec 09, 4.2): only the number counts, and the address is corrected to the name.
  */
-/** A positive whole number from the address, or null. */
-function positiveId(value: string | null): number | null {
-  return value && /^\d{1,9}$/.test(value) && Number(value) > 0 ? Number(value) : null;
-}
-
 @Component({
   selector: 'app-product',
   imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent, NotFoundContentComponent],
@@ -128,8 +123,11 @@ export class ProductPage implements ViewWillEnter {
   readonly quantity = signal(1);
   readonly choice = signal<AddChoice>('alone');
   readonly chosenBatteryId = signal<number | null>(null);
-  /** "Elegir sabor" from /promotions: `?battery=` marks that battery (spec 09, 9.67). */
-  private readonly preferredBatteryId = positiveId(this.route.snapshot.queryParamMap?.get('battery') ?? null);
+  /**
+   * "Elegir sabor" from /promotions: `?battery=` marks that battery (spec 09, 9.67). With its
+   * name and number like an address (4.2); only the number counts, "36" also works.
+   */
+  private readonly preferredBatteryId = productIdFromAddress(this.route.snapshot.queryParamMap?.get('battery') ?? null);
   private preferredApplied = false;
   readonly limitReached = signal(false);
 

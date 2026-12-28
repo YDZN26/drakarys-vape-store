@@ -1,8 +1,15 @@
 import { NO_FILTERS } from './catalog-filters';
-import { brandSlug, catalogQueryParams, emptyQuery, parseCatalogQuery } from './catalog-url';
+import { UrlTree, DefaultUrlSerializer } from '@angular/router';
+import { brandSlug, catalogAddressOf, catalogCategoryIdOf, catalogQueryParams, emptyQuery, parseCatalogQuery } from './catalog-url';
+
+const tree = (url: string): UrlTree => new DefaultUrlSerializer().parse(url);
 
 describe('catalog address', () => {
-  it('the current addresses keep working', () => {
+  it('the category comes from the path (4.2); the old ?categoryId= is still read', () => {
+    expect(parseCatalogQuery({}, 'desechables')).toEqual(emptyQuery(2));
+    expect(parseCatalogQuery({}, 'accesorios-24')).toEqual(emptyQuery(24));
+    expect(parseCatalogQuery({ categoryId: '5' }, 'desechables').categoryId).toBe(2); // the path wins
+    expect(parseCatalogQuery({}, 'no-existe')).toEqual({ ...emptyQuery(), categoryAsked: true });
     expect(parseCatalogQuery({ categoryId: '2' })).toEqual({ ...emptyQuery(2) });
     expect(parseCatalogQuery({ search: '  uva ' }).search).toBe('uva');
     expect(parseCatalogQuery({})).toEqual(emptyQuery());
@@ -10,7 +17,6 @@ describe('catalog address', () => {
 
   it('reads and writes every filter and the sort', () => {
     const params = {
-      categoryId: '2',
       puffs: '6000-12000,30000-plus',
       brand: 'waka,life-pod,mr-freeze',
       flavor: 'ice,fruity',
@@ -19,7 +25,8 @@ describe('catalog address', () => {
       soldout: '1',
       sort: 'price-asc',
     };
-    const query = parseCatalogQuery(params);
+    const query = parseCatalogQuery(params, 'desechables');
+    expect(query.categoryId).toBe(2);
     expect(query.filters).toEqual({
       durations: ['6000-12000', '30000-plus'],
       brands: ['Waka', 'Life Pod', 'Mr. Freeze'],
@@ -30,7 +37,7 @@ describe('catalog address', () => {
     });
     expect(query.sort).toBe('price-asc');
     expect(catalogQueryParams(query)).toEqual({ ...params, search: null });
-    expect(parseCatalogQuery(catalogQueryParams(query) as Record<string, string>)).toEqual(query);
+    expect(parseCatalogQuery(catalogQueryParams(query) as Record<string, string>, 'desechables')).toEqual(query);
   });
 
   it('badly written values are ignored, never an error (9.48)', () => {
@@ -44,6 +51,7 @@ describe('catalog address', () => {
       sort: 'random',
     });
     expect(query.categoryId).toBeNull();
+    expect(query.categoryAsked).toBeTrue(); // the page shows "not found"
     expect(query.filters).toEqual({ ...NO_FILTERS, durations: ['6000-12000'], brands: ['Waka'] });
     expect(query.sort).toBe('recommended');
     expect(parseCatalogQuery({ max: '1e9' }).filters.maxPrice).toBeNull();
@@ -52,8 +60,19 @@ describe('catalog address', () => {
 
   it('defaults are left out of the address', () => {
     expect(catalogQueryParams(emptyQuery(5))).toEqual({
-      categoryId: '5', search: null, puffs: null, brand: null, flavor: null, max: null, promo: null, soldout: null, sort: null,
+      search: null, puffs: null, brand: null, flavor: null, max: null, promo: null, soldout: null, sort: null,
     });
+  });
+
+  it('the catalog part of an address, and its category for the menu', () => {
+    expect(catalogAddressOf(tree('/catalog/desechables?brand=waka'))).toEqual({ segment: 'desechables', params: { brand: 'waka' } });
+    expect(catalogAddressOf(tree('/catalog?categoryId=2'))).toEqual({ segment: null, params: { categoryId: '2' } });
+    expect(catalogAddressOf(tree('/product/x-38'))).toBeNull();
+    expect(catalogAddressOf(tree('/catalog/a/b'))).toBeNull();
+    expect(catalogCategoryIdOf(tree('/catalog/esencias'))).toBe(5);
+    expect(catalogCategoryIdOf(tree('/catalog?categoryId=23'))).toBe(23);
+    expect(catalogCategoryIdOf(tree('/catalog'))).toBeNull();
+    expect(catalogCategoryIdOf(tree('/promotions'))).toBeNull();
   });
 
   it('brand slugs', () => {

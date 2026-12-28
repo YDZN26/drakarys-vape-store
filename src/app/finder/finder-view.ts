@@ -113,9 +113,16 @@ export function finderResult(all: readonly FinderOption[], budget: Budget | null
   };
 }
 
-/** `/finder?use=cartridge&budget=1`: anything else is ignored. */
+/** The budget in the address, by name and not by its internal number (spec 09, 4.2). */
+export const BUDGET_SLUGS: Record<Budget, string> = { 0: 'hasta-150', 1: 'de-150-a-300', 2: 'mas-de-300' };
+
+/**
+ * `/finder?use=cartridge&budget=de-150-a-300`: anything else is ignored. The numbers of
+ * before (`budget=1`) are still read.
+ */
 export function parseFinder(use: string | null, budget: string | null): { use: FinderUse | null; budget: Budget | null } {
   const u = FINDER_USES.find(x => x === use) ?? null;
-  const b = budget !== null && /^[012]$/.test(budget) ? (Number(budget) as Budget) : null;
+  const named = BUDGETS.find(b => BUDGET_SLUGS[b] === budget);
+  const b = named ?? (budget !== null && /^[012]$/.test(budget) ? (Number(budget) as Budget) : null);
   return { use: u, budget: b };
 }

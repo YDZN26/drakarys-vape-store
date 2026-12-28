@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { CATALOG_CHILDREN } from '../../catalog/catalog.routes';
 import { Router, provideRouter } from '@angular/router';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
@@ -20,7 +21,7 @@ describe('BottomNavComponent', () => {
       providers: [
         provideRouter([
           { path: 'home', component: PageStubComponent },
-          { path: 'catalog', component: PageStubComponent },
+          { path: 'catalog', component: PageStubComponent, children: CATALOG_CHILDREN },
         ]),
         { provide: CartService, useValue: { totalItemCount$: count$.asObservable() } },
       ],
@@ -36,7 +37,7 @@ describe('BottomNavComponent', () => {
 
   it('marks the current section and shows the cart count', async () => {
     const fixture = TestBed.createComponent(BottomNavComponent);
-    await TestBed.inject(Router).navigateByUrl('/catalog?categoryId=2');
+    await TestBed.inject(Router).navigateByUrl('/catalog/desechables');
     count$.next(2);
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;

@@ -16,3 +16,16 @@ export class ProductLinkPipe implements PipeTransform {
     return typeof product === 'number' ? this.store.productPath(product) : productPath(product.id, product.name);
   }
 }
+
+/**
+ * A product in a parameter, with its name and number like its address:
+ * `{ battery: (id | productRef) }` → `?battery=bateria-life-pod-eco-ii-36` (spec 09, 4.2).
+ */
+@Pipe({ name: 'productRef', standalone: true, pure: false })
+export class ProductRefPipe implements PipeTransform {
+  private readonly store = inject(CatalogStore);
+
+  transform(id: number): string {
+    return this.store.productSegment(id);
+  }
+}

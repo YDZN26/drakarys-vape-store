@@ -1,10 +1,10 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { IonContent, IonicModule, ViewWillEnter } from '@ionic/angular';
 import { TranslatePipe } from '@ngx-translate/core';
-import { map } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 import { BottomNavComponent } from '../core/bottom-nav/bottom-nav.component';
 import { CatalogStore } from '../core/catalog-data/catalog-store.service';
 import {
@@ -20,7 +20,11 @@ import {
 } from '../core/catalog-data/catalog-filters';
 import { searchCatalog } from '../core/catalog-data/catalog-search';
 import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
-import { CatalogQuery, catalogQueryParams, emptyQuery, parseCatalogQuery } from '../core/catalog-data/catalog-url';
+import { CatalogAddress, CatalogQuery, catalogAddressOf, catalogQueryParams, emptyQuery, parseCatalogQuery } from '../core/catalog-data/catalog-url';
+import { CATEGORY_SLUGS, canonicalCategoryUrl, categoryPath } from '../core/catalog-data/category-address';
+import { SITE_ORIGIN } from '../core/catalog-data/product-address';
+import { CategoryLinkPipe } from '../core/pipes/category-link.pipe';
+import { NotFoundContentComponent } from '../not-found/not-found-content.component';
 import { StoreClosedNoticeComponent } from '../core/store-hours/store-closed-notice.component';
 import { FlavorType } from '../core/config/product-attributes';
 import { HeaderComponent } from '../core/header/header.component';
@@ -44,15 +48,10 @@ interface Chip {
   remove: Partial<CatalogFilters>;
 }
 
-function toParams(map: ParamMap): Record<string, string> {
-  const params: Record<string, string> = {};
-  map.keys.forEach(key => (params[key] = map.get(key) ?? ''));
-  return params;
-}
-
 /**
  * Catalog (spec 09, phase 3): one card per model, filters, sort and count, all in
- * the page address. /catalog?search= shows the search results.
+ * the page address. /catalog/<category> (4.2) shows a category, /catalog?search= the
+ * search results. One page for all of them: the category comes from the address.
  */
 @Component({
   selector: 'app-catalog',
@@ -69,13 +68,14 @@ function toParams(map: ParamMap): Record<string, string> {
     CatalogFiltersComponent,
     SearchResultsComponent,
     StoreClosedNoticeComponent,
+    CategoryLinkPipe,
+    NotFoundContentComponent,
   ],
   templateUrl: './catalog.page.html',
   styleUrls: ['./catalog.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogPage implements ViewWillEnter {
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   readonly store = inject(CatalogStore);
@@ -85,12 +85,22 @@ export class CatalogPage implements ViewWillEnter {
   private readonly filtersButton = viewChild<ElementRef<HTMLButtonElement>>('filtersButton');
   private readonly sheetTitle = viewChild<ElementRef<HTMLElement>>('sheetTitle');
 
-  private readonly params = toSignal(this.route.queryParamMap.pipe(map(toParams)), {
-    initialValue: toParams(this.route.snapshot.queryParamMap),
-  });
-  readonly categories = toSignal(inject(CategoryService).getCategories(), { initialValue: [] });
+  /**
+   * The catalog address (category and parameters). Read from the router, so it follows the
+   * address while this page is shown and keeps the last one while a product is on top.
+   */
+  private readonly address = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map(e => catalogAddressOf(this.router.parseUrl(e.urlAfterRedirects))),
+      filter((a): a is CatalogAddress => a !== null),
+    ),
+    { initialValue: this.initialAddress() },
+  );
+  private readonly categoryList = toSignal(inject(CategoryService).getCategories());
+  readonly categories = computed(() => this.categoryList() ?? []);
 
-  readonly query = computed<CatalogQuery>(() => parseCatalogQuery(this.params()));
+  readonly query = computed<CatalogQuery>(() => parseCatalogQuery(this.address().params, this.address().segment));
   /**
    * While the phone filter screen is open, changes go to a draft and reach the address
    * when it closes (X, "Ver N modelos", Escape or the back button), so the back button
@@ -98,8 +108,20 @@ export class CatalogPage implements ViewWillEnter {
    */
   private readonly sheetDraft = signal<CatalogFilters | null>(null);
   readonly filters = computed(() => this.sheetDraft() ?? this.query().filters);
-  /** A category id that does not exist shows the whole catalog (9.48). */
   readonly category = computed(() => this.categories().find(c => c.id === this.query().categoryId) ?? null);
+  /**
+   * A category that does not exist shows the page not found (4.2). The six with a fixed
+   * name exist before the list arrives; if the list could not be read, no other is refused.
+   */
+  readonly categoryMissing = computed(() => {
+    const query = this.query();
+    if (!query.categoryAsked || query.search) return false;
+    const id = query.categoryId;
+    if (id === null) return true;
+    if (CATEGORY_SLUGS.has(id)) return false;
+    const list = this.categoryList();
+    return !!list?.length && !list.some(c => c.id === id);
+  });
   /** From the address, so it shows before the categories arrive (nothing moves later). */
   readonly description = computed(() => {
     const id = this.query().categoryId;
@@ -108,8 +130,8 @@ export class CatalogPage implements ViewWillEnter {
   readonly keepDurationsPlace = computed(() => DURATION_CATEGORIES.includes(this.query().categoryId ?? 0));
 
   readonly scoped = computed(() => {
-    const id = this.category()?.id;
-    return this.store.models().filter(m => id === undefined || m.categoryId === id);
+    const id = this.query().categoryId;
+    return this.store.models().filter(m => !id || m.categoryId === id);
   });
   readonly facets = computed(() => buildFacets(this.scoped(), this.filters()));
   readonly shown = computed(() => sortModels(applyFilters(this.scoped(), this.filters()), this.query().sort));
@@ -128,7 +150,43 @@ export class CatalogPage implements ViewWillEnter {
   private readonly pageMeta = inject(PageMetaService);
 
   constructor() {
-    effect(() => this.pageMeta.set('catalog'));
+    // Title, description and canonical address of each category (4.2); the canonical has no filters.
+    effect(() => {
+      const query = this.query();
+      if (this.categoryMissing()) {
+        this.pageMeta.set('notFound', {}, { noindex: true });
+      } else if (query.search) {
+        this.pageMeta.set('catalog');
+      } else if (query.categoryId) {
+        const id = query.categoryId;
+        const name = this.category()?.name ?? '';
+        const shown = this.language.getCategoryDisplayName(id, name);
+        if (!shown) return; // a new category before the list arrives
+        this.pageMeta.set('catalogCategory', { category: shown }, { canonical: canonicalCategoryUrl(id, name) });
+      } else {
+        this.pageMeta.set('catalog', {}, { canonical: SITE_ORIGIN + '/catalog' });
+      }
+    });
+    // An old (?categoryId=) or misspelled category address becomes the category's own,
+    // without reloading or a new history entry, keeping the other parameters.
+    effect(() => {
+      const query = this.query();
+      const address = this.address();
+      const id = query.categoryId;
+      if (!id || query.search || this.categoryMissing()) return;
+      const fixed = CATEGORY_SLUGS.has(id);
+      const category = this.category();
+      if (!fixed && !category) return; // a new category: its name arrives with the list
+      const path = categoryPath(id, category?.name);
+      const current = '/catalog' + (address.segment !== null ? '/' + address.segment : '');
+      if (current === path && !('categoryId' in address.params)) return;
+      untracked(() => {
+        const here = catalogAddressOf(this.router.parseUrl(this.router.url));
+        if (!here || here.segment !== address.segment) return; // another page is shown
+        const { categoryId: _old, ...rest } = address.params;
+        void this.router.navigate([path], { queryParams: rest, replaceUrl: true });
+      });
+    });
     // A new category or search (header, strip, panel) starts at the top; coming back
     // from a product keeps the page as it was (Ionic keeps it in its stack).
     let last: string | null = null;
@@ -235,8 +293,16 @@ export class CatalogPage implements ViewWillEnter {
     return this.text.translateKey(`catalog.count.${this.filters().soldOut ? 'models' : 'available'}.${amount}`, { count });
   }
 
+  /** Filters and sort replace the address (no new history entry); the category stays in the path. */
   private navigate(query: CatalogQuery): void {
-    void this.router.navigate([], { relativeTo: this.route, queryParams: catalogQueryParams(query), replaceUrl: true });
+    const path = categoryPath(query.categoryId, this.category()?.name);
+    void this.router.navigate([path], { queryParams: catalogQueryParams(query), replaceUrl: true });
+  }
+
+  /** The address being opened when the page is created (the navigation has not ended yet). */
+  private initialAddress(): CatalogAddress {
+    const tree = this.router.getCurrentNavigation()?.finalUrl ?? this.router.parseUrl(this.router.url);
+    return catalogAddressOf(tree) ?? { segment: null, params: {} };
   }
 
   private buildChips(): Chip[] {
