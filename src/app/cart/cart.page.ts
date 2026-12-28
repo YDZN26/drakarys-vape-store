@@ -32,6 +32,7 @@ import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { StoreClosedNoticeComponent } from '../core/store-hours/store-closed-notice.component';
 import { FITTING_NOTICE } from '../product/content/compatibility';
 import { formatBs } from '../shared/ui/price/format-bs';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 const DISMISSED_KEY = 'drakarys_battery_dismissed';
 /** A second tap this soon after opening WhatsApp is ignored. */
@@ -61,7 +62,7 @@ function sessionStore(doc: Document): Storage | null {
  */
 @Component({
   selector: 'app-cart',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, StoreClosedNoticeComponent],
+  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, StoreClosedNoticeComponent],
   templateUrl: 'cart.page.html',
   styleUrls: ['cart.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

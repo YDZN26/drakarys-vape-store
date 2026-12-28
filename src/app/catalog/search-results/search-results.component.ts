@@ -8,13 +8,14 @@ import { whatsappUrl } from '../../core/constants/store-info';
 import { ProductNamePipe } from '../../core/pipes/product-name.pipe';
 import { cleanForWhatsApp } from '../../core/search-panel/search-panel.component';
 import { PriceComponent } from '../../shared/ui/price/price.component';
+import { ProductLinkPipe } from '../../core/pipes/product-link.pipe';
 
 /** Results shown at first and with every "Ver más modelos" (mockups ResultadosWeb / ResultadosMovil). */
 export const RESULTS_PAGE = 9;
 
 @Component({
   selector: 'app-search-results',
-  imports: [RouterLink, TranslatePipe, ProductNamePipe, PriceComponent],
+  imports: [ProductLinkPipe, RouterLink, TranslatePipe, ProductNamePipe, PriceComponent],
   templateUrl: './search-results.component.html',
   styleUrls: ['./search-results.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

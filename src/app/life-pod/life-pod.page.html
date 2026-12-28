@@ -14,7 +14,7 @@
         <div class="lp-hero__text">
           <h1 class="dk-title lp-hero__title">{{ 'lifePod.title' | translate }}</h1>
           @if (ecoII(); as eco) {
-            <a class="dk-btn dk-btn--kit" [routerLink]="['/product', eco.productId]">{{ 'lifePod.chooseEcoII' | translate }}</a>
+            <a class="dk-btn dk-btn--kit" [routerLink]="eco.productId | productLink">{{ 'lifePod.chooseEcoII' | translate }}</a>
           }
         </div>
         <div class="lp-pieces">
@@ -59,7 +59,7 @@
                           @if (model.photo) {
                             <img [src]="model.photo" alt="" loading="lazy" />
                           }
-                          <a [routerLink]="['/product', model.productId]">{{ c.label }}</a>
+                          <a [routerLink]="model.productId | productLink">{{ c.label }}</a>
                         } @else {
                           {{ c.label }}
                         }
@@ -120,7 +120,7 @@
               <section class="lp-kit">
                 <h2 class="dk-title lp-h2">Kit Life Pod Eco III</h2>
                 @if (kits().sealed; as sealed) {
-                  <a class="lp-kit__option" [routerLink]="['/product', sealed.model.productId]">
+                  <a class="lp-kit__option" [routerLink]="sealed.model.productId | productLink">
                     <span>
                       <b>{{ 'lifePod.withoutAdapter' | translate }}</b><br />
                       {{ 'lifePod.withoutAdapterText' | translate: { count: sealed.flavors } }}

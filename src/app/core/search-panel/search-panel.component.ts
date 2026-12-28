@@ -18,6 +18,7 @@ import { CatalogTextService } from '../catalog-data/catalog-text.service';
 import { whatsappUrl } from '../constants/store-info';
 import { ProductNamePipe } from '../pipes/product-name.pipe';
 import { SearchPanelService } from './search-panel.service';
+import { ProductLinkPipe } from '../pipes/product-link.pipe';
 
 /** Breakpoint from spec 09 (9.21): phone layout up to 1023 px. */
 export const DESKTOP_QUERY = '(min-width: 1024px)';
@@ -43,7 +44,7 @@ export function cleanForWhatsApp(text: string): string {
  */
 @Component({
   selector: 'app-search-panel',
-  imports: [TranslatePipe, PriceComponent, ProductNamePipe],
+  imports: [ProductLinkPipe, TranslatePipe, PriceComponent, ProductNamePipe],
   templateUrl: './search-panel.component.html',
   styleUrls: ['./search-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -117,7 +118,7 @@ export class SearchPanelComponent {
   open(hit: SearchHit, event: MouseEvent): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
-    void this.panel.navigateTo(`/product/${hit.productId}`);
+    void this.panel.navigateTo(this.store.productPath(hit.productId));
   }
 
   seeResults(event: MouseEvent): void {

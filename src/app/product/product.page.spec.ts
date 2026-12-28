@@ -19,6 +19,8 @@ import { LanguageService, SupportedLang } from '../core/services/language.servic
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { NotFoundContentComponent } from '../not-found/not-found-content.component';
 import { ProductPage } from './product.page';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
+import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
 
 const p = (id: number, name: string, price: number, stock = 5, categoryId = 23): Product => ({
   id, name, price, stock, isActive: true, categoryId, description: null, imageUrl: null, images: [],
@@ -62,8 +64,16 @@ describe('ProductPage', () => {
   const el = (): HTMLElement => fixture.nativeElement;
   const textOf = (selector: string) => el().querySelector(selector)?.textContent?.replace(/\s+/g, ' ').trim();
 
-  const render = (id: number) => {
-    TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { paramMap: convertToParamMap({ id: String(id) }) } } });
+  /** Opens /product/<segment>[?query]; the fake address bar follows replaceState. */
+  const render = (segment: number | string, query = '', queryParams: Record<string, string> = {}) => {
+    let address = `/product/${segment}${query ? '?' + query : ''}`;
+    location.path.and.callFake(() => address);
+    location.replaceState.and.callFake((path: string, q?: string) => {
+      address = path + (q ? '?' + q : '');
+    });
+    TestBed.overrideProvider(ActivatedRoute, {
+      useValue: { snapshot: { paramMap: convertToParamMap({ id: String(segment) }), queryParamMap: convertToParamMap(queryParams) } },
+    });
     fixture = TestBed.createComponent(ProductPage);
     fixture.detectChanges();
   };
@@ -105,6 +115,7 @@ describe('ProductPage', () => {
             status,
             promotionsFailed,
             products: signal(CATALOG),
+            productPath: fakeProductPath(() => CATALOG),
             catalogPricing: pricing,
             models: computed(() => buildModelViews(groupByModel(CATALOG), pricing(), CATALOG)),
             priceItems: (items: readonly CartItemInput[]) => priceCart(items, promotionsFailed() ? [] : [KIT, NAVIDAD]),
@@ -116,7 +127,7 @@ describe('ProductPage', () => {
     });
     // Header, footer and Ionic stay inert here: the test checks the page itself.
     TestBed.overrideComponent(ProductPage, {
-      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, PriceComponent, NotFoundContentComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, ProductLinkPipe, PriceComponent, NotFoundContentComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });
   });
 
@@ -133,7 +144,11 @@ describe('ProductPage', () => {
     const other = Array.from(el().querySelectorAll('.product__variant')).find(b => /Miami Mint/.test(b.textContent ?? '')) as HTMLButtonElement;
     other.click();
     fixture.detectChanges();
-    expect(location.replaceState).toHaveBeenCalledWith('/product/39');
+    expect(location.replaceState).toHaveBeenCalledWith('/product/cartucho-life-pod-eco-ii-10000-puffs-miami-mint-39', '');
+    expect(location.path()).toBe('/product/cartucho-life-pod-eco-ii-10000-puffs-miami-mint-39');
+    expect(document.head.querySelector<HTMLLinkElement>("link[rel='canonical']")?.href).toBe(
+      'https://drakarysvapestore.com/product/cartucho-life-pod-eco-ii-10000-puffs-miami-mint-39',
+    );
     expect(el().querySelector('.product__variant[aria-pressed="true"] .product__variant-name')?.textContent).toBe('Miami Mint');
   });
 
@@ -239,5 +254,50 @@ describe('ProductPage', () => {
     expect(textOf('.product__specs')).toContain('5%');
     expect(el().textContent).not.toMatch(/\d\s*ml/i);
     expect(textOf('.product__content')).toContain('Con la batería Eco II. También con la batería Eco III, usando el adaptador.');
+  });
+
+  describe('addresses with the name (spec 09, 4.2)', () => {
+    const ECO_II_38 = '/product/cartucho-life-pod-eco-ii-10000-puffs-watermelon-ice-38';
+
+    it('the address with the name opens the product and is left as it is', () => {
+      render('cartucho-life-pod-eco-ii-10000-puffs-watermelon-ice-38');
+      expect(textOf('.product__title')).toBe('Cartucho Life Pod Eco II 10000 Puffs');
+      expect(location.replaceState).not.toHaveBeenCalled();
+      expect(document.head.querySelector<HTMLLinkElement>("link[rel='canonical']")?.href).toBe('https://drakarysvapestore.com' + ECO_II_38);
+    });
+
+    it('the old address /product/38 opens the product and gets its name, without reloading', () => {
+      render(38);
+      expect(el().querySelector('.product__variant[aria-pressed="true"] .product__variant-name')?.textContent).toBe('Watermelon Ice');
+      expect(location.replaceState).toHaveBeenCalledOnceWith(ECO_II_38, '');
+      expect(location.path()).toBe(ECO_II_38);
+    });
+
+    it('an old or wrong name: only the number counts, and the address is corrected', () => {
+      render('cartucho-life-pod-eco-ii-10000-puffs-miami-mint-38');
+      expect(el().querySelector('.product__variant[aria-pressed="true"] .product__variant-name')?.textContent).toBe('Watermelon Ice');
+      expect(location.path()).toBe(ECO_II_38);
+    });
+
+    it('a number in the name is not the id ("…-20000-puffs-…"): the last one is', () => {
+      render('cartucho-life-pod-eco-ii-10000-puffs-39');
+      expect(el().querySelector('.product__variant[aria-pressed="true"] .product__variant-name')?.textContent).toBe('Miami Mint');
+      expect(location.path()).toBe('/product/cartucho-life-pod-eco-ii-10000-puffs-miami-mint-39');
+    });
+
+    it('the parameters stay (?battery=…)', () => {
+      render(38, 'battery=36', { battery: '36' });
+      expect(location.replaceState).toHaveBeenCalledOnceWith(ECO_II_38, 'battery=36');
+      expect(location.path()).toBe(ECO_II_38 + '?battery=36');
+    });
+
+    for (const segment of ['cartucho-life-pod-eco-ii', 'cartucho-38x', 'cartucho-0', '9999', 'cartucho-life-pod-eco-ii-10000-puffs-9999']) {
+      it(`no valid number at the end, or a product that does not exist (${segment}): page not found`, () => {
+        render(segment);
+        expect(textOf('.not-found h1')).toBe('product.notFound');
+        expect(location.replaceState).not.toHaveBeenCalled();
+        expect(document.head.querySelector("link[rel='canonical']")).toBeNull();
+      });
+    }
   });
 });

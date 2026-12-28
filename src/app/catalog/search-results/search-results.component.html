@@ -18,7 +18,7 @@
     <ul class="results__list">
       @for (hit of hits(); track hit.model.key) {
         <li>
-          <a class="results__item" [routerLink]="['/product', hit.productId]">
+          <a class="results__item" [routerLink]="hit.productId | productLink">
             @if (hit.model.photo) {
               <img class="results__img" [src]="hit.model.photo" alt="" loading="lazy" decoding="async" />
             } @else {

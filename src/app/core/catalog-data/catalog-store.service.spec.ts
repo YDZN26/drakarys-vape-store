@@ -43,6 +43,13 @@ describe('CatalogStore', () => {
     expect(catalog.getProducts).toHaveBeenCalledTimes(1);
   });
 
+  it('product addresses get the name once the data arrives (spec 09, 4.2)', async () => {
+    expect(store.productPath(147)).toBe('/product/147');
+    await store.ensureFresh();
+    expect(store.productPath(147)).toBe('/product/maxbar-grape-147');
+    expect(store.productPath(999)).toBe('/product/999');
+  });
+
   it('after 5 minutes reads both again without emptying the screen', async () => {
     await store.ensureFresh();
     clock += CATALOG_MAX_AGE_MS + 1;

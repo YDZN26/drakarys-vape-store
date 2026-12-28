@@ -15,6 +15,8 @@ import { CartItemInput, priceCart } from '../core/pricing/pricing-engine';
 import { Promotion } from '../core/pricing/promotion.model';
 import { LanguageService, SupportedLang } from '../core/services/language.service';
 import { CartPage } from './cart.page';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
+import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
 
 const product = (id: number, name: string, price: number, stock = 5): Product => ({
   id, name, price, stock, isActive: true, categoryId: 23, description: null, imageUrl: null, images: [],
@@ -124,6 +126,7 @@ describe('CartPage (spec 09, phase 5)', () => {
           useValue: {
             status,
             products,
+            productPath: fakeProductPath(products),
             promotionsFailed,
             readAt,
             catalogPricing,
@@ -137,7 +140,7 @@ describe('CartPage (spec 09, phase 5)', () => {
       ],
     });
     // Header, footer, store hours and Ionic stay inert: the test checks the cart itself.
-    TestBed.overrideComponent(CartPage, { set: { imports: [RouterLink, TranslatePipe], schemas: [CUSTOM_ELEMENTS_SCHEMA] } });
+    TestBed.overrideComponent(CartPage, { set: { imports: [RouterLink, TranslatePipe, ProductLinkPipe], schemas: [CUSTOM_ELEMENTS_SCHEMA] } });
     fixture = TestBed.createComponent(CartPage);
   });
 

@@ -4,6 +4,7 @@ import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
 import { PriceOffer } from '../core/catalog-data/promotion-list';
 import { ProductNamePipe } from '../core/pipes/product-name.pipe';
 import { PriceComponent } from '../shared/ui/price/price.component';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 /**
  * A product on a price promotion. With an end date it carries the same red tag as the
@@ -11,11 +12,11 @@ import { PriceComponent } from '../shared/ui/price/price.component';
  */
 @Component({
   selector: 'app-price-offer-card',
-  imports: [RouterLink, ProductNamePipe, PriceComponent],
+  imports: [ProductLinkPipe, RouterLink, ProductNamePipe, PriceComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let o = offer();
-    <a class="price-offer" [routerLink]="['/product', o.product.id]">
+    <a class="price-offer" [routerLink]="o.product.id | productLink">
       @if (photo() && !photoFailed()) {
         <span class="price-offer__photo"><img [src]="photo()" alt="" width="160" height="160" loading="lazy" decoding="async" (error)="photoFailed.set(true)" /></span>
       } @else {

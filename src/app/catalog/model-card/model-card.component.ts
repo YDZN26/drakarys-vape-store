@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CatalogStore } from '../../core/catalog-data/catalog-store.service';
 import { CatalogTextService } from '../../core/catalog-data/catalog-text.service';
 import { ModelView } from '../../core/catalog-data/model-view';
 import { ProductNamePipe } from '../../core/pipes/product-name.pipe';
@@ -19,6 +20,7 @@ import { PriceComponent } from '../../shared/ui/price/price.component';
 })
 export class ModelCardComponent {
   readonly text = inject(CatalogTextService);
+  private readonly store = inject(CatalogStore);
 
   readonly model = input.required<ModelView>();
   /** Variant to open instead of the model's (a flavor the search matched). */
@@ -27,5 +29,5 @@ export class ModelCardComponent {
   readonly line = input<string | null>(null);
 
   readonly photoFailed = signal(false);
-  readonly link = computed(() => ['/product', this.productId() ?? this.model().productId]);
+  readonly link = computed(() => this.store.productPath(this.productId() ?? this.model().productId));
 }

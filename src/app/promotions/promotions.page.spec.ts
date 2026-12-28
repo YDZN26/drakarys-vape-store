@@ -13,6 +13,7 @@ import { NOW, PRODUCTS, PROMOTIONS, catalogOf, product } from '../core/catalog-d
 import { Promotion } from '../core/pricing/promotion.model';
 import { StoreHoursService } from '../core/store-hours/store-hours.service';
 import { PromotionsPage } from './promotions.page';
+import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
 
 @Component({ selector: 'app-stub', template: 'stub' })
 class StubComponent {}
@@ -51,6 +52,7 @@ describe('PromotionsPage', () => {
             status,
             promotionsFailed,
             products: signal(catalog.products),
+            productPath: fakeProductPath(() => catalog.products),
             models: computed(() => catalog.models),
             catalogPricing: () => catalog.pricing,
             priceItems: catalog.priceItems,
@@ -79,7 +81,7 @@ describe('PromotionsPage', () => {
     await open([...PRODUCTS, ...RELX_PRODUCTS], [...PROMOTIONS, RELX]);
     expect(texts('.kit-offer__name')).toContain('Kit Relx inventado');
     const card = Array.from(el().querySelectorAll('app-kit-offer-card')).find(c => c.textContent?.includes('Kit Relx inventado'))!;
-    expect(card.querySelector('a')?.getAttribute('href')).toBe('/product/901?battery=900');
+    expect(card.querySelector('a')?.getAttribute('href')).toBe('/product/cartucho-relx-pod-1500-puffs-mango-901?battery=900');
     expect(card.querySelector('.price__now')?.textContent).toContain('200');
     expect(card.querySelector('.price__was')?.textContent).toContain('240');
   });
@@ -88,7 +90,7 @@ describe('PromotionsPage', () => {
     await open();
     const timed = el().querySelectorAll('#promos-timed ~ ul app-price-offer-card');
     expect(timed.length).toBe(1);
-    expect(timed[0].querySelector('a')?.getAttribute('href')).toBe('/product/147');
+    expect(timed[0].querySelector('a')?.getAttribute('href')).toBe('/product/maxbar-jupiter-by-vapengin-20000-puffs-grape-ice-sakura-grape-ice-147');
     expect(timed[0].querySelector('.price-offer__tag')?.textContent).toContain('offer.until');
   });
 

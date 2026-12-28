@@ -13,6 +13,7 @@ import { Product } from '../core/models/product.model';
 import { StoreHoursService } from '../core/store-hours/store-hours.service';
 import { CatalogPage } from './catalog.page';
 import { CategoryService } from './services/category.service';
+import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
 
 function product(id: number, name: string, categoryId: number, price: number, stock = 3): Product {
   return {
@@ -55,6 +56,7 @@ describe('CatalogPage', () => {
       status,
       promotionsFailed,
       models: computed(() => buildModelViews(groupByModel(PRODUCTS), { prices: null, kits: [] }, PRODUCTS)),
+      productPath: fakeProductPath(() => PRODUCTS),
       ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
       retry: jasmine.createSpy('retry').and.resolveTo(),
     };

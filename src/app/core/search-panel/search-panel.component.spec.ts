@@ -10,6 +10,7 @@ import { LanguageService, SupportedLang } from '../services/language.service';
 import { Product } from '../models/product.model';
 import { SearchPanelComponent, cleanForWhatsApp } from './search-panel.component';
 import { SearchPanelService } from './search-panel.service';
+import { fakeProductPath } from '../catalog-data/testing/fake-product-path';
 
 function product(id: number, name: string, price = 185, stock = 5): Product {
   return {
@@ -34,7 +35,7 @@ describe('SearchPanelComponent', () => {
   const lang = signal<SupportedLang>('es');
   const status = signal<CatalogStatus>('ready');
   const products = signal<Product[]>(CATALOG);
-  let store: { status: typeof status; models: ReturnType<typeof computed>; ensureFresh: jasmine.Spy; retry: jasmine.Spy };
+  let store: { status: typeof status; models: ReturnType<typeof computed>; productPath: (id: number) => string; ensureFresh: jasmine.Spy; retry: jasmine.Spy };
   let desktop: boolean;
 
   const el = (): HTMLElement => fixture.nativeElement;
@@ -60,6 +61,7 @@ describe('SearchPanelComponent', () => {
     store = {
       status,
       models: computed(() => buildModelViews(groupByModel(products()), { prices: null, kits: [] }, products())),
+      productPath: fakeProductPath(products),
       ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
       retry: jasmine.createSpy('retry').and.resolveTo(),
     };
@@ -115,7 +117,7 @@ describe('SearchPanelComponent', () => {
     expect(names()[0]).toBe('Gippro 600 Puffs');
     expect(el().querySelector('.search-item__info')?.textContent?.trim()).toBe('Grape, Grape Ice');
     (el().querySelector('.search-item') as HTMLAnchorElement).dispatchEvent(new MouseEvent('click', { button: 0, cancelable: true }));
-    expect(navigate).toHaveBeenCalledWith('/product/1');
+    expect(navigate).toHaveBeenCalledWith('/product/gippro-600-puffs-grape-1');
   });
 
   it('a chip searches right away; "uva" finds "Grape" (both languages)', () => {

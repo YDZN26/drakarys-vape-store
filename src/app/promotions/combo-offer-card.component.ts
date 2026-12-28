@@ -9,6 +9,7 @@ import { Product } from '../core/models/product.model';
 import { boliviaDate } from '../core/pricing/bolivia-date';
 import { LanguageService } from '../core/services/language.service';
 import { PriceComponent } from '../shared/ui/price/price.component';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 function photoOf(product: Product): string | null {
   return product.imageUrl || product.images?.find(Boolean) || null;
@@ -24,7 +25,7 @@ const MODELS_LISTED = 3;
  */
 @Component({
   selector: 'app-combo-offer-card',
-  imports: [RouterLink, TranslatePipe, PriceComponent],
+  imports: [ProductLinkPipe, RouterLink, TranslatePipe, PriceComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = offer();
@@ -51,7 +52,7 @@ const MODELS_LISTED = 3;
         <p class="combo-offer__discount">{{ discount() }}</p>
         <p class="combo-offer__example">{{ example() }}</p>
         <app-price class="combo-offer__price" [amount]="c.example.total" [was]="c.example.was"></app-price>
-        <a class="dk-btn combo-offer__btn" [routerLink]="['/product', c.example.parts[0].product.id]" [attr.aria-describedby]="'combo-' + c.promotion.id">{{
+        <a class="dk-btn combo-offer__btn" [routerLink]="c.example.parts[0].product | productLink" [attr.aria-describedby]="'combo-' + c.promotion.id">{{
           'promotions.combo.see' | translate
         }}</a>
       </div>

@@ -250,7 +250,7 @@
                   }
                   <ul class="product__links">
                     @for (c of cartridgeLinks(); track c.key) {
-                      <li><a [routerLink]="['/product', c.productId]">{{ c.name | productName }}</a></li>
+                      <li><a [routerLink]="c.productId | productLink">{{ c.name | productName }}</a></li>
                     }
                   </ul>
                 </section>
@@ -298,7 +298,7 @@
                   <ul class="product__others">
                     @for (o of otherLifePods(); track o.key) {
                       <li>
-                        <a [routerLink]="['/product', o.productId]">
+                        <a [routerLink]="o.productId | productLink">
                           <strong>{{ o.name | productName }}</strong>
                           <app-price [amount]="o.price" [from]="o.from" [was]="o.was"></app-price>
                         </a>

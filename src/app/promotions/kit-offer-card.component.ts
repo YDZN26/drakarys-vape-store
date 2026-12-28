@@ -7,6 +7,7 @@ import { localizedProductName } from '../core/i18n/product-glossary';
 import { Product } from '../core/models/product.model';
 import { LanguageService } from '../core/services/language.service';
 import { PriceComponent } from '../shared/ui/price/price.component';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 function photoOf(product: Product): string | null {
   return product.imageUrl || product.images?.find(Boolean) || null;
@@ -19,7 +20,7 @@ function photoOf(product: Product): string | null {
  */
 @Component({
   selector: 'app-kit-offer-card',
-  imports: [RouterLink, TranslatePipe, PriceComponent],
+  imports: [ProductLinkPipe, RouterLink, TranslatePipe, PriceComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let k = offer();
@@ -36,7 +37,7 @@ function photoOf(product: Product): string | null {
         <app-price class="kit-offer__price" [amount]="k.total" [was]="k.was"></app-price>
         <a
           class="dk-btn dk-btn--dark kit-offer__btn"
-          [routerLink]="['/product', k.productId]"
+          [routerLink]="k.productId | productLink"
           [queryParams]="k.batteryId ? { battery: k.batteryId } : null"
           [attr.aria-describedby]="'kit-' + k.promotion.id"
           >{{ 'promotions.chooseFlavor' | translate }}</a

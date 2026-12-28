@@ -14,6 +14,7 @@ import { Promotion } from '../core/pricing/promotion.model';
 import { LanguageService } from '../core/services/language.service';
 import { StoreHoursService } from '../core/store-hours/store-hours.service';
 import { HomePage } from './home.page';
+import { fakeProductPath } from '../core/catalog-data/testing/fake-product-path';
 
 @Component({ selector: 'app-stub', template: 'stub' })
 class StubComponent {}
@@ -56,6 +57,7 @@ describe('HomePage', () => {
             status,
             promotionsFailed,
             products: signal(catalog.products),
+            productPath: fakeProductPath(() => catalog.products),
             models: computed(() => catalog.models),
             catalogPricing: () => catalog.pricing,
             priceItems: catalog.priceItems,
@@ -76,14 +78,14 @@ describe('HomePage', () => {
     await open();
     expect(el().querySelector('h1')?.textContent).toContain('home.cover.title.many');
     const link = el().querySelector('.home-cover__btn') as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe('/product/38');
+    expect(link.getAttribute('href')).toBe('/product/cartucho-life-pod-eco-ii-10000-puffs-coconut-water-ice-38');
   });
 
   it('cover: without Eco II flavors it shows the first available featured model', async () => {
     setUp(PRODUCTS.filter(p => !p.name.startsWith('Cartucho Life Pod Eco II')));
     await open();
     const link = el().querySelector('.home-cover__btn') as HTMLAnchorElement;
-    expect(['/product/617', '/product/690']).toContain(link.getAttribute('href')!);
+    expect(link.getAttribute('href')).toMatch(/^\/product\/[a-z0-9-]+-(617|690)$/);
     expect(el().querySelector('h1')?.textContent).not.toContain('home.cover.title');
   });
 
@@ -92,7 +94,7 @@ describe('HomePage', () => {
     await open();
     expect(texts('.home-strip__label')).toEqual(['home.strip.title']);
     expect(texts('.home-strip__tag')).toEqual(['offer.until']);
-    expect(el().querySelector('.home-strip__card')?.getAttribute('href')).toBe('/product/147');
+    expect(el().querySelector('.home-strip__card')?.getAttribute('href')).toBe('/product/maxbar-jupiter-by-vapengin-20000-puffs-grape-ice-sakura-grape-ice-147');
   });
 
   it('categories in the database order, each with a different photo', async () => {
@@ -121,7 +123,7 @@ describe('HomePage', () => {
     // one is listed by promotionList (tested there).
     expect(el().querySelectorAll('app-kit-offer-card').length).toBe(3);
     const first = el().querySelector('app-kit-offer-card a') as HTMLAnchorElement;
-    expect(first.getAttribute('href')).toMatch(/^\/product\/\d+\?battery=\d+$/);
+    expect(first.getAttribute('href')).toMatch(/^\/product\/[a-z0-9-]+-\d+\?battery=\d+$/);
   });
 
   it('durations link to the disposables of that range', async () => {

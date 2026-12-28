@@ -11,11 +11,12 @@ import { LanguageService } from '../core/services/language.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { ecoIIIKits, lifePodColumns } from './life-pod-view';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 /** Life Pod comparison (spec 09, 9.5 and 9.55; mockups LifePodWeb and LifePodMovil). */
 @Component({
   selector: 'app-life-pod',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent],
+  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent],
   templateUrl: './life-pod.page.html',
   styleUrls: ['./life-pod.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -17,6 +17,7 @@ import { Product } from '../core/models/product.model';
 import { ProductNamePipe } from '../core/pipes/product-name.pipe';
 import { BasePrice } from '../core/pricing/pricing-engine';
 import { PageMetaService } from '../core/services/page-meta.service';
+import { canonicalProductUrl, productIdFromAddress, productPath } from '../core/catalog-data/product-address';
 import { LanguageService } from '../core/services/language.service';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { formatBs } from '../shared/ui/price/format-bs';
@@ -33,6 +34,7 @@ import {
   modelOfProduct,
   variantsOf,
 } from './product-view';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 /** Variants shown before "Ver los N sabores" (mockup ProductoMovil). */
 export const VARIANTS_FIRST = 9;
@@ -48,7 +50,8 @@ type AddChoice = 'alone' | 'battery' | 'sealedKit';
 
 /**
  * Product page, one per model (spec 09, phase 4; mockups ProductoWeb, ProductoMovil,
- * ProductoColorWeb and ProductoColorMovil). /product/:id opens that variant.
+ * ProductoColorWeb and ProductoColorMovil). /product/<name>-<id> opens that variant
+ * (spec 09, 4.2): only the number counts, and the address is corrected to the name.
  */
 /** A positive whole number from the address, or null. */
 function positiveId(value: string | null): number | null {
@@ -57,7 +60,7 @@ function positiveId(value: string | null): number | null {
 
 @Component({
   selector: 'app-product',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent, NotFoundContentComponent],
+  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent, NotFoundContentComponent],
   templateUrl: './product.page.html',
   styleUrls: ['./product.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,7 +77,9 @@ export class ProductPage implements ViewWillEnter {
   readonly text = inject(CatalogTextService);
 
   /** Product of the address; the variant chosen on the page replaces it. */
-  readonly selectedId = signal(Number(this.route.snapshot.paramMap.get('id')));
+  readonly selectedId = signal(productIdFromAddress(this.route.snapshot.paramMap.get('id')) ?? 0);
+  /** Id in the address bar while this page shows it (another page may be on top). */
+  private addressId = this.selectedId();
 
   readonly model = computed(() => modelOfProduct(this.store.models(), this.selectedId()));
   readonly variants = computed(() => (this.model() ? variantsOf(this.model()!) : []));
@@ -227,6 +232,7 @@ export class ProductPage implements ViewWillEnter {
   constructor() {
     // Title and description with the name and price of the model (ES / EN).
     effect(() => {
+      this.entered();
       const model = this.model();
       if (!model) {
         // A product that does not exist is not indexed (same as an unknown address).
@@ -234,7 +240,17 @@ export class ProductPage implements ViewWillEnter {
         return;
       }
       const lang = this.lang();
-      this.pageMeta.set('product', { name: localizedProductName(model.name, lang), price: formatBs(model.price, lang) });
+      const product = this.selected()?.product;
+      this.pageMeta.set(
+        'product',
+        { name: localizedProductName(model.name, lang), price: formatBs(model.price, lang) },
+        { canonical: product ? canonicalProductUrl(product.id, product.name) : undefined },
+      );
+    });
+    // The address always has the name of the variant shown (old ids, wrong names, other flavor).
+    effect(() => {
+      const product = this.selected()?.product;
+      if (product) untracked(() => this.correctAddress(product));
     });
     // The page reads its product id once; later variants replace the address.
     // A battery asked in the address is marked once, when its offer exists.
@@ -250,7 +266,11 @@ export class ProductPage implements ViewWillEnter {
     });
   }
 
+  /** Counts the times the page is shown, so going back to it sets its title and canonical again. */
+  private readonly entered = signal(0);
+
   ionViewWillEnter(): void {
+    this.entered.update(n => n + 1);
     void this.store.ensureFresh();
   }
 
@@ -297,8 +317,20 @@ export class ProductPage implements ViewWillEnter {
     this.quantity.set(1);
     this.limitReached.set(false);
     if (this.choice() === 'sealedKit') this.choice.set('alone');
-    // Replaces the address without a new history entry (spec 09, 9.51).
-    this.location.replaceState(`/product/${variant.product.id}`);
+    // The address follows the variant (effect above), without a new history entry (spec 09, 9.51).
+  }
+
+  /**
+   * Replaces the address with the product's own, without reloading or a new history entry,
+   * and keeping its parameters (?battery=…). Only while this page is the one in the address.
+   */
+  private correctAddress(product: Product): void {
+    const [path, query = ''] = this.location.path().split('?');
+    const segment = path.match(/^\/product\/([^/]+)$/)?.[1];
+    if (!segment || productIdFromAddress(segment) !== this.addressId) return;
+    const target = productPath(product.id, product.name);
+    this.addressId = product.id;
+    if (path !== target) this.location.replaceState(target, query);
   }
 
   setChoice(choice: AddChoice): void {

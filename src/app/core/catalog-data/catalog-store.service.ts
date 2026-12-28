@@ -6,6 +6,7 @@ import { PricingService } from '../pricing/pricing.service';
 import { groupByModel } from './model-grouping';
 import { ModelPricing, ModelView, buildModelViews } from './model-view';
 import { ProductCatalogService } from './product-catalog.service';
+import { productPath } from './product-address';
 
 /** Data older than this is read again when the catalog or the search opens (spec 09, 9.47). */
 export const CATALOG_MAX_AGE_MS = 5 * 60 * 1000;
@@ -34,6 +35,13 @@ export class CatalogStore {
   readonly models = computed<ModelView[]>(() =>
     buildModelViews(groupByModel(this.products()), this.modelPricing(), this.products()),
   );
+
+  readonly productsById = computed(() => new Map(this.products().map(p => [p.id, p])));
+
+  /** Address of a product with its name (spec 09, 4.2); only the number before the data arrives. */
+  productPath(id: number): string {
+    return productPath(id, this.productsById().get(id)?.name);
+  }
 
   private loadedAt = 0;
   private readonly readAtTime = signal(0);

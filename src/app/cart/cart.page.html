@@ -59,7 +59,7 @@
                     @let name = nameParts(item);
                     <li class="cart-line" [class.cart-line--sold-out]="item.soldOut">
                       <!-- The photo repeats the name link: out of the keyboard order and hidden from screen readers. -->
-                      <a class="cart-line__photo" [routerLink]="['/product', item.product.id]" tabindex="-1" aria-hidden="true">
+                      <a class="cart-line__photo" [routerLink]="item.product.id | productLink" tabindex="-1" aria-hidden="true">
                         @if (photo(item); as src) {
                           @if (!failedPhotos().has(item.product.id)) {
                             <img [src]="src" alt="" loading="lazy" (error)="photoFailed(item.product.id)" />
@@ -71,7 +71,7 @@
                         }
                       </a>
                       <div class="cart-line__body">
-                        <a class="cart-line__name" [routerLink]="['/product', item.product.id]">{{ name.title }}</a>
+                        <a class="cart-line__name" [routerLink]="item.product.id | productLink">{{ name.title }}</a>
                         @if (name.variant) {
                           <span class="cart-line__info">{{ name.variant }}</span>
                         }

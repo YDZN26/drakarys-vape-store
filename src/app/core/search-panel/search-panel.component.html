@@ -57,7 +57,7 @@
               <ul class="search-list">
                 @for (hit of s.hits; track hit.model.key) {
                   <li>
-                    <a class="search-item" [href]="'/product/' + hit.productId" (click)="open(hit, $event)">
+                    <a class="search-item" [href]="hit.productId | productLink" (click)="open(hit, $event)">
                       @if (hit.model.photo) {
                         <img class="search-item__img" [src]="hit.model.photo" alt="" loading="lazy" />
                       } @else {

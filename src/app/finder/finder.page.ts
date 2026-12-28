@@ -15,6 +15,7 @@ import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { BUDGETS, BUDGET_LIMITS, Budget, FINDER_USES, FinderOption, FinderUse, finderOptions, finderResult, parseFinder } from './finder-view';
+import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 /** Options shown before "Ver más opciones". */
 export const FINDER_FIRST = 6;
@@ -25,7 +26,7 @@ export const FINDER_FIRST = 6;
  */
 @Component({
   selector: 'app-finder',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PriceComponent, ProductNamePipe],
+  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PriceComponent, ProductNamePipe],
   templateUrl: './finder.page.html',
   styleUrls: ['./finder.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
