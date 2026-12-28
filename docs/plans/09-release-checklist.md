@@ -43,6 +43,8 @@ Configuración de build en el panel: comando `npm run build`, carpeta `www`.
    - [ ] "Usar mi ubicación actual" pide el permiso y agrega la ubicación.
    - [ ] Google Analytics: en Tiempo real aparece la visita (si `GA_MEASUREMENT_ID` está definida).
    - [ ] Enlaces viejos: `/product/37`, `/catalog?categoryId=2`, `/catalog?search=uva`, `/guias/primer-vape`, `/guias/sales-vs-base-libre`, `/guides/first-vape`.
+   - [ ] Direcciones de producto con nombre (4.2): desde el catálogo, un producto abre `/product/<nombre>-<número>`; al cambiar de sabor la dirección cambia y "atrás" vuelve al catálogo en el mismo lugar. Recargar esa dirección abre el mismo sabor. `/product/38` y `/product/otro-nombre-38` se corrigen solas al nombre actual; `/product/cartucho-abc` muestra no encontrado.
+   - [ ] Al compartir la dirección de un producto por WhatsApp, el enlace se ve completo y abre ese sabor.
    - [ ] Un carrito del sitio viejo (clave `drakarys_cart`) se mantiene al entrar.
    - [ ] `/robots.txt` y `/sitemap.xml` responden con texto, no con la página.
    - [ ] Vista previa al compartir: pegar el enlace en un chat de WhatsApp propio o en el [depurador de Facebook](https://developers.facebook.com/tools/debug/) muestra título, descripción e imagen. La imagen apunta al dominio real, así que se ve igual antes de publicar.
@@ -58,6 +60,7 @@ Configuración de build en el panel: comando `npm run build`, carpeta `www`.
 - [ ] `curl -I https://drakarysvapestore.com/` tiene las cabeceras de seguridad y **no** tiene `X-Robots-Tag`.
 - [ ] `https://drakarysvapestore.com/robots.txt` permite todo y nombra el sitemap.
 - [ ] En Google Search Console: enviar `https://drakarysvapestore.com/sitemap.xml` y pedir que se rastree el inicio.
+- [ ] En un producto, el código fuente de la página ya cargada (Inspeccionar → `<head>`) tiene `<link rel="canonical" href="https://drakarysvapestore.com/product/<nombre>-<número>">`. Search Console irá mostrando las direcciones nuevas como canónicas; las de antes (`/product/38`) aparecen como "Página alternativa con etiqueta canónica adecuada", que es lo esperado.
 - [ ] Repetir la revisión rápida del punto 2.4 en el dominio real, en celular.
 - [ ] Una pestaña que quedó abierta con la versión anterior: al tocar un enlace carga la nueva (se recarga una vez sola si faltan archivos viejos). El sitio no usa service worker, así que nadie queda atrapado en la versión vieja.
 - [ ] En los días siguientes: Analytics sigue recibiendo visitas y llegan pedidos por WhatsApp.
@@ -66,6 +69,7 @@ Configuración de build en el panel: comando `npm run build`, carpeta `www`.
 
 - **Rápido (un minuto):** en Netlify → Deploys, abrir el deploy anterior y elegir "Publish deploy". El sitio vuelve a la versión anterior sin tocar git. Hasta el siguiente push a `main`, Netlify no publica nada nuevo; "Lock to stop auto publishing" lo deja fijo.
 - **En git:** `git revert -m 1 <commit de la fusión>` en `main` y luego `git push`. Así no se reescribe la historia.
+- Direcciones de producto: la versión anterior solo entiende `/product/38`. Un enlace con nombre compartido durante la versión nueva (`/product/…-38`) abriría "producto no encontrado" en la anterior. Por eso, si se vuelve atrás por mucho tiempo, conviene volver a publicar pronto la nueva o agregar a la anterior la lectura del número final.
 - Carritos: la versión nueva convierte el carrito viejo (`drakarys_cart`) a `drakarys_cart_v2` y después borra la clave vieja. Si se vuelve a la versión anterior, quien ya entró a la nueva ve su carrito vacío (los productos no se pierden de la tienda, solo la selección guardada en ese navegador). Quien no entró a la nueva conserva su carrito.
 
 ## 6. Lo que queda para después
