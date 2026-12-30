@@ -25,7 +25,14 @@
     "allTitle": "Whole catalog",
     "allShort": "All",
     "description": {
-      "2": "Ready to use. When they run out, you swap them for a new one."
+      "2": "Ready to use. When they run out, you swap them for a new one.",
+      "5": "For higher-power devices.",
+      "24": "For pods and low-power devices."
+    },
+    "liquids": {
+      "question": "Not sure which one your device uses?",
+      "guide": "Read the nic salts and freebase guide",
+      "other": "See {{name}}"
     },
     "promotionsFailed": "We couldn't load the promotions. Some prices may be lower.",
     "loadError": "We couldn't load the catalog",
@@ -489,7 +496,8 @@
         "disposables": "Ready to use",
         "cartridges": "Just swap the cartridge",
         "refillables": "You fill them with e-liquid",
-        "liquids": "Freebase and nic salts",
+        "freebase": "For higher-power devices",
+        "salts": "For pods and low-power devices",
         "parts": "Pods, coils and cotton",
         "tobacco": "Blunts, rolling papers and strips"
       }

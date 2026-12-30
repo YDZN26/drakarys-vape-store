@@ -4,8 +4,8 @@ import { brandCards, categoryCards, durationCards, featuredModels, homeCover, se
 
 // Categories in the order of the database (orden), not the mockup order.
 const CATEGORIES: Category[] = [
-  { id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 5, name: 'Esencia' },
-  { id: 4, name: 'Repuesto' }, { id: 1, name: 'Recargable' }, { id: 3, name: 'Tabaqueria' },
+  { id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 5, name: 'Base libre' },
+  { id: 24, name: 'Sales' }, { id: 4, name: 'Repuesto' }, { id: 1, name: 'Recargable' }, { id: 3, name: 'Tabaqueria' },
 ];
 const models = (products = PRODUCTS) => catalogOf(products).models;
 
@@ -25,11 +25,11 @@ describe('home (spec 09, 9.65)', () => {
 
   it('categories in the order of the database, each with a different photo, none from the section before', () => {
     const cards = categoryCards(CATEGORIES, models(), ['https://example.test/eco-ii.webp']);
-    expect(cards.map(c => c.category.id)).toEqual([2, 23, 5, 4, 1, 3]);
+    expect(cards.map(c => c.category.id)).toEqual([2, 23, 5, 24, 4, 1, 3]);
     const photos = cards.map(c => c.photo).filter(Boolean);
     expect(new Set(photos).size).toBe(photos.length);
     expect(photos).not.toContain('https://example.test/eco-ii.webp');
-    expect(cards.map(c => c.helpKey)).toEqual(['disposables', 'cartridges', 'liquids', 'parts', 'refillables', 'tobacco']);
+    expect(cards.map(c => c.helpKey)).toEqual(['disposables', 'cartridges', 'freebase', 'salts', 'parts', 'refillables', 'tobacco']);
     expect(cards.find(c => c.category.id === 3)!.photo).toBeNull(); // no product: the color card
   });
 

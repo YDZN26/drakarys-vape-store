@@ -1,6 +1,6 @@
 import { groupByModel } from '../catalog-data/model-grouping';
 import { buildModelViews } from '../catalog-data/model-view';
-import { CATALOG_2026_12_24 } from '../catalog-data/testing/catalog-2026-12-24.fixture';
+import { CATALOG_2026_12_30 } from '../catalog-data/testing/catalog-2026-12-30.fixture';
 import { Product } from '../models/product.model';
 import { CartItemInput, priceCart } from '../pricing/pricing-engine';
 import { Promotion } from '../pricing/promotion.model';
@@ -16,7 +16,7 @@ const CRISTAL_KIT = kit(11, 'Kit Waka Creator Cristal', 310, [[31, 32], [625, 64
 const CREATOR_KIT = kit(12, 'Kit Waka Creator 15000 Puffs', 285, [[31, 32], [25, 26, 27, 28, 30]]);
 const KITS = [CRISTAL_KIT, CREATOR_KIT];
 
-const PRODUCTS: Product[] = CATALOG_2026_12_24.filter(([, , , , name]) => /Waka Creator/.test(name)).map(([id, categoryId, price, inStock, name]) => ({
+const PRODUCTS: Product[] = CATALOG_2026_12_30.filter(([, , , , name]) => /Waka Creator/.test(name)).map(([id, categoryId, price, inStock, name]) => ({
   id, name, price, stock: inStock ? 5 : 0, isActive: true, categoryId, description: null, imageUrl: null, images: [],
   flavor: null, nicotineMg: null, productType: null, featured: false,
 }));

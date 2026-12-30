@@ -16,7 +16,8 @@ import { HeaderComponent } from './header.component';
 const CATEGORIES = [
   { id: 2, name: 'Desechable' },
   { id: 23, name: 'Cartuchos y baterías' },
-  { id: 5, name: 'Esencia' },
+  { id: 5, name: 'Base libre' },
+  { id: 24, name: 'Sales' },
   { id: 4, name: 'Repuesto' },
   { id: 1, name: 'Recargable' },
   { id: 3, name: 'Tabaqueria' },
@@ -50,7 +51,7 @@ describe('HeaderComponent', () => {
             currentLang$: lang$.asObservable(),
             setLanguage: (l: SupportedLang) => lang$.next(l),
             getCategoryDisplayName: (id: number, name: string) =>
-              ({ es: { 2: 'Desechables', 5: 'Esencias' }, en: { 2: 'Disposables', 5: 'E-Liquids' } } as any)[lang$.value][id] ?? name,
+              ({ es: { 2: 'Desechables' }, en: { 2: 'Disposables', 5: 'Freebase E-Liquids', 24: 'Nic Salts' } } as any)[lang$.value][id] ?? name,
           },
         },
         { provide: SearchPanelService, useValue: searchPanel },
@@ -71,15 +72,15 @@ describe('HeaderComponent', () => {
   it('lists the categories in the database order, with their display names', () => {
     const links = Array.from(el().querySelectorAll('.dk-header__nav a')).map(a => a.textContent?.trim());
     expect(links).toEqual([
-      'Desechables', 'Cartuchos y baterías', 'Esencias', 'Repuesto', 'Recargable', 'Tabaqueria',
+      'Desechables', 'Cartuchos y baterías', 'Base libre', 'Sales', 'Repuesto', 'Recargable', 'Tabaqueria',
       'Promociones', 'Guías', 'La tienda',
     ]);
   });
 
   it('links each category to the catalog filtered by it, and the sections to their pages', () => {
     const hrefs = Array.from(el().querySelectorAll('.dk-header__nav a')).map(a => a.getAttribute('href'));
-    expect(hrefs.slice(0, 6)).toEqual([
-      '/catalog/desechables', '/catalog/cartuchos-y-baterias', '/catalog/esencias', '/catalog/repuestos', '/catalog/recargables', '/catalog/tabaqueria',
+    expect(hrefs.slice(0, 7)).toEqual([
+      '/catalog/desechables', '/catalog/cartuchos-y-baterias', '/catalog/base-libre', '/catalog/sales', '/catalog/repuestos', '/catalog/recargables', '/catalog/tabaqueria',
     ]);
     expect(hrefs.slice(-3)).toEqual(['/promotions', '/guides', '/store']);
   });
@@ -91,7 +92,13 @@ describe('HeaderComponent', () => {
     expect(Array.from(current()).map(a => a.textContent?.trim())).toEqual(['Cartuchos y baterías']);
     await TestBed.inject(Router).navigateByUrl('/catalog?categoryId=5'); // old address
     fixture.detectChanges();
-    expect(Array.from(current()).map(a => a.textContent?.trim())).toEqual(['Esencias']);
+    expect(Array.from(current()).map(a => a.textContent?.trim())).toEqual(['Base libre']);
+    await TestBed.inject(Router).navigateByUrl('/catalog/esencias'); // old name
+    fixture.detectChanges();
+    expect(Array.from(current()).map(a => a.textContent?.trim())).toEqual(['Base libre']);
+    await TestBed.inject(Router).navigateByUrl('/catalog/sales');
+    fixture.detectChanges();
+    expect(Array.from(current()).map(a => a.textContent?.trim())).toEqual(['Sales']);
     await TestBed.inject(Router).navigateByUrl('/catalog?search=uva');
     fixture.detectChanges();
     expect(current().length).toBe(0);

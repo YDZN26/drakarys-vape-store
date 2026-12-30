@@ -36,7 +36,8 @@ export const CATEGORY_HELP: Readonly<Record<number, string>> = {
   2: 'disposables',
   23: 'cartridges',
   1: 'refillables',
-  5: 'liquids',
+  5: 'freebase',
+  24: 'salts',
   4: 'parts',
   3: 'tobacco',
 };

@@ -61,9 +61,12 @@ describe('LanguageService', () => {
     const service = create();
     service.setLanguage('es');
     expect(service.getCategoryDisplayName(2, 'Desechable')).toBe('Desechables');
-    expect(service.getCategoryDisplayName(5, 'Esencia')).toBe('Esencias');
+    expect(service.getCategoryDisplayName(5, 'Base libre')).toBe('Base libre');
+    expect(service.getCategoryDisplayName(24, 'Sales')).toBe('Sales');
     service.setLanguage('en');
     expect(service.getCategoryDisplayName(2, 'Desechable')).toBe('Disposables');
+    expect(service.getCategoryDisplayName(5, 'Base libre')).toBe('Freebase E-Liquids');
+    expect(service.getCategoryDisplayName(24, 'Sales')).toBe('Nic Salts');
     expect(service.getCategoryDisplayName(99, 'Nueva')).toBe('Nueva');
   });
 });

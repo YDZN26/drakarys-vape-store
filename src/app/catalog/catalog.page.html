@@ -53,6 +53,14 @@
             @if (description(); as key) {
               <p class="catalog__description">{{ key | translate }}</p>
             }
+            @if (liquidPair(); as other) {
+              <!-- Base libre and Sales (9.83): which one a device uses, and the other category. -->
+              <p class="catalog__pair">
+                {{ 'catalog.liquids.question' | translate }}
+                <a routerLink="/guides/salt-vs-freebase">{{ 'catalog.liquids.guide' | translate }}</a>
+                <a [routerLink]="other.path">{{ 'catalog.liquids.other' | translate: { name: other.name } }}</a>
+              </p>
+            }
           </div>
 
           @if (store.status() === 'ready') {

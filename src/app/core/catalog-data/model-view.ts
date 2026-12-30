@@ -108,7 +108,7 @@ function variantWordOf(model: ProductModel): VariantWord {
   if (names.some(n => flavorTypesOf(n).length > 0)) return 'flavors';
   if (names.length > 0 && names.every(isColorName)) return 'colors';
   if (model.categoryId === 1) return 'colors';
-  return names.length > 0 && [2, 5, 23].includes(model.categoryId ?? -1) ? 'flavors' : 'options';
+  return names.length > 0 && [2, 5, 23, 24].includes(model.categoryId ?? -1) ? 'flavors' : 'options';
 }
 
 /** A kit can be built today when every group has enough units in stock. */

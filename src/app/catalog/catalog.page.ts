@@ -39,8 +39,10 @@ import { SearchResultsComponent } from './search-results/search-results.componen
 import { CategoryService } from './services/category.service';
 import { revealActive } from './strip-scroll';
 
-/** Categories with a description confirmed by Daniel (spec 09, 9.50). */
-const DESCRIBED_CATEGORIES = [2];
+/** Categories with a description confirmed by Daniel (spec 09, 9.50 and 9.83). */
+const DESCRIBED_CATEGORIES = [2, 5, 24];
+/** Base libre and Sales: "¿No sabes cuál usa tu equipo?", the guide and the other one (9.83). */
+export const LIQUID_PAIR: Readonly<Record<number, number>> = { 5: 24, 24: 5 };
 /** Categories whose models have puff ranges: while loading, the phone keeps the place of the buttons. */
 const DURATION_CATEGORIES = [2];
 
@@ -129,6 +131,15 @@ export class CatalogPage implements ViewWillEnter, ViewDidEnter {
   readonly description = computed(() => {
     const id = this.query().categoryId;
     return id && DESCRIBED_CATEGORIES.includes(id) ? `catalog.description.${id}` : null;
+  });
+  /** The other liquid category (Base libre ↔ Sales), with its address and name. */
+  readonly liquidPair = computed(() => {
+    const id = this.query().categoryId;
+    const other = id && !this.query().search ? LIQUID_PAIR[id] : undefined;
+    if (!other) return null;
+    this.language.lang();
+    const name = this.categories().find(c => c.id === other)?.name ?? '';
+    return { path: categoryPath(other, name), name: this.language.getCategoryDisplayName(other, name) };
   });
   readonly keepDurationsPlace = computed(() => DURATION_CATEGORIES.includes(this.query().categoryId ?? 0));
 
