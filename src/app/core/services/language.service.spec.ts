@@ -61,7 +61,7 @@ describe('LanguageService', () => {
     const service = create();
     service.setLanguage('es');
     expect(service.getCategoryDisplayName(2, 'Desechable')).toBe('Desechables');
-    expect(service.getCategoryDisplayName(5, 'Base libre')).toBe('Base libre');
+    expect(service.getCategoryDisplayName(5, 'Base libre')).toBe('Bases libres');
     expect(service.getCategoryDisplayName(24, 'Sales')).toBe('Sales');
     service.setLanguage('en');
     expect(service.getCategoryDisplayName(2, 'Desechable')).toBe('Disposables');

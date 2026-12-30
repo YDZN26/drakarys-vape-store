@@ -5,7 +5,8 @@
  * - Always in Spanish, also on the English page.
  * - The seven categories of today have a fixed name here, by id: renaming a category in the
  *   app does not change its address. Old names still open their category and are corrected
- *   ("esencias" was category 5 before it became Base libre, 30 Dec 2026).
+ *   ("esencias" was category 5 before it became Bases libres, 30 Dec 2026; "base-libre" was
+ *   its address for a day).
  * - A category created later in the app works without code: its name and its number at the
  *   end (/catalog/accesorios-99). There, as with products, only the number counts.
  * - The whole catalog stays at /catalog, the search at /catalog?search=.
@@ -17,7 +18,7 @@ import { SITE_ORIGIN } from './product-address';
 export const CATEGORY_SLUGS: ReadonlyMap<number, string> = new Map([
   [2, 'desechables'],
   [23, 'cartuchos-y-baterias'],
-  [5, 'base-libre'],
+  [5, 'bases-libres'],
   [24, 'sales'],
   [4, 'repuestos'],
   [1, 'recargables'],
@@ -25,7 +26,10 @@ export const CATEGORY_SLUGS: ReadonlyMap<number, string> = new Map([
 ]);
 
 /** Names used before: they open their category, which then shows its own address. */
-const OLD_SLUGS: ReadonlyMap<string, number> = new Map([['esencias', 5]]);
+const OLD_SLUGS: ReadonlyMap<string, number> = new Map([
+  ['esencias', 5],
+  ['base-libre', 5],
+]);
 
 const ID_BY_SLUG = new Map([...OLD_SLUGS, ...[...CATEGORY_SLUGS].map(([id, slug]) => [slug, id] as [string, number])]);
 

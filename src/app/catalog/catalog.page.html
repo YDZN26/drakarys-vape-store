@@ -54,11 +54,24 @@
               <p class="catalog__description">{{ key | translate }}</p>
             }
             @if (liquidPair(); as other) {
-              <!-- Base libre and Sales (9.83): which one a device uses, and the other category. -->
+              <!-- Bases libres and Sales (9.83): which one a device uses, and the other category. -->
               <p class="catalog__pair">
                 {{ 'catalog.liquids.question' | translate }}
                 <a routerLink="/guides/salt-vs-freebase">{{ 'catalog.liquids.guide' | translate }}</a>
                 <a [routerLink]="other.path">{{ 'catalog.liquids.other' | translate: { name: other.name } }}</a>
+              </p>
+            }
+            @if (related(); as r) {
+              <!-- Desechables and Recargables (9.84): short and quiet, never pushing the products down. -->
+              @if (r.notice) {
+                <p class="catalog__notice">
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><path d="M12 11v5.5M12 7.6v.1"></path></svg>
+                  <span>{{ r.notice | translate }}</span>
+                </p>
+              }
+              <p class="catalog__pair catalog__pair--related">
+                {{ r.key + '.question' | translate }}
+                <a [routerLink]="r.path">{{ r.key + '.link' | translate }}</a>
               </p>
             }
           </div>

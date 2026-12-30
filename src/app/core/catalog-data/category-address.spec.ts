@@ -4,7 +4,7 @@ describe('category addresses (spec 09, 4.2)', () => {
   const SEVEN: [number, string][] = [
     [2, '/catalog/desechables'],
     [23, '/catalog/cartuchos-y-baterias'],
-    [5, '/catalog/base-libre'],
+    [5, '/catalog/bases-libres'],
     [24, '/catalog/sales'],
     [4, '/catalog/repuestos'],
     [1, '/catalog/recargables'],
@@ -25,13 +25,14 @@ describe('category addresses (spec 09, 4.2)', () => {
     expect(categoryIdFromAddress('tabaquer%C3%ADa')).toBe(3); // written by hand, then corrected
   });
 
-  it('old and numbered addresses: /catalog/esencias opens Base libre, sales-24 opens Sales', () => {
+  it('old and numbered addresses: esencias and base-libre open Bases libres, sales-24 opens Sales', () => {
     expect(categoryIdFromAddress('esencias')).toBe(5);
     expect(categoryIdFromAddress('Esencias')).toBe(5);
     expect(categoryIdFromAddress('sales-24')).toBe(24);
-    expect(categoryIdFromAddress('base-libre-5')).toBe(5);
+    expect(categoryIdFromAddress('base-libre')).toBe(5);
+    expect(categoryIdFromAddress('bases-libres-5')).toBe(5);
     // Never built again: the category shows its own address.
-    expect(categoryPath(5, 'Esencia')).toBe('/catalog/base-libre');
+    expect(categoryPath(5, 'Base libre')).toBe('/catalog/bases-libres');
   });
 
   it('a category created in the app: its name and its number, without touching code', () => {

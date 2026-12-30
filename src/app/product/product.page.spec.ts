@@ -49,6 +49,8 @@ const CATALOG = [
   p(250, 'Smok Pen V2 Kit (Rojo)', 265, 1, 1),
   p(254, 'Smok Pen V2 Kit (Azul)', 265, 1, 1),
   p(60, 'Life Pod SK (Tropical)', 225, 0, 2),
+  p(21, 'Waka Pocket 6000 Puffs (Cereza)', 175, 5, 2),
+  p(22, 'Waka Pocket 6000 Puffs (Menta)', 175, 5, 2),
 ];
 
 describe('ProductPage', () => {
@@ -227,6 +229,20 @@ describe('ProductPage', () => {
     expect(el().querySelectorAll('.product__swatch').length).toBe(2);
     expect(textOf('.product__block--notice')).toBe('Para usarlo necesitas esencia. No viene con líquido.');
   });
+
+  for (const product of CATALOG) {
+    const disposable = product.categoryId === 2;
+    it(`"¿Se puede recargar?" only in disposables (9.84): ${product.name} ${disposable ? 'has it' : 'does not'}`, () => {
+      render(product.id);
+      const section = el().querySelector('.product__refill');
+      if (disposable) {
+        expect(section?.querySelector('h2')?.textContent?.trim()).toBe('product.refillable.title');
+        expect(section?.querySelector('p')?.textContent?.trim()).toBe('product.refillable.text');
+      } else {
+        expect(section).toBeNull();
+      }
+    });
+  }
 
   it('a whole model sold out: notice and WhatsApp', () => {
     render(60);

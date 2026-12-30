@@ -25,9 +25,13 @@
     "allTitle": "Whole catalog",
     "allShort": "All",
     "description": {
-      "2": "Ready to use. When they run out, you swap them for a new one.",
+      "2": "Ready to use. When they run out, you replace them.",
+      "23": "Keep the battery and change only the cartridge.",
       "5": "For higher-power devices.",
-      "24": "For pods and low-power devices."
+      "24": "For pods and low-power devices.",
+      "4": "Pods, coils and cotton for your device.",
+      "1": "You fill them with e-liquid and use them again. E-liquid is sold separately.",
+      "3": "Blunts, rolling papers and more."
     },
     "liquids": {
       "question": "Not sure which one your device uses?",
@@ -97,6 +101,17 @@
       "battery": "In a kit with battery: {{price}}",
       "cartridge": "In a kit with cartridge: {{price}}",
       "none": "In a kit: {{price}}"
+    },
+    "related": {
+      "disposableNotice": "Some have a charging port: it only charges the battery. You can't refill them with e-liquid.",
+      "toRefillables": {
+        "question": "Looking for one you can fill?",
+        "link": "See Devices"
+      },
+      "toDisposables": {
+        "question": "Prefer one ready to use?",
+        "link": "See Disposables"
+      }
     }
   },
   "cart": {
@@ -245,6 +260,10 @@
       "savings": "You save {{savings}}",
       "add": "Add the combo for {{total}}",
       "added": "{{name}}: added to your cart"
+    },
+    "refillable": {
+      "title": "Can it be refilled?",
+      "text": "Not the e-liquid: when it runs out, you replace it. If it has a charging port, it only charges the battery."
     }
   },
   "footer": {
@@ -494,12 +513,12 @@
       "title": "What are you looking for?",
       "help": {
         "disposables": "Ready to use",
-        "cartridges": "Just swap the cartridge",
-        "refillables": "You fill them with e-liquid",
+        "cartridges": "Change only the cartridge",
         "freebase": "For higher-power devices",
         "salts": "For pods and low-power devices",
         "parts": "Pods, coils and cotton",
-        "tobacco": "Blunts, rolling papers and strips"
+        "refillables": "You fill them. E-liquid sold separately",
+        "tobacco": "Blunts, rolling papers and more"
       }
     },
     "finder": {
@@ -644,15 +663,15 @@
     "use": {
       "disposable": {
         "name": "Disposable",
-        "help": "Ready to use. When it runs out, you buy another."
+        "help": "Ready to use. When it runs out, you buy another. You can't add e-liquid to it."
       },
       "cartridge": {
         "name": "Change only the cartridge",
         "help": "Keep the battery and pick a new flavor each time."
       },
       "refill": {
-        "name": "Fill it myself",
-        "help": "Refill it with the e-liquid you like."
+        "name": "Refillable: I fill it myself",
+        "help": "Fill it with the e-liquid you like. E-liquid is sold separately."
       }
     },
     "budgetQuestion": "How much do you want to spend to start?",

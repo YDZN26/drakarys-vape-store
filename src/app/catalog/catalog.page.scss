@@ -129,13 +129,39 @@ ion-content {
   font-size: 16px;
 }
 
+.catalog__notice {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  border-radius: var(--dk-radius);
+  background: var(--dk-card);
+  color: var(--dk-text-2);
+  font-size: 14px;
+  line-height: 1.4;
+
+  svg {
+    flex: none;
+    margin-top: 2px;
+    color: var(--dk-blue);
+  }
+}
+
+// Phone: question and links in one flowing line; computer sidebar: one under the other.
 .catalog__pair {
   margin: 8px 0 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
   color: var(--dk-text-2);
   font-size: 15px;
+
+  @media (min-width: 1024px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
   a {
     display: inline-flex;

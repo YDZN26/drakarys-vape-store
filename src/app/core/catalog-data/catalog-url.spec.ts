@@ -69,8 +69,9 @@ describe('catalog address', () => {
     expect(catalogAddressOf(tree('/catalog?categoryId=2'))).toEqual({ segment: null, params: { categoryId: '2' } });
     expect(catalogAddressOf(tree('/product/x-38'))).toBeNull();
     expect(catalogAddressOf(tree('/catalog/a/b'))).toBeNull();
-    expect(catalogCategoryIdOf(tree('/catalog/esencias'))).toBe(5); // old name of Base libre
+    expect(catalogCategoryIdOf(tree('/catalog/esencias'))).toBe(5); // old names of Bases libres
     expect(catalogCategoryIdOf(tree('/catalog/base-libre'))).toBe(5);
+    expect(catalogCategoryIdOf(tree('/catalog/bases-libres'))).toBe(5);
     expect(catalogCategoryIdOf(tree('/catalog/sales'))).toBe(24);
     expect(catalogCategoryIdOf(tree('/catalog?categoryId=23'))).toBe(23);
     expect(catalogCategoryIdOf(tree('/catalog'))).toBeNull();

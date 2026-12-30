@@ -276,6 +276,12 @@
                   <p>{{ t(liquid) }}</p>
                 </section>
               }
+              @if (isDisposable()) {
+                <section class="product__block product__refill" aria-labelledby="product-refill-title">
+                  <h2 class="product__h2" id="product-refill-title">{{ 'product.refillable.title' | translate }}</h2>
+                  <p>{{ 'product.refillable.text' | translate }}</p>
+                </section>
+              }
               @if (isRefillable()) {
                 <section class="product__block product__block--notice">
                   <p>{{ needsELiquid() }}</p>

@@ -101,9 +101,9 @@ describe('HomePage', () => {
   it('categories in the database order, each with a different photo', async () => {
     setUp();
     await open();
-    expect(texts('.home-category__name')).toEqual(['Desechables', 'Cartuchos y baterías', 'Recargables', 'Base libre']);
+    expect(texts('.home-category__name')).toEqual(['Desechables', 'Cartuchos y baterías', 'Recargables', 'Bases libres']);
     expect(Array.from(el().querySelectorAll('.home-category')).map(a => a.getAttribute('href'))).toEqual([
-      '/catalog/desechables', '/catalog/cartuchos-y-baterias', '/catalog/recargables', '/catalog/base-libre',
+      '/catalog/desechables', '/catalog/cartuchos-y-baterias', '/catalog/recargables', '/catalog/bases-libres',
     ]);
     const photos = Array.from(el().querySelectorAll('.home-category__photo img')).map(i => i.getAttribute('src'));
     expect(new Set(photos).size).toBe(photos.length);

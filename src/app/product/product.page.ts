@@ -24,7 +24,7 @@ import { formatBs } from '../shared/ui/price/format-bs';
 import { NotFoundContentComponent } from '../not-found/not-found-content.component';
 import { BATTERY_CARTRIDGES, FITTING_NOTICE } from './content/compatibility';
 import { comboSelection, productCombo } from './product-combo';
-import { NEEDS_E_LIQUID, REFILLABLE_CATEGORY_ID, Text, WARRANTY, contentOf } from './content/model-content';
+import { DISPOSABLE_CATEGORY_ID, NEEDS_E_LIQUID, REFILLABLE_CATEGORY_ID, Text, WARRANTY, contentOf } from './content/model-content';
 import {
   BatteryOffer,
   SealedKitOffer,
@@ -224,6 +224,8 @@ export class ProductPage implements ViewWillEnter {
       .filter((m): m is NonNullable<typeof m> => !!m);
   });
   readonly isRefillable = computed(() => this.model()?.categoryId === REFILLABLE_CATEGORY_ID);
+  /** "¿Se puede recargar?" in every disposable (9.84); no model is said to have a charging port. */
+  readonly isDisposable = computed(() => this.model()?.categoryId === DISPOSABLE_CATEGORY_ID);
 
   private readonly pageMeta = inject(PageMetaService);
 
