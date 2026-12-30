@@ -59,7 +59,8 @@ export class HomePage implements ViewWillEnter {
   private readonly meta = inject(PageMetaService);
 
   readonly disposablesId = DISPOSABLE_CATEGORY_ID;
-  readonly skeletons = [0, 1, 2, 3, 4, 5];
+  // Seven, as the categories (9.83): nothing moves when they arrive.
+  readonly skeletons = [0, 1, 2, 3, 4, 5, 6];
 
   private readonly categories = toSignal(inject(CategoryService).getCategories(), { initialValue: [] });
   private readonly models = computed(() => (this.store.status() === 'ready' ? this.store.models() : []));

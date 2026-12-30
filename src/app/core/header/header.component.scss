@@ -166,7 +166,14 @@
   gap: 0 26px;
   font-weight: 600;
 
+  // Seven categories and three sections in one line from 1024 px, in both languages (9.83).
+  @media (max-width: 1279.98px) {
+    gap: 0 16px;
+    font-size: 15px;
+  }
+
   a {
+    white-space: nowrap;
     padding: 14px 0 11px;
     border-bottom: 3px solid transparent;
     color: var(--dk-text);
