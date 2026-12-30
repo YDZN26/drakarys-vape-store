@@ -7,7 +7,7 @@ const tree = (url: string): UrlTree => new DefaultUrlSerializer().parse(url);
 describe('catalog address', () => {
   it('the category comes from the path (4.2); the old ?categoryId= is still read', () => {
     expect(parseCatalogQuery({}, 'desechables')).toEqual(emptyQuery(2));
-    expect(parseCatalogQuery({}, 'accesorios-24')).toEqual(emptyQuery(24));
+    expect(parseCatalogQuery({}, 'accesorios-99')).toEqual(emptyQuery(99));
     expect(parseCatalogQuery({ categoryId: '5' }, 'desechables').categoryId).toBe(2); // the path wins
     expect(parseCatalogQuery({}, 'no-existe')).toEqual({ ...emptyQuery(), categoryAsked: true });
     expect(parseCatalogQuery({ categoryId: '2' })).toEqual({ ...emptyQuery(2) });
@@ -69,7 +69,10 @@ describe('catalog address', () => {
     expect(catalogAddressOf(tree('/catalog?categoryId=2'))).toEqual({ segment: null, params: { categoryId: '2' } });
     expect(catalogAddressOf(tree('/product/x-38'))).toBeNull();
     expect(catalogAddressOf(tree('/catalog/a/b'))).toBeNull();
-    expect(catalogCategoryIdOf(tree('/catalog/esencias'))).toBe(5);
+    expect(catalogCategoryIdOf(tree('/catalog/esencias'))).toBe(5); // old names of Bases libres
+    expect(catalogCategoryIdOf(tree('/catalog/base-libre'))).toBe(5);
+    expect(catalogCategoryIdOf(tree('/catalog/bases-libres'))).toBe(5);
+    expect(catalogCategoryIdOf(tree('/catalog/sales'))).toBe(24);
     expect(catalogCategoryIdOf(tree('/catalog?categoryId=23'))).toBe(23);
     expect(catalogCategoryIdOf(tree('/catalog'))).toBeNull();
     expect(catalogCategoryIdOf(tree('/promotions'))).toBeNull();

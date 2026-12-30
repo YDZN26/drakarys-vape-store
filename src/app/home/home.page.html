@@ -106,7 +106,7 @@
       <!-- Categories in the order of the database, each with its own photo. -->
       <section class="home-section" aria-labelledby="home-categories">
         <h2 class="dk-title home-h2" id="home-categories">{{ 'home.categories.title' | translate }}</h2>
-        <ul class="home-categories" role="list">
+        <ul class="home-categories" role="list" [style.--home-category-count]="categoryCards().length || skeletons.length">
           @for (card of categoryCards(); track card.category.id) {
             <li>
               <a class="home-category" [routerLink]="card.category | categoryLink">
@@ -119,10 +119,12 @@
                     </span>
                   }
                 </span>
-                <strong class="home-category__name">{{ card.category.name | categoryName: card.category.id }}</strong>
-                @if (card.helpKey) {
-                  <span class="home-category__help">{{ 'home.categories.help.' + card.helpKey | translate }}</span>
-                }
+                <span class="home-category__text">
+                  <strong class="home-category__name">{{ card.category.name | categoryName: card.category.id }}</strong>
+                  @if (card.helpKey) {
+                    <span class="home-category__help">{{ 'home.categories.help.' + card.helpKey | translate }}</span>
+                  }
+                </span>
               </a>
             </li>
           } @empty {

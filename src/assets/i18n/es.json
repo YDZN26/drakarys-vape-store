@@ -25,7 +25,18 @@
     "allTitle": "Todo el catálogo",
     "allShort": "Todo",
     "description": {
-      "2": "Listos para usar. Cuando se acaban, los cambias por otro."
+      "2": "Listos para usar. Cuando se acaban, los cambias por otro.",
+      "23": "Guardas la batería y cambias solo el cartucho.",
+      "5": "Para equipos de más potencia.",
+      "24": "Para pods y equipos de baja potencia.",
+      "4": "Pods, resistencias y algodón para tu equipo.",
+      "1": "Los llenas tú con esencia y los vuelves a usar. La esencia se compra aparte.",
+      "3": "Blunts, papelillos y más."
+    },
+    "liquids": {
+      "question": "¿No sabes cuál usa tu equipo?",
+      "guide": "Lee la guía de sales y base libre",
+      "other": "Ver {{name}}"
     },
     "promotionsFailed": "No pudimos cargar las promociones. Algunos precios pueden ser menores.",
     "loadError": "No pudimos cargar el catálogo",
@@ -90,6 +101,17 @@
       "battery": "En kit con batería: {{price}}",
       "cartridge": "En kit con cartucho: {{price}}",
       "none": "En kit: {{price}}"
+    },
+    "related": {
+      "disposableNotice": "Algunos tienen entrada de carga: es solo para la batería. No se les puede poner más esencia.",
+      "toRefillables": {
+        "question": "¿Buscas uno que se llene?",
+        "link": "Ver Recargables"
+      },
+      "toDisposables": {
+        "question": "¿Prefieres uno listo para usar?",
+        "link": "Ver Desechables"
+      }
     }
   },
   "cart": {
@@ -238,6 +260,10 @@
       "savings": "Ahorras {{savings}}",
       "add": "Agregar el combo por {{total}}",
       "added": "{{name}}: agregado al carrito"
+    },
+    "refillable": {
+      "title": "¿Se puede recargar?",
+      "text": "El líquido no: cuando se acaba, lo cambias por otro. Si trae entrada de carga, es solo para la batería."
     }
   },
   "footer": {
@@ -488,10 +514,11 @@
       "help": {
         "disposables": "Listos para usar",
         "cartridges": "Cambias solo el cartucho",
-        "refillables": "Los llenas con esencia",
-        "liquids": "Base libre y sales",
+        "freebase": "Para equipos de más potencia",
+        "salts": "Para pods y equipos de baja potencia",
         "parts": "Pods, resistencias y algodón",
-        "tobacco": "Blunts, papelillos y hojitas"
+        "refillables": "Los llenas tú. La esencia va aparte",
+        "tobacco": "Blunts, papelillos y más"
       }
     },
     "finder": {
@@ -636,15 +663,15 @@
     "use": {
       "disposable": {
         "name": "Desechable",
-        "help": "Listo para usar. Cuando se acaba, compras otro."
+        "help": "Listo para usar. Cuando se acaba, compras otro. No se le pone esencia."
       },
       "cartridge": {
         "name": "Cambiar solo el cartucho",
         "help": "Guardas la batería y eliges un sabor nuevo cada vez."
       },
       "refill": {
-        "name": "Llenarlo yo",
-        "help": "Rellenas con la esencia que quieras."
+        "name": "Recargable: lo lleno yo",
+        "help": "Lo llenas con la esencia que quieras. La esencia se compra aparte."
       }
     },
     "budgetQuestion": "¿Cuánto quieres gastar para empezar?",

@@ -72,23 +72,25 @@ El catálogo pasa de 461 tarjetas a 194, que es buena parte de la mejora. Tambi�
 |---|---|
 | Desechables (2) | `/catalog/desechables` |
 | Cartuchos y baterías (23) | `/catalog/cartuchos-y-baterias` |
-| Esencias (5) | `/catalog/esencias` |
+| Bases libres (5) | `/catalog/bases-libres` (antes `/catalog/esencias` y `/catalog/base-libre`, que se corrigen solas) |
+| Sales (24) | `/catalog/sales` |
 | Repuestos (4) | `/catalog/repuestos` |
 | Recargables (1) | `/catalog/recargables` |
 | Tabaquería (3) | `/catalog/tabaqueria` |
-| Una nueva creada en la app | `/catalog/<nombre>-<id>`, por ejemplo `/catalog/accesorios-24` |
+| Una nueva creada en la app | `/catalog/<nombre>-<id>`, por ejemplo `/catalog/accesorios-99` |
 | Todo el catálogo | `/catalog` |
 | Búsqueda | `/catalog?search=…` |
 
-- Siempre en español, también en la página en inglés. Los seis nombres están fijos por id en `core/catalog-data/category-address.ts`: cambiar el nombre de una categoría en la app no cambia su dirección.
+- Siempre en español, también en la página en inglés. Los siete nombres están fijos por id en `core/catalog-data/category-address.ts`: cambiar el nombre de una categoría en la app no cambia su dirección.
 - Una categoría nueva funciona sola, sin tocar código, con el mismo formato que los productos (nombre de la app y su número al final). Allí manda el número.
 - **Una sola función** crea las direcciones (`categoryPath`, en las pantallas el pipe `categoryLink`) y otra las lee (`categoryIdFromAddress`).
 - Los filtros y el orden siguen como parámetros: `/catalog/desechables?brand=waka&sort=price-asc`. Cambiar de categoría limpia los filtros y vuelve arriba; volver desde un producto conserva categoría, filtros y posición. La categoría activa se marca en el menú y en la tira del celular, que se desplaza sola para mostrarla completa (9.82).
 - Hay **una sola página de catálogo** para todas las categorías: la categoría es una ruta hija sin componente (`catalog/catalog.routes.ts`). Así Ionic no apila una página por categoría ni deja la anterior en pantalla, y atrás y adelante recorren las categorías visitadas.
 - **Direcciones antiguas:** `/catalog?categoryId=2`, con o sin filtros, abre su categoría y se corrige sola a `/catalog/desechables?…`, sin recargar, sin agregar historial y sin perder los filtros ni otros parámetros. También se corrigen `/catalog/desechables-2` y nombres escritos a mano (`/catalog/Tabaquería`).
-- Una categoría que no existe (`/catalog/no-existe`, `/catalog/algo-999`, `/catalog?categoryId=999`) muestra la página no encontrada, sin indexar (antes mostraba todo el catálogo). Si la lista de categorías no se pudo leer, las seis fijas siguen funcionando y no se rechaza ninguna otra.
+- Una categoría que no existe (`/catalog/no-existe`, `/catalog/algo-999`, `/catalog?categoryId=999`) muestra la página no encontrada, sin indexar (antes mostraba todo el catálogo). Si la lista de categorías no se pudo leer, las siete fijas siguen funcionando y no se rechaza ninguna otra.
 - Cada categoría tiene título, descripción y dirección canónica propios, con el dominio real y sin filtros (`https://drakarysvapestore.com/catalog/desechables`). `/catalog` tiene la suya; la búsqueda no.
-- Las seis están en `sitemap.xml`.
+- Las siete están en `sitemap.xml` (`/catalog/esencias` ya no).
+- **Nombres antiguos:** `/catalog/esencias` y `/catalog/base-libre` abren Bases libres y se corrigen solas a `/catalog/bases-libres`, igual que `/catalog?categoryId=5`, conservando los filtros (9.83, 9.84).
 
 **Otras direcciones**
 - El finder guarda el presupuesto por nombre: `/finder?use=cartridge&budget=de-150-a-300` (`hasta-150`, `de-150-a-300`, `mas-de-300`); `budget=0/1/2` se sigue leyendo.
@@ -320,7 +322,7 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
 14. **Repositorio público:** el informe de la app no se sube.
 15. **Idioma de los documentos:** la Spec 09 y sus planes quedan en español, como excepción a `CLAUDE.md`.
 16. **Orden de categorías:** el de la base (`orden`), aunque la maqueta muestre otro.
-17. **Nombres de categorías:** en plural en toda la página ("Desechables", "Esencias"). En inglés se mantienen los actuales.
+17. **Nombres de categorías:** en plural en toda la página ("Desechables", "Repuestos", "Bases libres"); "Sales" queda así. En la base la categoría 5 sigue siendo "Base libre" (9.84). En inglés se mantienen los actuales.
 18. **WhatsApp:** el número existe solo en `WHATSAPP_NUMBER`. `store-info.ts` lo lee del entorno y el formato visible ("7496 2405") se calcula a partir de él.
 19. **Redes sociales:** Instagram y Facebook quedan en una línea discreta del pie, con los enlaces actuales.
 20. **Buscador vacío:** muestra los chips "Prueba con" de la maqueta (Uva, Menta, Life Pod, Smok). Los cuatro deben dar resultados.
@@ -353,7 +355,7 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
 47. **Datos al día:** si el catálogo en memoria tiene más de 5 minutos, al entrar se vuelven a leer productos y promociones, sin vaciar la pantalla ni perder la posición.
 48. **Filtros y navegación:** cambiar de categoría desde el encabezado limpia los filtros y vuelve arriba; al volver desde un producto se conservan. Un filtro activo no desaparece aunque quede en 0. Una dirección con filtros mal escritos no rompe la página: se ignora lo inválido. Una categoría que no existe muestra la página no encontrada (4.2).
 49. **Si fallan las promociones en el catálogo:** precios normales con el aviso "No pudimos cargar las promociones. Algunos precios pueden ser menores." y "Reintentar". Sin precios tachados, avisos de kit ni filtro de promoción.
-50. **Descripción de categoría:** solo se muestra la de Desechables, que viene de la maqueta. Las demás categorías no llevan descripción hasta que Daniel la confirme.
+50. **Descripción de categoría:** las siete categorías llevan descripción debajo del título, en computadora y celular (textos en 9.84). `/catalog` y la búsqueda no llevan.
 51. **Página de producto por modelo:** `/product/<nombre>-<id>` (4.2) abre el modelo con esa variante elegida. Al cambiar de variante la dirección se reemplaza sin llenar el historial: el botón atrás vuelve al catálogo con sus filtros y su posición, y recargar o compartir abre la variante elegida.
 52. **Línea en español debajo de una variante en inglés:** palabras traducidas separadas por "·" ("Sandía · Helado"), solo si se conocen todas. Sin "Foto pendiente" en la tarjeta sin foto.
 53. **Compatibilidad y kit:** ser compatible no significa tener kit; el precio siempre sale del servicio. En un cartucho se ofrece primero la batería disponible que da el total más bajo y se nombran las otras. Si la batería necesita la gomita adaptadora o el adaptador, se avisa antes de agregarla. Si el carrito ya tiene una batería compatible, no se ofrece otra ("Ya tienes la batería en tu carrito"). Con varios cartuchos se agrega una sola batería, y el total coincide con el del carrito. En el cartucho Eco III, si el mismo sabor está disponible en el Kit Eco III sellado, se muestra también esa opción con su precio, aclarando que no trae adaptador. En la página de una batería solo hay un enlace para elegir el cartucho.
@@ -412,3 +414,28 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
     - Se comprueba al abrir la página, al volver a la pestaña y cada minuto mientras está abierta; nunca mientras se envía un pedido ni mientras la pestaña se está ocultando. Al vencer se borran también nombre, entrega, ubicación y avisos de batería cerrados; el contador del encabezado queda en 0, también en las otras pestañas abiertas. En el carrito aparece una vez "Vaciamos tu carrito porque pasó mucho tiempo sin cambios" ("We emptied your cart because it went a long time without changes"), con "Ver el catálogo".
     - Se guarda en `localStorage` solo `drakarys_cart_times`: `changedAt` (último cambio) y `sentAt` (último envío), en milisegundos, sin datos personales. Un carrito sin fecha (de antes de este cambio) empieza a contar desde la primera visita con esta versión. Una fecha dañada cuenta desde ahora; una fecha futura (reloj mal puesto) también: el carrito no se vuelve eterno ni se vacía por ella.
     - **Tira de categorías en celular:** al entrar o cambiar de categoría, la tira se desplaza de lado para mostrar completa la categoría activa, con 16 px de margen. Solo se mueve la tira, nunca la página; sin animación si el sistema pide reducir movimiento.
+83. **Esencia dividida en Base libre y Sales (30 dic 2026):** en la base, la categoría 5 pasó de "Esencia" a "Base libre" (orden 3) y se creó la 24, "Sales" (orden 4); Repuesto, Recargable y Tabaquería pasaron a 5, 6 y 7. La página solo se adapta; la base no se toca.
+    - **Nombres y direcciones:** Base libre / "Freebase E-Liquids", `/catalog/base-libre` (desde 9.84, `/catalog/bases-libres`); Sales / "Nic Salts", `/catalog/sales`. `/catalog/esencias` y `/catalog?categoryId=5` abren Base libre y se corrigen solas, con los filtros; `/catalog/sales-24` y `/catalog?categoryId=24` abren Sales. Título, descripción y canónica propios; en `sitemap.xml` entran las dos y sale `esencias` (16 direcciones).
+    - **Textos cortos** (inicio y descripción de la categoría): Base libre "Para equipos de más potencia" / "For higher-power devices"; Sales "Para pods y equipos de baja potencia" / "For pods and low-power devices". Al inicio de las dos páginas: "¿No sabes cuál usa tu equipo?" ("Not sure which one your device uses?") con "Lee la guía de sales y base libre" (`/guides/salt-vs-freebase`) y "Ver Sales" / "Ver Base libre" (la otra categoría, sin filtros).
+    - **Se comportan como Esencias:** variantes llamadas "sabores", filtros de marca, tipo de sabor y precio, sin rangos de puffs. "Esencia" como palabra general no cambia ("Para usarlo necesitas esencia"); buscar "esencia" sigue encontrando Base libre, y "sal" o "sales", Sales.
+    - **Inicio con siete categorías:** nunca una tarjeta sola en la última fila. Celular: dos columnas y la primera tarjeta (Desechables) a lo ancho, con la foto al lado del texto. De 640 a 1279 px: cuatro columnas, la primera ocupa dos. Desde 1280 px: las siete en una fila. Cada tarjeta con su propia foto; sin foto, la tarjeta de color. Mientras cargan se muestran siete tarjetas vacías, para que nada se mueva.
+    - **Menú de computadora:** las siete categorías y las secciones caben en una línea desde 1024 px, en español e inglés, sin cortar textos. La tira del celular no cambia.
+    - **Datos de prueba:** `catalog-2026-12-30.fixture.ts`, leído (solo lectura) el 30 dic 2026, reemplaza al del 24 dic. Modelos disponibles / con agotados: Desechables 34/56, Cartuchos y baterías 19/20, Base libre 26/27, Sales 15/21, Repuestos 34/39, Recargables 14/17, Tabaquería 47/48; en total 189/228. Las pruebas usan 98 y 99 como categorías inventadas.
+84. **Bases libres, descripciones y desechables frente a recargables (30 dic 2026):** la base no se toca.
+    - **Plural:** la categoría 5 se muestra como "Bases libres" en toda la página (en inglés sigue "Freebase E-Liquids"; en la base sigue "Base libre"). Su dirección es `/catalog/bases-libres`; `/catalog/base-libre`, `/catalog/esencias` y `/catalog?categoryId=5` la abren y se corrigen solas, con los filtros. Sitemap, canónica, títulos y los enlaces entre Sales y Bases libres usan la nueva.
+    - **Descripción en las siete categorías**, debajo del título:
+        - Desechables: "Listos para usar. Cuando se acaban, los cambias por otro." / "Ready to use. When they run out, you replace them."
+        - Cartuchos y baterías: "Guardas la batería y cambias solo el cartucho." / "Keep the battery and change only the cartridge."
+        - Bases libres: "Para equipos de más potencia." / "For higher-power devices."
+        - Sales: "Para pods y equipos de baja potencia." / "For pods and low-power devices."
+        - Repuestos: "Pods, resistencias y algodón para tu equipo." / "Pods, coils and cotton for your device."
+        - Recargables: "Los llenas tú con esencia y los vuelves a usar. La esencia se compra aparte." / "You fill them with e-liquid and use them again. E-liquid is sold separately."
+        - Tabaquería: "Blunts, papelillos y más." / "Blunts, rolling papers and more."
+    - **Tarjetas del inicio**, la misma idea más corta: "Listos para usar", "Cambias solo el cartucho", "Para equipos de más potencia", "Para pods y equipos de baja potencia", "Pods, resistencias y algodón", "Los llenas tú. La esencia va aparte", "Blunts, papelillos y más" (en inglés: "Ready to use", "Change only the cartridge", "For higher-power devices", "For pods and low-power devices", "Pods, coils and cotton", "You fill them. E-liquid sold separately", "Blunts, rolling papers and more"). Ya no dicen "hojitas".
+    - **No confundir desechables con recargables** (los clientes ven la entrada de carga y creen que se les pone esencia):
+        - Desechables: aviso breve, gris y con un ícono de información (no de error): "Algunos tienen entrada de carga: es solo para la batería. No se les puede poner más esencia." / "Some have a charging port: it only charges the battery. You can't refill them with e-liquid." Debajo, "¿Buscas uno que se llene? Ver Recargables" / "Looking for one you can fill? See Devices".
+        - Recargables: solo "¿Prefieres uno listo para usar? Ver Desechables" / "Prefer one ready to use? See Disposables" (lo de la esencia ya está en la descripción).
+        - Ninguna otra categoría ni la búsqueda los muestran.
+        - Cada producto de Desechables tiene la sección "¿Se puede recargar?": "El líquido no: cuando se acaba, lo cambias por otro. Si trae entrada de carga, es solo para la batería." / "Can it be refilled?": "Not the e-liquid: when it runs out, you replace it. If it has a charging port, it only charges the battery." Ningún otro producto la tiene. Nunca se dice que un modelo concreto tiene entrada de carga: ese dato no está en la base.
+        - /finder: "Desechable" agrega "No se le pone esencia." ("You can't add e-liquid to it."); "Llenarlo yo" pasa a "Recargable: lo lleno yo" ("Refillable: I fill it myself"), con "Lo llenas con la esencia que quieras. La esencia se compra aparte." ("Fill it with the e-liquid you like. E-liquid is sold separately.").
+        - En 390 px los productos siguen apareciendo en la primera pantalla de Desechables.

@@ -31,6 +31,8 @@ const PRODUCTS = [
   product(70, 'Life Pod Fit 30000 Puffs (Mint Bubblegum)', 2, 285, 0),
   product(36, 'Batería Life Pod Eco II', 23, 185),
   product(80, 'Esencia BTV 60ml 3mg (Grape)', 5, 165),
+  product(81, 'Esencia BTV 60ml 3mg (Mango)', 5, 165),
+  product(375, 'Sal Vgod Iced 30ml 25mg (Grape)', 24, 120),
 ];
 
 @Component({ selector: 'app-product-stub', template: 'product' })
@@ -73,7 +75,7 @@ describe('CatalogPage', () => {
         { provide: CatalogStore, useValue: store },
         {
           provide: CategoryService,
-          useValue: { getCategories: () => of([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 24, name: 'Accesorios Únicos' }]) },
+          useValue: { getCategories: () => of([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 5, name: 'Base libre' }, { id: 24, name: 'Sales' }, { id: 98, name: 'Accesorios Únicos' }]) },
         },
         { provide: CartService, useValue: { totalItemCount$: new BehaviorSubject(0) } },
         { provide: StoreHoursService, useValue: { open: signal(true) } },
@@ -93,7 +95,7 @@ describe('CatalogPage', () => {
 
   it('without a category: the whole catalog', async () => {
     await open('/catalog');
-    expect(cardNames().length).toBe(5);
+    expect(cardNames().length).toBe(6);
     expect(el().querySelector('.catalog__title')?.textContent).toContain('catalog.allTitle');
     expect(canonical()).toBe('https://drakarysvapestore.com/catalog');
   });
@@ -112,11 +114,11 @@ describe('CatalogPage', () => {
     });
 
     it('a category created in the app works with its name and number', async () => {
-      await open('/catalog/accesorios-unicos-24');
+      await open('/catalog/accesorios-unicos-98');
       expect(el().querySelector('app-not-found-content')).toBeNull();
-      expect(router.url).toBe('/catalog/accesorios-unicos-24');
-      expect(canonical()).toBe('https://drakarysvapestore.com/catalog/accesorios-unicos-24');
-      expect(el().querySelector('.catalog-strip a:nth-child(4)')?.getAttribute('href')).toBe('/catalog/accesorios-unicos-24');
+      expect(router.url).toBe('/catalog/accesorios-unicos-98');
+      expect(canonical()).toBe('https://drakarysvapestore.com/catalog/accesorios-unicos-98');
+      expect(el().querySelector('.catalog-strip a:nth-child(6)')?.getAttribute('href')).toBe('/catalog/accesorios-unicos-98');
     });
 
     it('the old address opens its category and is corrected, keeping the filters, without a new history entry', async () => {
@@ -134,9 +136,9 @@ describe('CatalogPage', () => {
       await open('/catalog/desechables-2'); // a wrong name: the number counts
       await harness.fixture.whenStable();
       expect(router.url).toBe('/catalog/desechables');
-      await open('/catalog/otro-nombre-24');
+      await open('/catalog/otro-nombre-98');
       await harness.fixture.whenStable();
-      expect(router.url).toBe('/catalog/accesorios-unicos-24');
+      expect(router.url).toBe('/catalog/accesorios-unicos-98');
     });
 
     for (const url of ['/catalog/no-existe', '/catalog/algo-999', '/catalog?categoryId=999', '/catalog?categoryId=abc', '/catalog/0']) {
@@ -151,6 +153,82 @@ describe('CatalogPage', () => {
         expect(canonical()).toBeNull();
       });
     }
+
+    it('Bases libres and Sales (9.83): own address, title, description and canonical; old addresses corrected with the filters', async () => {
+      await open('/catalog/bases-libres');
+      expect(cardNames()).toEqual(['Esencia BTV 60ml 3mg']);
+      expect(el().querySelector('.catalog__title')?.textContent?.trim()).toBe('Bases libres');
+      expect(el().querySelector('.catalog__description')?.textContent).toContain('catalog.description.5');
+      expect(canonical()).toBe('https://drakarysvapestore.com/catalog/bases-libres');
+      await open('/catalog/sales');
+      expect(cardNames()).toEqual(['Sal Vgod Iced 30ml 25mg']);
+      expect(el().querySelector('.catalog__title')?.textContent?.trim()).toBe('Sales');
+      expect(el().querySelector('.catalog__description')?.textContent).toContain('catalog.description.24');
+      expect(canonical()).toBe('https://drakarysvapestore.com/catalog/sales');
+
+      for (const [old, fixed] of [
+        ['/catalog/esencias?brand=btv&sort=price-asc', '/catalog/bases-libres?brand=btv&sort=price-asc'],
+        ['/catalog/base-libre?brand=btv', '/catalog/bases-libres?brand=btv'],
+        ['/catalog?categoryId=5&brand=btv', '/catalog/bases-libres?brand=btv'],
+        ['/catalog/sales-24', '/catalog/sales'],
+        ['/catalog?categoryId=24&sort=price-asc', '/catalog/sales?sort=price-asc'],
+      ]) {
+        await open(old);
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(router.url).withContext(old).toBe(fixed);
+        expect(el().querySelector('app-not-found-content')).withContext(old).toBeNull();
+      }
+    });
+
+    it('Bases libres and Sales: "¿No sabes cuál usa tu equipo?", the guide and the other category; switching and going back', async () => {
+      await open('/catalog/bases-libres?brand=btv');
+      const links = () => Array.from(el().querySelectorAll<HTMLAnchorElement>('.catalog__pair a'));
+      expect(el().querySelector('.catalog__pair')?.textContent).toContain('catalog.liquids.question');
+      expect(links().map(a => a.getAttribute('href'))).toEqual(['/guides/salt-vs-freebase', '/catalog/sales']);
+      const page = harness.routeDebugElement!.componentInstance;
+      links()[1].click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+      expect(router.url).toBe('/catalog/sales'); // a new category: no filters of the other
+      expect(harness.routeDebugElement!.componentInstance).toBe(page);
+      expect(cardNames()).toEqual(['Sal Vgod Iced 30ml 25mg']);
+      expect(links().map(a => a.getAttribute('href'))).toEqual(['/guides/salt-vs-freebase', '/catalog/bases-libres']);
+      await open('/catalog/bases-libres?brand=btv'); // back: the filters as they were
+      expect(cardNames()).toEqual(['Esencia BTV 60ml 3mg']);
+      expect(router.url).toBe('/catalog/bases-libres?brand=btv');
+      // Not on other categories, nor on a search.
+      await open('/catalog/desechables');
+      expect(el().querySelector('a[href="/guides/salt-vs-freebase"]')).toBeNull();
+      await open('/catalog?search=uva');
+      expect(el().querySelector('.catalog__pair')).toBeNull();
+    });
+
+    it('a description under the title in all seven categories (9.84)', async () => {
+      for (const [slug, id] of [['desechables', 2], ['cartuchos-y-baterias', 23], ['bases-libres', 5], ['sales', 24], ['repuestos', 4], ['recargables', 1], ['tabaqueria', 3]] as const) {
+        await open('/catalog/' + slug);
+        expect(el().querySelector('.catalog__heading .catalog__description')?.textContent?.trim()).withContext(slug).toBe(`catalog.description.${id}`);
+      }
+      await open('/catalog');
+      expect(el().querySelector('.catalog__description')).toBeNull();
+    });
+
+    it('Desechables: the charging-port notice and "Ver Recargables"; Recargables: "Ver Desechables" without the notice; none elsewhere', async () => {
+      await open('/catalog/desechables');
+      expect(el().querySelector('.catalog__notice')?.textContent?.trim()).toBe('catalog.related.disposableNotice');
+      expect(el().querySelector('.catalog__pair--related')?.textContent).toContain('catalog.related.toRefillables.question');
+      expect(el().querySelector('.catalog__pair--related a')?.getAttribute('href')).toBe('/catalog/recargables');
+      await open('/catalog/recargables');
+      expect(el().querySelector('.catalog__notice')).toBeNull();
+      expect(el().querySelector('.catalog__pair--related')?.textContent).toContain('catalog.related.toDisposables.question');
+      expect(el().querySelector('.catalog__pair--related a')?.getAttribute('href')).toBe('/catalog/desechables');
+      for (const slug of ['cartuchos-y-baterias', 'bases-libres', 'sales', 'repuestos', 'tabaqueria']) {
+        await open('/catalog/' + slug);
+        expect(el().querySelector('.catalog__notice, .catalog__pair--related')).withContext(slug).toBeNull();
+      }
+      await open('/catalog?search=waka');
+      expect(el().querySelector('.catalog__notice')).toBeNull();
+    });
 
     it('changing category clears the filters and goes back to the top, in the same page', async () => {
       await open('/catalog/desechables?brand=waka');
@@ -296,7 +374,7 @@ describe('CatalogPage', () => {
     await open('/catalog?search=uva');
     expect(el().querySelector('app-search-results')).not.toBeNull();
     const names = Array.from(el().querySelectorAll('.results__name')).map(n => n.textContent?.trim());
-    expect(names).toEqual(['Gippro 600 Puffs', 'Black Sheep Dual 40000 Puffs', 'Esencia BTV 60ml 3mg']);
+    expect(names).toEqual(['Gippro 600 Puffs', 'Black Sheep Dual 40000 Puffs', 'Esencia BTV 60ml 3mg', 'Sal Vgod Iced 30ml 25mg']);
   });
 
   it('reads old data again when the page opens', async () => {

@@ -13,7 +13,8 @@ const NORD = [
   product(285, 'Smok Nord 50W Kit (Blue Grey Cobra)', 425, { categoryId: 1 }),
   product(287, 'Smok Nord 50W Kit (Black Carbon Fiber)', 425, { categoryId: 1, stock: 0 }),
 ];
-const VAPLUCKY = product(441, 'Sale Vaplucky 5ml Sabores Variados', 25, { categoryId: 5 });
+// In Sales (24) and renamed "Sal" since 30 Dec 2026; the combo groups keep their names.
+const VAPLUCKY = product(441, 'Sal Vaplucky 5ml Sabores Variados', 25, { categoryId: 24 });
 const LIFE_POD_ONE = [67, 68].map(id => product(id, `Life Pod One 40000 Puffs (Flavor ${id})`, 335, { categoryId: 2 }));
 const MORFBAR = [183, 184].map(id => product(id, `Smok Morfbar Touch 20000 Puffs (Flavor ${id})`, 235, { categoryId: 2 }));
 const ALL = [...PRODUCTS, ...NORD, VAPLUCKY, ...LIFE_POD_ONE, ...MORFBAR];
@@ -56,7 +57,7 @@ describe('combos and own prices on screen (spec 09, 4.5)', () => {
     const nord = modelNamed(catalog(), 'Smok Nord 50W Kit');
     expect(nord.combo).toEqual({ promotionId: 17, name: COMBO_NORD.name, says: 'amount', value: 60 });
     expect(hasPromotion(nord)).toBeTrue();
-    expect(modelNamed(catalog(), 'Sale Vaplucky 5ml Sabores Variados').combo?.says).toBe('amount');
+    expect(modelNamed(catalog(), 'Sal Vaplucky 5ml Sabores Variados').combo?.says).toBe('amount');
     const noVaplucky = ALL.map(p => (p.id === 441 ? { ...p, stock: 0 } : p));
     const alone = modelNamed(catalog(noVaplucky), 'Smok Nord 50W Kit');
     expect(alone.combo).toBeNull();
@@ -71,7 +72,7 @@ describe('combos and own prices on screen (spec 09, 4.5)', () => {
       groups: [COMBO_NORD.groups[0], { ...COMBO_NORD.groups[1], discount: { mode: 'percent', value: 50 } }],
     };
     const c = catalog(ALL, [...PROMOS.filter(p => p.id !== 17), half]);
-    expect(modelNamed(c, 'Sale Vaplucky 5ml Sabores Variados').combo).toEqual(jasmine.objectContaining({ says: 'lowered', value: 12.5 }));
+    expect(modelNamed(c, 'Sal Vaplucky 5ml Sabores Variados').combo).toEqual(jasmine.objectContaining({ says: 'lowered', value: 12.5 }));
     // The Nord stays at its normal price: its card says what the combo saves.
     expect(modelNamed(c, 'Smok Nord 50W Kit').combo).toEqual(jasmine.objectContaining({ says: 'amount', value: 12.5 }));
   });
@@ -88,7 +89,7 @@ describe('combos and own prices on screen (spec 09, 4.5)', () => {
     const combo = list.combos[0];
     expect(combo.groups.map(g => [g.name, g.models.map(m => m.name)])).toEqual([
       ['Smok Nord 50W Kit', ['Smok Nord 50W Kit']],
-      ['Sale Vaplucky 5ml Sabores Variados', ['Sale Vaplucky 5ml Sabores Variados']],
+      ['Sale Vaplucky 5ml Sabores Variados', ['Sal Vaplucky 5ml Sabores Variados']],
     ]);
     expect([combo.example.total, combo.example.was, combo.example.savings]).toEqual([390, 450, 60]);
     expect(combo.example.parts.map(p => p.product.id)).toEqual([284, 441]);

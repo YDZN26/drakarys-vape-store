@@ -1,9 +1,9 @@
 import { splitName } from '../../core/catalog-data/model-grouping';
-import { CATALOG_2026_12_24 } from '../../core/catalog-data/testing/catalog-2026-12-24.fixture';
+import { CATALOG_2026_12_30 } from '../../core/catalog-data/testing/catalog-2026-12-30.fixture';
 import { BATTERY_CARTRIDGES, CARTRIDGE_COMPATIBILITY, compatibilityOf } from './compatibility';
 import { MODEL_CONTENT, contentOf } from './model-content';
 
-const MODEL_NAMES = new Set(CATALOG_2026_12_24.map(([, , , , name]) => splitName(name).model));
+const MODEL_NAMES = new Set(CATALOG_2026_12_30.map(([, , , , name]) => splitName(name).model));
 
 describe('product content and compatibility (spec 09, 9.54)', () => {
   it('every model in the content file exists with that exact name in the app', () => {

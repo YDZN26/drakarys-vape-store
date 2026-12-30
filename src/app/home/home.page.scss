@@ -383,21 +383,93 @@ button:focus-visible {
 
 // ── Categories ─────────────────────────────────────────────────────────────
 
+// The first card across two places: photo beside the text (9.83).
+@mixin wide-category {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+
+  .home-category__no-photo {
+    flex: none;
+    width: min(42%, 180px);
+    margin-bottom: 0;
+  }
+
+  .home-category__text {
+    gap: 4px;
+  }
+
+  .home-category__name {
+    font-size: 19px;
+  }
+}
+
+@mixin narrow-category {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+
+  .home-category__no-photo {
+    width: auto;
+    margin-bottom: 8px;
+  }
+
+  .home-category__name {
+    font-size: inherit;
+  }
+}
+
 .home-categories {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(3, 1fr);
+  // Never one card alone in the last row (9.83): with an odd count on the phone, and with
+  // 3, 7, 11… on 4 columns, the first card takes two places, with its photo beside the text.
+  @media (max-width: 639.98px) {
+    > li:first-child:nth-last-child(2n + 1) {
+      grid-column: span 2;
+
+      .home-category {
+        @include wide-category;
+      }
+    }
   }
 
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(6, 1fr);
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    > li:first-child:nth-last-child(4n + 3) {
+      grid-column: span 2;
+
+      .home-category {
+        @include wide-category;
+      }
+    }
   }
+
+  // All in one row when there is room (seven today).
+  @media (min-width: 1280px) {
+    grid-template-columns: repeat(var(--home-category-count, 6), minmax(0, 1fr));
+
+    > li:first-child:nth-last-child(4n + 3) {
+      grid-column: auto;
+
+      .home-category {
+        @include narrow-category;
+      }
+    }
+  }
+}
+
+.home-category__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .home-category {

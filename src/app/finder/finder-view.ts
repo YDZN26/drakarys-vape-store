@@ -9,10 +9,10 @@ import { Product } from '../core/models/product.model';
 import { CartItemInput, CartPricing, HALF_CENT } from '../core/pricing/pricing-engine';
 import { Promotion } from '../core/pricing/promotion.model';
 import { COMPLETE_KITS, compatibilityOf } from '../product/content/compatibility';
-import { REFILLABLE_CATEGORY_ID } from '../product/content/model-content';
+import { DISPOSABLE_CATEGORY_ID, REFILLABLE_CATEGORY_ID } from '../product/content/model-content';
 import { modelByName } from '../product/product-view';
 
-export const DISPOSABLE_CATEGORY_ID = 2;
+export { DISPOSABLE_CATEGORY_ID };
 
 export type FinderUse = 'disposable' | 'cartridge' | 'refill';
 export const FINDER_USES: readonly FinderUse[] = ['disposable', 'cartridge', 'refill'];

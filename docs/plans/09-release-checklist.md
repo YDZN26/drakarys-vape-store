@@ -42,10 +42,11 @@ Configuración de build en el panel: comando `npm run build`, carpeta `www`.
    - [ ] Carrito con un kit, nombre y entrega. "Enviar por WhatsApp" abre WhatsApp con el mensaje en español y el número de la tienda. Se puede enviar un pedido de prueba al número propio.
    - [ ] "Usar mi ubicación actual" pide el permiso y agrega la ubicación.
    - [ ] Google Analytics: en Tiempo real aparece la visita (si `GA_MEASUREMENT_ID` está definida).
+   - [ ] Desechables muestra el aviso de la entrada de carga y "Ver Recargables"; Recargables, "Ver Desechables"; un producto desechable, "¿Se puede recargar?" (9.84).
    - [ ] Enlaces viejos: `/product/37`, `/catalog?categoryId=2`, `/catalog?search=uva`, `/guias/primer-vape`, `/guias/sales-vs-base-libre`, `/guides/first-vape`.
    - [ ] Direcciones de producto con nombre (4.2): desde el catálogo, un producto abre `/product/<nombre>-<número>`; al cambiar de sabor la dirección cambia y "atrás" vuelve al catálogo en el mismo lugar. Recargar esa dirección abre el mismo sabor. `/product/38` y `/product/otro-nombre-38` se corrigen solas al nombre actual; `/product/cartucho-abc` muestra no encontrado.
    - [ ] Al compartir la dirección de un producto por WhatsApp, el enlace se ve completo y abre ese sabor.
-   - [ ] Direcciones de categoría (4.2): el menú y la tira del celular llevan a `/catalog/desechables`, `/catalog/cartuchos-y-baterias`, `/catalog/esencias`, `/catalog/repuestos`, `/catalog/recargables` y `/catalog/tabaqueria`, en español aunque la página esté en inglés. La categoría activa queda marcada.
+   - [ ] Direcciones de categoría (4.2): el menú y la tira del celular llevan a `/catalog/desechables`, `/catalog/cartuchos-y-baterias`, `/catalog/bases-libres`, `/catalog/sales`, `/catalog/repuestos`, `/catalog/recargables` y `/catalog/tabaqueria`, en español aunque la página esté en inglés. La categoría activa queda marcada. `/catalog/esencias` y `/catalog/base-libre` llevan a `/catalog/bases-libres`.
    - [ ] Cambiar de categoría limpia los filtros y vuelve arriba; atrás y adelante recorren las categorías. Desde un producto, "atrás" vuelve a la categoría con sus filtros y en la misma posición.
    - [ ] `/catalog?categoryId=2&brand=waka` se corrige sola a `/catalog/desechables?brand=waka`; `/catalog/no-existe` muestra no encontrado.
    - [ ] Un carrito del sitio viejo (clave `drakarys_cart`) se mantiene al entrar.
@@ -62,7 +63,7 @@ Configuración de build en el panel: comando `npm run build`, carpeta `www`.
 
 - [ ] `curl -I https://drakarysvapestore.com/` tiene las cabeceras de seguridad y **no** tiene `X-Robots-Tag`.
 - [ ] `https://drakarysvapestore.com/robots.txt` permite todo y nombra el sitemap.
-- [ ] En Google Search Console: enviar `https://drakarysvapestore.com/sitemap.xml` (incluye las seis categorías) y pedir que se rastree el inicio.
+- [ ] En Google Search Console: enviar `https://drakarysvapestore.com/sitemap.xml` (incluye las siete categorías) y pedir que se rastree el inicio.
 - [ ] En una categoría, `<head>` tiene `<link rel="canonical" href="https://drakarysvapestore.com/catalog/desechables">`, sin filtros aunque la dirección los tenga.
 - [ ] En un producto, el código fuente de la página ya cargada (Inspeccionar → `<head>`) tiene `<link rel="canonical" href="https://drakarysvapestore.com/product/<nombre>-<número>">`. Search Console irá mostrando las direcciones nuevas como canónicas; las de antes (`/product/38`) aparecen como "Página alternativa con etiqueta canónica adecuada", que es lo esperado.
 - [ ] Repetir la revisión rápida del punto 2.4 en el dominio real, en celular.

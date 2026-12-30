@@ -10,7 +10,8 @@ import {
 } from './catalog-filters';
 import { groupByModel, isHiddenTestProduct } from './model-grouping';
 import { ModelView, buildModelViews } from './model-view';
-import { CATALOG_2026_12_24 } from './testing/catalog-2026-12-24.fixture';
+import { CATALOG_2026_12_30 } from './testing/catalog-2026-12-30.fixture';
+import { searchCatalog } from './catalog-search';
 
 function model(name: string, extra: Partial<ModelView> = {}): ModelView {
   return {
@@ -117,8 +118,8 @@ describe('catalog filters', () => {
     });
   });
 
-  it('models shown per category with the data of 24 Dec 2026 (table of the plan)', () => {
-    const products: Product[] = CATALOG_2026_12_24.map(([id, categoryId, price, inStock, name]) => ({
+  it('models shown per category with the data of 30 Dec 2026 (Esencia split into Base libre and Sales)', () => {
+    const products: Product[] = CATALOG_2026_12_30.map(([id, categoryId, price, inStock, name]) => ({
       id, categoryId, name, price, stock: inStock, description: null, isActive: true, imageUrl: null, images: [],
       flavor: null, nicotineMg: null, productType: null, featured: false,
     })).filter(p => !isHiddenTestProduct(p.name));
@@ -126,16 +127,48 @@ describe('catalog filters', () => {
     const count = (categoryId: number | null, soldOut = false) =>
       applyFilters(views.filter(v => categoryId === null || v.categoryId === categoryId), filters({ soldOut })).length;
     const table: [string, number, number, number][] = [
-      ['Desechables', 2, 33, 53],
+      ['Desechables', 2, 34, 56],
       ['Cartuchos y baterías', 23, 19, 20],
-      ['Esencias', 5, 43, 50],
-      ['Repuestos', 4, 35, 39],
-      ['Recargables', 1, 15, 17],
+      ['Base libre', 5, 26, 27],
+      ['Sales', 24, 15, 21],
+      ['Repuestos', 4, 34, 39],
+      ['Recargables', 1, 14, 17],
       ['Tabaquería', 3, 47, 48],
     ];
     for (const [name, id, available, all] of table) {
       expect([count(id), count(id, true)]).withContext(name).toEqual([available, all]);
     }
-    expect([count(null), count(null, true)]).toEqual([192, 227]);
+    expect([count(null), count(null, true)]).toEqual([189, 228]);
+  });
+
+  describe('Base libre (5) and Sales (24), as Esencias before (spec 09, 9.83)', () => {
+    const products: Product[] = CATALOG_2026_12_30.map(([id, categoryId, price, inStock, name]) => ({
+      id, categoryId, name, price, stock: inStock, description: null, isActive: true, imageUrl: null, images: [],
+      flavor: null, nicotineMg: null, productType: null, featured: false,
+    })).filter(p => !isHiddenTestProduct(p.name));
+    const views = buildModelViews(groupByModel(products), { prices: null, kits: [] }, products);
+    const of = (id: number) => views.filter(v => v.categoryId === id);
+
+    it('their variants are called flavors, never "options"', () => {
+      for (const id of [5, 24]) {
+        const words = new Set(of(id).filter(m => m.variantCount > 1).map(m => m.variantWord));
+        expect([...words]).withContext(String(id)).toEqual(['flavors']);
+      }
+    });
+
+    it('brand filter, and no puff ranges (only disposables have them)', () => {
+      for (const id of [5, 24]) {
+        expect(of(id).some(m => !!m.brand)).withContext(String(id)).toBeTrue();
+        const brand = of(id).find(m => m.brand && m.available)!.brand!;
+        expect(applyFilters(of(id), filters({ brands: [brand] })).length).withContext(String(id)).toBeGreaterThan(0);
+      }
+    });
+
+    it('searching "esencia" finds Base libre, "sales" and "sal" find Sales', () => {
+      const categories = (search: string) => new Set(searchCatalog(views, search).hits.map(h => h.model.categoryId));
+      expect(categories('esencia').has(5)).toBeTrue();
+      expect(categories('sales').has(24)).toBeTrue();
+      expect(categories('sal').has(24)).toBeTrue();
+    });
   });
 });

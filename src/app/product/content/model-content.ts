@@ -117,6 +117,9 @@ export const WARRANTY: Text = {
   en: 'Covers factory defects. It does not cover misuse.',
 };
 
+/** Every disposable (category "Desechable") says it cannot be refilled (9.84, texts in i18n). */
+export const DISPOSABLE_CATEGORY_ID = 2;
+
 /** For every refillable vape (category "Recargable"). */
 export const REFILLABLE_CATEGORY_ID = 1;
 export const NEEDS_E_LIQUID: Text = {
