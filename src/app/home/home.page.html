@@ -21,13 +21,9 @@
           </div>
           <div class="home-cover__photos" aria-hidden="true">
             @for (photo of coverPhotos(); track photo; let i = $index) {
-              <app-photo class="home-cover__photo" [src]="photo" [eager]="true" [priority]="i < 2" [mark]="false" [style.--i]="i" (shown)="coverShown.set(true)" />
+              <app-photo class="home-cover__photo" [src]="photo" [eager]="true" [priority]="i < 2" [mark]="false" [style.--i]="i" />
             } @empty {
               <span class="home-cover__no-photo">{{ c.model.name | productName }}</span>
-            }
-            <!-- One watermark for the whole group, once a photo is in. -->
-            @if (coverShown() && coverPhotos().length) {
-              <span class="dk-watermark home-cover__mark"></span>
             }
           </div>
         } @else if (store.status() === 'error') {

@@ -12,7 +12,6 @@ import {
   inject,
   input,
   linkedSignal,
-  output,
   signal,
   untracked,
   viewChild,
@@ -158,10 +157,8 @@ export class PhotoComponent {
   /** Photos at the top of the page: loaded at once (and first, with priority). */
   readonly eager = input(false);
   readonly priority = input(false);
-  /** The watermark; off where one mark covers a group of photos. */
+  /** The watermark; off where a photo goes without it (the home cover). */
   readonly mark = input(true);
-  /** The photo is on screen. */
-  readonly shown = output<void>();
 
   protected readonly customFallback = contentChild(PhotoFallbackDirective);
   private readonly img = viewChild<ElementRef<HTMLImageElement>>('img');
@@ -237,7 +234,6 @@ export class PhotoComponent {
       this.quick.set(performance.now() - this.started < QUICK_MS);
       this.state.set('shown');
     }
-    this.shown.emit();
   }
 
   protected failed(url: string): void {

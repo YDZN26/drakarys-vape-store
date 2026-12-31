@@ -44,7 +44,7 @@ class FakeEnv implements PhotoEnv {
 @Component({
   imports: [PhotoComponent, PhotoFallbackDirective],
   template: `
-    <app-photo class="box" [src]="src()" [name]="name()" [alt]="alt()" [mark]="mark()" [style.width.px]="size()" [style.height.px]="size()" (shown)="shownCount = shownCount + 1">
+    <app-photo class="box" [src]="src()" [name]="name()" [alt]="alt()" [mark]="mark()" [style.width.px]="size()" [style.height.px]="size()">
       @if (custom()) {
         <span appPhotoFallback class="own-card">Life Pod</span>
       }
@@ -58,7 +58,6 @@ class HostComponent {
   readonly mark = signal(true);
   readonly size = signal(200);
   readonly custom = signal(false);
-  shownCount = 0;
 }
 
 describe('PhotoComponent (spec 09, 9.86)', () => {
@@ -95,7 +94,6 @@ describe('PhotoComponent (spec 09, 9.86)', () => {
     expect(photo().classList).not.toContain('photo--shown');
     expect(el().querySelector('.photo__card')?.textContent).toBe('Waka Pocket');
     await until(() => photo().classList.contains('photo--shown'));
-    expect(host().shownCount).toBe(1);
     expect(env.pending).toBe(0); // nothing left waiting
     const mark = el().querySelector('.photo__mark') as HTMLElement;
     expect(mark.getAttribute('aria-hidden')).toBe('true');
@@ -174,11 +172,12 @@ describe('PhotoComponent (spec 09, 9.86)', () => {
     render(picture(true));
     await until(() => photo().classList.contains('photo--shown'));
     const element = img();
-    host().src.set(picture(true, 24));
+    const next = picture(true, 24);
+    host().src.set(next);
     fixture.detectChanges();
     expect(photo().classList).toContain('photo--shown'); // never the card in between
     expect(img()).toBe(element);
-    await until(() => host().shownCount === 2);
+    await until(() => img()?.getAttribute('data-shown') === next);
     expect(photo().classList).toContain('photo--shown');
   });
 

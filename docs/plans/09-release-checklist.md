@@ -44,7 +44,7 @@ Configuración de build en el panel: comando `npm run build`, carpeta `www`.
    - [ ] Google Analytics: en Tiempo real aparece la visita (si `GA_MEASUREMENT_ID` está definida).
    - [ ] Desechables muestra el aviso de la entrada de carga y "Ver Recargables"; Recargables, "Ver Desechables"; un producto desechable, "¿Se puede recargar?" (9.84).
    - [ ] Actualización sola (9.85): con la página abierta, cambiar en la app un precio o el stock de un producto que se ve; en unos segundos cambia sin recargar, sin saltos, y el carrito muestra el aviso si lo afecta.
-   - [ ] Fotos (9.86): en Edge y Chrome, inicio, Desechables y Kit Life Pod Eco III sin fotos en blanco; la marca de agua se ve en las fotos grandes y no en las miniaturas.
+   - [ ] Fotos (9.86): en Edge y Chrome, inicio, Desechables y Kit Life Pod Eco III sin fotos en blanco; la marca de agua se ve en las fotos grandes y no en las miniaturas ni en la portada del inicio (9.87).
    - [ ] Enlaces viejos: `/product/37`, `/catalog?categoryId=2`, `/catalog?search=uva`, `/guias/primer-vape`, `/guias/sales-vs-base-libre`, `/guides/first-vape`.
    - [ ] Direcciones de producto con nombre (4.2): desde el catálogo, un producto abre `/product/<nombre>-<número>`; al cambiar de sabor la dirección cambia y "atrás" vuelve al catálogo en el mismo lugar. Recargar esa dirección abre el mismo sabor. `/product/38` y `/product/otro-nombre-38` se corrigen solas al nombre actual; `/product/cartucho-abc` muestra no encontrado.
    - [ ] Al compartir la dirección de un producto por WhatsApp, el enlace se ve completo y abre ese sabor.

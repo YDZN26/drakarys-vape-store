@@ -115,11 +115,6 @@ button:focus-visible {
 
 // The flavors of the cover model, side by side and cut at the bottom like the mockup.
 .home-cover__photos {
-  position: relative;
-  // As wide as the cartridges, so the one watermark is measured on them.
-  width: fit-content;
-  max-width: 100%;
-  margin-inline: auto;
   display: flex;
   justify-content: center;
   align-items: flex-end;

@@ -115,6 +115,16 @@ describe('HomePage', () => {
     photos.forEach(p => expect(cover).not.toContain(p));
   });
 
+  it('the cover goes without a watermark; the category photos keep it', async () => {
+    setUp();
+    await open();
+    expect(el().querySelectorAll('.home-cover__photos img').length).toBeGreaterThan(0);
+    expect(el().querySelectorAll('.home-cover .photo__mark, .home-cover .dk-watermark').length).toBe(0);
+    const categories = el().querySelectorAll('.home-category__photo');
+    expect(categories.length).toBeGreaterThan(0);
+    expect(el().querySelectorAll('.home-category__photo .photo__mark').length).toBe(categories.length);
+  });
+
   it('kits of the app, a made-up one included, link to the cartridge with its battery', async () => {
     const relx: Promotion = {
       id: 99, name: 'Kit Relx inventado', kind: 'kit', kitPrice: 200, mode: null, value: null, start: new Date('2026-12-01T00:00:00Z'),

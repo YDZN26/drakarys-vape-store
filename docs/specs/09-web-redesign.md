@@ -464,7 +464,7 @@ Salen de `docs/plans/09-phase-0-audit.md`. Si algo de arriba dice lo contrario, 
     - **Marca de agua:** el logo en una sola tinta gris con un borde claro fino (`assets/images/watermark.webp`, 440 × 152, 7,8 KB), centrado sobre la foto y con un ancho del 55 % de su lado más corto. Se pone al mostrar la foto (el archivo no se modifica) y aparece solo cuando ya cargó.
         - Opacidad 15 % y tamaño 55 %: `--dk-mark-opacity` y `--dk-mark-size` en `tokens.scss`, el único lugar.
         - No va en fotos de menos de 120 px (franja, Life Pod del inicio, kits, resultados, buscador, finder, carrito, tabla de Life Pod), ni en las tarjetas de color, el mapa o el logo.
-        - En la portada, una sola marca para los cinco cartuchos.
+        - No va en la portada del inicio (los cinco cartuchos), en ningún tamaño: ahí no se veía estética (9.87).
         - No bloquea toques ni enlaces, y los lectores de pantalla la ignoran.
     - **Velocidad del inicio (390 px, CPU 4× más lenta, red de 12 Mbps, 12 cargas de cada versión, mediana):** primer dibujo 682 ms (antes 662, dentro de la variación entre cargas: 628–920 contra 648–836), elemento más grande 2260 ms (antes 2312), 7 fotos de categoría a la vista 2649 ms (antes 2624). JavaScript inicial 677,87 kB (antes 677,40 kB). Las actualizaciones en vivo (9.85) siguen igual.
-
+87. **Portada sin marca de agua:** la portada del inicio (los cinco cartuchos) ya no lleva marca de agua, en ningún tamaño. La carga, el reintento, la detección de fotos vacías y el quitar un sabor cuya foto no aparece siguen igual. Las demás fotos llevan la marca como en 9.86.
