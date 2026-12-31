@@ -20,6 +20,21 @@
   border: 0;
 }
 
+// The store's watermark (spec 09, 9.86): drawn over a photo once it has loaded,
+// never part of the file. Opacity and size: --dk-mark-opacity and --dk-mark-size.
+.dk-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: calc(100% * var(--dk-mark-size));
+  aspect-ratio: 440 / 152;
+  transform: translate(-50%, -50%);
+  background: url('/assets/images/watermark.webp') center / contain no-repeat;
+  opacity: var(--dk-mark-opacity);
+  pointer-events: none;
+}
+
 .dk-title {
   font-family: var(--dk-font-title);
   font-weight: 700;

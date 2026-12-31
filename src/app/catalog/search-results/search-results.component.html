@@ -19,11 +19,9 @@
       @for (hit of hits(); track hit.model.key) {
         <li>
           <a class="results__item" [routerLink]="hit.productId | productLink">
-            @if (hit.model.photo) {
-              <img class="results__img" [src]="hit.model.photo" alt="" loading="lazy" decoding="async" />
-            } @else {
-              <span class="results__no-photo" aria-hidden="true">{{ initials(hit.model.name) }}</span>
-            }
+            <app-photo class="results__img" [src]="hit.model.photo">
+              <span appPhotoFallback class="results__no-photo">{{ initials(hit.model.name) }}</span>
+            </app-photo>
             <span class="results__text">
               <strong class="results__name">{{ hit.model.name | productName }}</strong>
               @if (line(hit); as info) {

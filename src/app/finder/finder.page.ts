@@ -24,9 +24,10 @@ export const FINDER_FIRST = 6;
  * /finder (spec 09, 9.67; mockups GuiaWeb / GuiaMovil): two questions, the options of the
  * store change as you choose. The choice lives in the address: /finder?use=cartridge&budget=de-150-a-300.
  */
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 @Component({
   selector: 'app-finder',
-  imports: [ProductLinkPipe, ProductRefPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PriceComponent, ProductNamePipe],
+  imports: [ProductLinkPipe, ProductRefPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PriceComponent, ProductNamePipe, PhotoComponent, PhotoFallbackDirective],
   templateUrl: './finder.page.html',
   styleUrls: ['./finder.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,6 +1,8 @@
 import {
   Component,
   ComponentRef,
+  EnvironmentInjector,
+  afterNextRender,
   ElementRef,
   HostListener,
   OnInit,
@@ -32,6 +34,7 @@ export class AppComponent implements OnInit {
   readonly searchPanel = inject(SearchPanelService);
   /** Reopens the address if a tab kept from an older version cannot load a page. */
   private readonly staleVersion = inject(StaleVersionService);
+  private readonly injector = inject(EnvironmentInjector);
 
   readonly pageInert = computed(() => this.ageGate.pending() || this.searchPanel.isOpen());
 
@@ -47,6 +50,10 @@ export class AppComponent implements OnInit {
   private readonly searchPanelRef = signal<ComponentRef<unknown> | null>(null);
 
   constructor() {
+    // Live updates (spec 09, 9.85) start after the first page is drawn, downloaded apart so
+    // they add nothing to the initial bundle; the service itself waits for the age check.
+    afterNextRender(() => void this.startLiveUpdates());
+
     // The panel (and the product search it needs) is downloaded the first time it opens,
     // so it does not add to the initial bundle. If the download fails (no connection),
     // the next try happens with "Reintentar" or the next time the magnifier is pressed.
@@ -100,6 +107,15 @@ export class AppComponent implements OnInit {
       this.searchLoad.set('ready');
     } catch {
       this.searchLoad.set(this.searchPanel.isOpen() ? 'failed' : 'idle');
+    }
+  }
+
+  protected async startLiveUpdates(): Promise<void> {
+    try {
+      const { CatalogLiveService } = await import('./core/live/catalog-live.service');
+      this.injector.get(CatalogLiveService).start();
+    } catch {
+      // Without live updates the page works as before.
     }
   }
 

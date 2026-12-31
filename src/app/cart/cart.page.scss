@@ -217,13 +217,14 @@ ion-content {
   display: flex;
   align-items: center;
   justify-content: center;
+}
 
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-  }
+.cart-line__img {
+  width: 100%;
+  height: 100%;
+  --photo-radius: 6px;
+  --photo-isolation: auto;
+  --photo-fade: 0s;
 }
 
 .cart-line__no-photo {

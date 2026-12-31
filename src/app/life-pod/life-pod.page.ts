@@ -14,9 +14,10 @@ import { ecoIIIKits, lifePodColumns } from './life-pod-view';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
 /** Life Pod comparison (spec 09, 9.5 and 9.55; mockups LifePodWeb and LifePodMovil). */
+import { PhotoComponent } from '../shared/ui/photo/photo.component';
 @Component({
   selector: 'app-life-pod',
-  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent],
+  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PhotoComponent],
   templateUrl: './life-pod.page.html',
   styleUrls: ['./life-pod.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

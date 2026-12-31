@@ -9,9 +9,7 @@
       <ul class="guides__list" role="list">
         @for (g of guides; track g.path; let first = $first) {
           <li class="guide-card">
-            <div class="guide-card__image" [class.guide-card__image--first]="first">
-              <img [src]="g.image" alt="" loading="lazy" />
-            </div>
+            <app-photo class="guide-card__image" [class.guide-card__image--first]="first" [src]="g.image" [name]="'guides.list.' + g.key + '.title' | translate" />
             <div class="guide-card__body">
               <span class="guide-card__tag">{{ 'guides.list.tag' | translate }}</span>
               <h2 class="dk-title guide-card__title">

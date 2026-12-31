@@ -64,15 +64,9 @@
                     <li class="cart-line" [class.cart-line--sold-out]="item.soldOut">
                       <!-- The photo repeats the name link: out of the keyboard order and hidden from screen readers. -->
                       <a class="cart-line__photo" [routerLink]="item.product.id | productLink" tabindex="-1" aria-hidden="true">
-                        @if (photo(item); as src) {
-                          @if (!failedPhotos().has(item.product.id)) {
-                            <img [src]="src" alt="" loading="lazy" (error)="photoFailed(item.product.id)" />
-                          } @else {
-                            <span class="cart-line__no-photo" aria-hidden="true">{{ noPhotoLabel(item) }}</span>
-                          }
-                        } @else {
-                          <span class="cart-line__no-photo" aria-hidden="true">{{ noPhotoLabel(item) }}</span>
-                        }
+                        <app-photo class="cart-line__img" [src]="photo(item)">
+                          <span appPhotoFallback class="cart-line__no-photo">{{ noPhotoLabel(item) }}</span>
+                        </app-photo>
                       </a>
                       <div class="cart-line__body">
                         <a class="cart-line__name" [routerLink]="item.product.id | productLink">{{ name.title }}</a>

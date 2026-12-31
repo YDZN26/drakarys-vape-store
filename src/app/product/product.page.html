@@ -22,11 +22,10 @@
           @let v = selected()!;
           <main class="product">
             <div class="product__media">
-              @if (v.product.imageUrl) {
-                <img class="product__photo" [src]="v.product.imageUrl" [alt]="v.product.name | productName" />
-              } @else {
-                <div class="product__no-photo" aria-hidden="true">{{ m.name | productName }}</div>
-              }
+              <!-- Another flavor keeps the photo on screen until its own has loaded. -->
+              <app-photo class="product__photo" [src]="v.product.imageUrl" [alt]="v.product.name | productName" [eager]="true" [priority]="true">
+                <span appPhotoFallback class="product__no-photo">{{ m.name | productName }}</span>
+              </app-photo>
             </div>
 
             <div class="product__info">
@@ -122,6 +121,12 @@
                 </section>
               }
 
+              <!-- A variant turned off in the app while shown (9.85): another one is chosen. -->
+              <div class="product__live" role="status">
+                @if (variantGone(); as name) {
+                  <p class="product__gone">{{ 'product.variantGone' | translate: { name } }}</p>
+                }
+              </div>
               @if (!m.available) {
                 <div class="product__sold-out" role="status">
                   <p>{{ 'product.allSoldOut' | translate }}</p>
@@ -317,8 +322,11 @@
             </div>
           </main>
         } @else {
-          <!-- Same page as an unknown address (phase 7), with the product texts. -->
-          <app-not-found-content titleKey="product.notFound" textKey="product.notFoundText"></app-not-found-content>
+          <!-- Same page as an unknown address (phase 7), with the product texts; announced when the
+               product was on screen and was turned off in the app (9.85). -->
+          <div [attr.role]="gone() ? 'status' : null">
+            <app-not-found-content titleKey="product.notFound" textKey="product.notFoundText"></app-not-found-content>
+          </div>
         }
       }
       @default {

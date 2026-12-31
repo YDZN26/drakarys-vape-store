@@ -117,7 +117,7 @@
                     <span class="catalog__filters-badge">{{ activeCount() }}</span>
                   }
                 </button>
-                <p class="catalog__count dk-desktop-only" aria-live="polite">{{ countText(shown().length) }}</p>
+                <p class="catalog__count dk-desktop-only" aria-live="polite">{{ countText(freshShown().length) }}</p>
                 <label class="catalog__sort">
                   <span class="catalog__sort-label">{{ 'catalog.sort.label' | translate }}</span>
                   <select [value]="query().sort" (change)="setSort($any($event.target).value)">
@@ -127,7 +127,7 @@
                   </select>
                 </label>
               </div>
-              <p class="catalog__count dk-phone-only" aria-live="polite">{{ countText(shown().length) }}</p>
+              <p class="catalog__count dk-phone-only" aria-live="polite">{{ countText(freshShown().length) }}</p>
 
               @if (chips().length) {
                 <ul class="catalog__chips" [attr.aria-label]="'catalog.chips.label' | translate">
@@ -191,7 +191,7 @@
     </div>
     <footer class="sheet__footer">
       <button type="button" class="dk-btn dk-btn--secondary" (click)="clearFilters()">{{ 'catalog.filters.clear' | translate }}</button>
-      <button type="button" class="dk-btn" (click)="closeSheet()">{{ 'catalog.filters.see' | translate: { count: shown().length } }}</button>
+      <button type="button" class="dk-btn" (click)="closeSheet()">{{ 'catalog.filters.see' | translate: { count: freshShown().length } }}</button>
     </footer>
   </div>
 }

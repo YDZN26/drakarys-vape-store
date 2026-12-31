@@ -231,6 +231,7 @@
     },
     "allSoldOut": "This product is sold out for now. Ask us when it comes back.",
     "variantSoldOut": "{{name}} is sold out. Choose another option or ask us when it comes back.",
+    "variantGone": "{{name}} is no longer available. Here is another option.",
     "batteryInCart": "You already have the battery in your cart.",
     "togetherPay": "Together you pay {{total}}",
     "andSave": "and save {{savings}}",

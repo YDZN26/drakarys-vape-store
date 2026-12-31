@@ -1,0 +1,122 @@
+// One photo (spec 09, 9.86). Each page gives the size on the host and, if it needs
+// them, --photo-bg, --photo-pad, --photo-radius, --photo-fit and --photo-position.
+// Where the photo's white must blend with the page itself (no frame color):
+// --photo-isolation: auto and --photo-fade: 0s (a fading photo cannot blend).
+
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--photo-radius, 0);
+}
+
+// The color card: under the photo while it loads, and instead of it if it never shows.
+.photo__fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  border-radius: inherit;
+  container: photo-card / inline-size;
+
+  > * {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+// A photo already in the browser shows at once: no card for a split second.
+:host(.photo--waiting) .photo__fallback {
+  animation: photo-wait 0s 150ms both;
+}
+
+// Once the photo is in, the card goes away (no dark corners around a light photo).
+:host(.photo--shown) .photo__fallback {
+  visibility: hidden;
+  transition: visibility 0s var(--photo-fade, 0.2s);
+}
+
+@keyframes photo-wait {
+  from {
+    visibility: hidden;
+  }
+}
+
+.photo__card {
+  display: flex;
+  align-items: flex-end;
+  padding: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--dk-no-photo);
+  color: #ffffff;
+  font-family: var(--dk-font-title);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+// A thumbnail too small for a name is just the color.
+@container photo-card (max-width: 72px) {
+  .photo__card {
+    font-size: 0;
+  }
+}
+
+.photo__frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: var(--photo-pad, 0);
+  box-sizing: border-box;
+  border-radius: inherit;
+  background: var(--photo-bg, transparent);
+  // The photo's white blends only with this frame, never with the card under it.
+  isolation: var(--photo-isolation, isolate);
+  opacity: 0;
+  transition: opacity var(--photo-fade, 0.2s);
+}
+
+:host(.photo--shown) .photo__frame {
+  opacity: 1;
+}
+
+:host(.photo--quick) .photo__frame {
+  transition: none;
+}
+
+.photo__box {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  container: photo-box / size;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: var(--photo-fit, contain);
+    object-position: var(--photo-position, center);
+    mix-blend-mode: var(--photo-blend, multiply);
+  }
+}
+
+// The same share of the photo everywhere: of its shorter side.
+.photo__mark {
+  width: calc(min(100cqw, 100cqh) * var(--dk-mark-size));
+}
+
+// Never on thumbnails.
+@container photo-box (max-width: 119.98px) or (max-height: 119.98px) {
+  .photo__mark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo__frame {
+    transition: none;
+  }
+}

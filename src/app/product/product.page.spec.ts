@@ -21,6 +21,7 @@ import { NotFoundContentComponent } from '../not-found/not-found-content.compone
 import { ProductPage } from './product.page';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 
 const p = (id: number, name: string, price: number, stock = 5, categoryId = 23): Product => ({
   id, name, price, stock, isActive: true, categoryId, description: null, imageUrl: null, images: [],
@@ -59,6 +60,8 @@ describe('ProductPage', () => {
   const status = signal<CatalogStatus>('ready');
   const promotionsFailed = signal(false);
   const lines = signal<CartLine[]>([]);
+  /** The products as the store has them; a test changes them as a live reading would (9.85). */
+  const products = signal<Product[]>(CATALOG);
   let cart: { lines: typeof lines; add: jasmine.Spy; quantityOf: (id: number) => number; totalItemCount$: BehaviorSubject<number> };
   let location: jasmine.SpyObj<Location>;
   let open: jasmine.Spy;
@@ -85,6 +88,7 @@ describe('ProductPage', () => {
     status.set('ready');
     promotionsFailed.set(false);
     lines.set([]);
+    products.set(CATALOG);
     open = spyOn(window, 'open');
     cart = {
       lines,
@@ -97,7 +101,7 @@ describe('ProductPage', () => {
       promotionsFailed()
         ? { prices: null, kits: [], promotions: [] }
         : {
-            prices: new Map(CATALOG.map(x => [x.id, x.id === 147 ? { price: 199, listPrice: 285, promotionId: 9 } : { price: x.price, listPrice: x.price, promotionId: null }])),
+            prices: new Map(products().map(x => [x.id, x.id === 147 ? { price: 199, listPrice: 285, promotionId: 9 } : { price: x.price, listPrice: x.price, promotionId: null }])),
             kits: [KIT],
             promotions: [KIT, NAVIDAD],
           },
@@ -116,11 +120,11 @@ describe('ProductPage', () => {
           useValue: {
             status,
             promotionsFailed,
-            products: signal(CATALOG),
-            productPath: fakeProductPath(() => CATALOG),
-            productSegment: fakeProductSegment(() => CATALOG),
+            products,
+            productPath: fakeProductPath(() => products()),
+            productSegment: fakeProductSegment(() => products()),
             catalogPricing: pricing,
-            models: computed(() => buildModelViews(groupByModel(CATALOG), pricing(), CATALOG)),
+            models: computed(() => buildModelViews(groupByModel(products()), pricing(), products())),
             priceItems: (items: readonly CartItemInput[]) => priceCart(items, promotionsFailed() ? [] : [KIT, NAVIDAD]),
             ensureFresh: () => Promise.resolve(),
             retry: jasmine.createSpy('retry'),
@@ -130,7 +134,7 @@ describe('ProductPage', () => {
     });
     // Header, footer and Ionic stay inert here: the test checks the page itself.
     TestBed.overrideComponent(ProductPage, {
-      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, ProductLinkPipe, PriceComponent, NotFoundContentComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, ProductLinkPipe, PriceComponent, NotFoundContentComponent, PhotoComponent, PhotoFallbackDirective], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });
   });
 
@@ -271,6 +275,61 @@ describe('ProductPage', () => {
     expect(textOf('.product__specs')).toContain('5%');
     expect(el().textContent).not.toMatch(/\d\s*ml/i);
     expect(textOf('.product__content')).toContain('Con la batería Eco II. También con la batería Eco III, usando el adaptador.');
+  });
+
+  describe('changes made in the app while the page is shown (spec 09, 9.85)', () => {
+    const change = (edit: (p: Product) => Product | null) => {
+      products.set(products().map(edit).filter((p): p is Product => p !== null));
+      fixture.detectChanges();
+    };
+
+    it('the flavor chosen sells out: it says so, it cannot be added, the others stay to choose', () => {
+      render(38);
+      fixture.componentInstance.quantity.set(2);
+      change(p => (p.id === 38 ? { ...p, stock: 0 } : p));
+      expect(textOf('.product__sold-out')).toContain('product.variantSoldOut');
+      expect(el().querySelector('.product__sold-out')?.getAttribute('role')).toBe('status');
+      expect(el().querySelector('.product__add')).toBeNull();
+      expect(el().querySelectorAll('.product__variant').length).toBeGreaterThan(1);
+      expect(fixture.componentInstance.selectedId()).toBe(38); // the choice is not changed behind the customer
+    });
+
+    it('price, name and photo change by themselves; the quantity chosen stays', () => {
+      render(39);
+      fixture.componentInstance.quantity.set(2);
+      change(p => (p.id === 39 ? { ...p, price: 190, imageUrl: 'https://example.test/eco.webp' } : p));
+      expect(textOf('.product__price')).toContain('190');
+      expect(el().querySelector<HTMLImageElement>('.product__photo img')?.getAttribute('src')).toBe('https://example.test/eco.webp');
+      expect(fixture.componentInstance.quantity()).toBe(2);
+    });
+
+    it('a new name corrects the address by itself', () => {
+      render(36);
+      change(p => (p.id === 36 ? { ...p, name: 'Batería Life Pod Eco II Plus' } : p));
+      expect(location.replaceState.calls.mostRecent().args[0]).toBe('/product/bateria-life-pod-eco-ii-plus-36');
+    });
+
+    it('the flavor chosen is turned off: another one is chosen and the change is announced', () => {
+      render(39);
+      change(p => (p.id === 39 ? null : p));
+      expect(fixture.componentInstance.selectedId()).not.toBe(39);
+      expect(textOf('.product__live')).toBe('product.variantGone');
+      expect(el().querySelector('.product__live')?.getAttribute('role')).toBe('status');
+      expect(textOf('.product__title')).toBe('Cartucho Life Pod Eco II 10000 Puffs');
+    });
+
+    it('the whole product is turned off: "no está disponible", announced', () => {
+      render(36);
+      change(p => (p.id === 36 ? null : p));
+      expect(el().querySelector('app-not-found-content')).not.toBeNull();
+      expect(el().querySelector('[role="status"] app-not-found-content')).not.toBeNull();
+    });
+
+    it('a product that never existed is the plain "not found", not announced as a change', () => {
+      render(999);
+      expect(el().querySelector('app-not-found-content')).not.toBeNull();
+      expect(el().querySelector('[role="status"] app-not-found-content')).toBeNull();
+    });
   });
 
   describe('addresses with the name (spec 09, 4.2)', () => {

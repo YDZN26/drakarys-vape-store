@@ -4,6 +4,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { AppComponent } from './app.component';
 import { AgeGateService } from './core/age-gate/age-gate.service';
+import { CatalogLiveService } from './core/live/catalog-live.service';
 import { SearchPanelService } from './core/search-panel/search-panel.service';
 import { LanguageService } from './core/services/language.service';
 
@@ -11,17 +12,20 @@ describe('AppComponent', () => {
   const pending = signal(false);
   const searchOpen = signal(false);
   let languageService: jasmine.SpyObj<LanguageService>;
+  let live: jasmine.SpyObj<CatalogLiveService>;
 
   beforeEach(async () => {
     pending.set(false);
     searchOpen.set(false);
     languageService = jasmine.createSpyObj('LanguageService', ['init']);
+    live = jasmine.createSpyObj('CatalogLiveService', ['start']);
     await TestBed.configureTestingModule({
       declarations: [AppComponent],
       imports: [TranslateModule.forRoot()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: LanguageService, useValue: languageService },
+        { provide: CatalogLiveService, useValue: live },
         { provide: AgeGateService, useValue: { pending } },
         { provide: SearchPanelService, useValue: { isOpen: searchOpen, close: () => searchOpen.set(false) } },
       ],
@@ -33,6 +37,15 @@ describe('AppComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance).toBeTruthy();
     expect(languageService.init).toHaveBeenCalled();
+  });
+
+  it('starts the live updates only after the first page is drawn (spec 09, 9.85)', async () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    expect(live.start).not.toHaveBeenCalled();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    await new Promise(resolve => setTimeout(resolve));
+    expect(live.start).toHaveBeenCalledTimes(1);
   });
 
   it('makes the page inert only while the age check is open', () => {

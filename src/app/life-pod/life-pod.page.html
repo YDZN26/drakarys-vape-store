@@ -20,7 +20,7 @@
         <div class="lp-pieces">
           <div class="lp-piece">
             @if (columns()[1]?.battery?.photo; as photo) {
-              <img [src]="photo" alt="" />
+              <app-photo class="lp-piece__photo" [src]="photo" [eager]="true" />
             }
             <strong>{{ 'lifePod.batteryTitle' | translate }}</strong>
             <span>{{ 'lifePod.batteryText' | translate }}</span>
@@ -28,7 +28,7 @@
           <span class="lp-plus" aria-hidden="true">+</span>
           <div class="lp-piece">
             @if (columns()[1]?.cartridge?.photo; as photo) {
-              <img [src]="photo" alt="" />
+              <app-photo class="lp-piece__photo" [src]="photo" [eager]="true" />
             }
             <strong>{{ 'lifePod.cartridgeTitle' | translate }}</strong>
             <span>{{ 'lifePod.cartridgeText' | translate }}</span>
@@ -57,7 +57,7 @@
                       <th scope="col">
                         @if (c.cartridge; as model) {
                           @if (model.photo) {
-                            <img [src]="model.photo" alt="" loading="lazy" />
+                            <app-photo class="lp-table__photo" [src]="model.photo" />
                           }
                           <a [routerLink]="model.productId | productLink">{{ c.label }}</a>
                         } @else {

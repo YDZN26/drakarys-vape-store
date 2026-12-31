@@ -67,4 +67,44 @@ describe('CategoryService', () => {
     expect(await firstValueFrom(service.getCategories())).toEqual(MOCK_CATEGORIES);
     expect(calls).toBe(2);
   });
+
+  describe('reading again when the app changes a category (spec 09, 9.85)', () => {
+    it('whoever shows the list gets the new one', async () => {
+      responses = [
+        { data: MOCK_CATEGORY_ROWS, error: null },
+        { data: [...MOCK_CATEGORY_ROWS, { categoria_id: 3, nombre: 'Nueva', orden: 3 }], error: null },
+      ];
+      const service = setUp();
+      const seen: Category[][] = [];
+      const subscription = service.getCategories().subscribe(list => seen.push(list));
+      await firstValueFrom(service.getCategories());
+      await service.refresh();
+      subscription.unsubscribe();
+      expect(seen.map(list => list.length)).toEqual([2, 3]);
+    });
+
+    it('a failed reading keeps the list shown; the same list is not sent again', async () => {
+      spyOn(console, 'error');
+      responses = [
+        { data: MOCK_CATEGORY_ROWS, error: null },
+        { data: null, error: { message: 'down' } },
+        { data: MOCK_CATEGORY_ROWS, error: null },
+      ];
+      const service = setUp();
+      const seen: Category[][] = [];
+      const subscription = service.getCategories().subscribe(list => seen.push(list));
+      await firstValueFrom(service.getCategories());
+      await service.refresh();
+      await service.refresh();
+      subscription.unsubscribe();
+      expect(seen).toEqual([MOCK_CATEGORIES]);
+    });
+
+    it('nothing is read before the list was read once', async () => {
+      responses = [{ data: MOCK_CATEGORY_ROWS, error: null }];
+      await setUp().refresh();
+      expect(calls).toBe(0);
+    });
+  });
 });
+

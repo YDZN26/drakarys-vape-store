@@ -1,5 +1,5 @@
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, linkedSignal, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { IonContent, IonicModule, ViewDidEnter, ViewWillEnter } from '@ionic/angular';
@@ -18,7 +18,9 @@ import {
   sortOptionsFor,
   SortKey,
 } from '../core/catalog-data/catalog-filters';
-import { searchCatalog } from '../core/catalog-data/catalog-search';
+import { SearchResult, searchCatalog } from '../core/catalog-data/catalog-search';
+import { keepInPlace } from '../core/catalog-data/keep-in-place';
+import { ModelView } from '../core/catalog-data/model-view';
 import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
 import { CatalogAddress, CatalogQuery, catalogAddressOf, catalogQueryParams, emptyQuery, parseCatalogQuery } from '../core/catalog-data/catalog-url';
 import { CATEGORY_SLUGS, canonicalCategoryUrl, categoryPath } from '../core/catalog-data/category-address';
@@ -165,13 +167,42 @@ export class CatalogPage implements ViewWillEnter, ViewDidEnter {
     return this.store.models().filter(m => !id || m.categoryId === id);
   });
   readonly facets = computed(() => buildFacets(this.scoped(), this.filters()));
-  readonly shown = computed(() => sortModels(applyFilters(this.scoped(), this.filters()), this.query().sort));
+  /** The list as it would be shown from scratch; its length is the count shown. */
+  readonly freshShown = computed(() => sortModels(applyFilters(this.scoped(), this.filters()), this.query().sort));
+  /** What is on screen: the same view updated with new data keeps its places (9.85). */
+  private readonly view = computed(() => `${this.query().categoryId ?? ''}|${this.query().sort ?? ''}|${JSON.stringify(this.filters())}`);
+  readonly shown = linkedSignal<{ view: string; fresh: ModelView[]; scoped: ModelView[] }, ModelView[]>({
+    source: () => ({ view: this.view(), fresh: this.freshShown(), scoped: this.scoped() }),
+    computation: (source, previous) => {
+      if (!previous || previous.source.view !== source.view) return source.fresh;
+      const all = new Set(applyFilters(source.scoped, { ...this.filters(), soldOut: true }));
+      const soldOut = new Map(Array.from(all).filter(m => !m.available).map(m => [m.key, m]));
+      return keepInPlace(previous.value, source.fresh, soldOut, m => m.key);
+    },
+  });
   readonly sortOptions = computed(() => sortOptionsFor(this.scoped()));
   readonly activeCount = computed(() => activeFilterCount(this.filters()));
   readonly chips = computed(() => this.buildChips());
 
   readonly search = computed(() => this.query().search);
-  readonly searchResult = computed(() => (this.search() ? searchCatalog(this.store.models(), this.search()) : null));
+  /** The same search with new data keeps its places; a model that sold out stays marked (9.85). */
+  readonly searchResult = linkedSignal<{ term: string; models: ModelView[] }, SearchResult | null>({
+    source: () => ({ term: this.search(), models: this.store.models() }),
+    computation: (source, previous) => {
+      if (!source.term) return null;
+      const fresh = searchCatalog(source.models, source.term);
+      const before = previous?.source.term === source.term ? previous.value : null;
+      if (!before) return fresh;
+      const byKey = new Map(source.models.map(m => [m.key, m]));
+      const soldOut = new Map(
+        before.hits
+          .map(hit => ({ ...hit, model: byKey.get(hit.model.key)! }))
+          .filter(hit => hit.model && !hit.model.available)
+          .map(hit => [hit.model.key, hit]),
+      );
+      return { ...fresh, hits: keepInPlace(before.hits, fresh.hits, soldOut, hit => hit.model.key) };
+    },
+  });
 
   readonly sheetOpen = signal(false);
   private readonly document = inject(DOCUMENT);
@@ -241,6 +272,16 @@ export class CatalogPage implements ViewWillEnter, ViewDidEnter {
       untracked(() => this.revealActiveCategory());
     });
 
+    // A change made in the app does not move what the customer is looking at (9.85): the
+    // card at the top of the screen keeps its place (Ionic's scroller does not do it itself).
+    let models = this.store.models();
+    effect(() => {
+      const now = this.store.models();
+      if (now === models) return;
+      models = now;
+      untracked(() => this.holdScrollPosition());
+    });
+
     // The phone back button closes the filter screen, as in the search panel.
     const win = this.document.defaultView;
     const onPopState = () => {
@@ -257,7 +298,36 @@ export class CatalogPage implements ViewWillEnter, ViewDidEnter {
     void this.store.ensureFresh();
   }
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private scroller: HTMLElement | null = null;
+
+  /** Before the new data is drawn: the first card on screen; after: the scroll moves by what it moved. */
+  private holdScrollPosition(): void {
+    const scroller = this.scroller;
+    if (!scroller) return;
+    const top = scroller.getBoundingClientRect().top;
+    const anchor = Array.from(this.host.nativeElement.querySelectorAll<HTMLElement>('app-model-card, .results__list > li')).find(
+      card => card.getBoundingClientRect().top >= top,
+    );
+    if (!anchor) return;
+    const before = anchor.getBoundingClientRect().top;
+    afterNextRender(
+      {
+        write: () => {
+          if (!anchor.isConnected) return;
+          const moved = anchor.getBoundingClientRect().top - before;
+          if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+        },
+      },
+      { injector: this.injector },
+    );
+  }
+
   ionViewDidEnter(): void {
+    void this.content()
+      ?.getScrollElement()
+      .then(element => (this.scroller = element))
+      .catch(() => undefined);
     this.revealActiveCategory();
   }
 
