@@ -9,7 +9,8 @@ import { BehaviorSubject, of } from 'rxjs';
 import { CategoryService } from '../catalog/services/category.service';
 import { CartService } from '../core/cart/cart.service';
 import { CatalogStatus, CatalogStore } from '../core/catalog-data/catalog-store.service';
-import { NOW, PRODUCTS, PROMOTIONS, catalogOf, product } from '../core/catalog-data/testing/phase6.fixture';
+import { ECO_I_KIT, NAVIDAD, NOW, PRODUCTS, PROMOTIONS, catalogOf, product } from '../core/catalog-data/testing/phase6.fixture';
+import { Product } from '../core/models/product.model';
 import { Promotion } from '../core/pricing/promotion.model';
 import { LanguageService } from '../core/services/language.service';
 import { StoreHoursService } from '../core/store-hours/store-hours.service';
@@ -27,6 +28,8 @@ const CATEGORIES = [
 ];
 
 describe('HomePage', () => {
+  /** The data as the store has it; a test changes it as a live reading would (9.85). */
+  const data = signal(catalogOf());
   const status = signal<CatalogStatus>('ready');
   const promotionsFailed = signal(false);
   let catalog = catalogOf();
@@ -42,6 +45,7 @@ describe('HomePage', () => {
 
   function setUp(products = PRODUCTS, promotions: Promotion[] = PROMOTIONS) {
     catalog = catalogOf(products, promotions);
+    data.set(catalog);
     status.set('ready');
     promotionsFailed.set(false);
     TestBed.configureTestingModule({
@@ -56,12 +60,12 @@ describe('HomePage', () => {
           useValue: {
             status,
             promotionsFailed,
-            products: signal(catalog.products),
-            productPath: fakeProductPath(() => catalog.products),
-            productSegment: fakeProductSegment(() => catalog.products),
-            models: computed(() => catalog.models),
-            catalogPricing: () => catalog.pricing,
-            priceItems: catalog.priceItems,
+            products: computed(() => data().products),
+            productPath: fakeProductPath(() => data().products),
+            productSegment: fakeProductSegment(() => data().products),
+            models: computed(() => data().models),
+            catalogPricing: () => data().pricing,
+            priceItems: (...items: Parameters<typeof catalog.priceItems>) => data().priceItems(...items),
             clock: () => NOW.getTime(),
             ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
             retry: jasmine.createSpy('retry').and.resolveTo(),
@@ -150,6 +154,32 @@ describe('HomePage', () => {
     setUp();
     await open();
     expect(el().querySelectorAll('.home-featured app-model-card').length).toBe(2);
+  });
+
+  describe('changes made in the app while the home is shown (spec 09, 9.85)', () => {
+    const live = (products: Product[], promotions: Promotion[] = PROMOTIONS) => {
+      data.set(catalogOf(products, promotions));
+      harness.detectChanges();
+    };
+
+    it('an offer that ends leaves the "Por tiempo limitado" strip; a new featured model appears', async () => {
+      setUp();
+      await open();
+      expect(el().querySelector('.home-strip__card')).not.toBeNull();
+      live(PRODUCTS.map(p => (p.id === 300 ? { ...p, featured: true } : p)), PROMOTIONS.filter(p => p.id !== NAVIDAD.id));
+      expect(el().querySelector('.home-strip__card')).toBeNull();
+      expect(el().querySelectorAll('.home-featured app-model-card').length).toBe(3);
+    });
+
+    it('a kit price changed in the app shows by itself', async () => {
+      setUp();
+      await open();
+      const prices = () => texts('.home-kits app-kit-offer-card .price__now').join(' | ');
+      expect(prices()).toContain('265');
+      live(PRODUCTS, PROMOTIONS.map(p => (p.id === ECO_I_KIT.id ? { ...p, kitPrice: 250 } : p)));
+      expect(prices()).toContain('250');
+      expect(prices()).not.toContain('265');
+    });
   });
 
   it('catalog error: message and Reintentar', async () => {

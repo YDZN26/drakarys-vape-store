@@ -122,6 +122,12 @@
                 </section>
               }
 
+              <!-- A variant turned off in the app while shown (9.85): another one is chosen. -->
+              <div class="product__live" role="status">
+                @if (variantGone(); as name) {
+                  <p class="product__gone">{{ 'product.variantGone' | translate: { name } }}</p>
+                }
+              </div>
               @if (!m.available) {
                 <div class="product__sold-out" role="status">
                   <p>{{ 'product.allSoldOut' | translate }}</p>
@@ -317,8 +323,11 @@
             </div>
           </main>
         } @else {
-          <!-- Same page as an unknown address (phase 7), with the product texts. -->
-          <app-not-found-content titleKey="product.notFound" textKey="product.notFoundText"></app-not-found-content>
+          <!-- Same page as an unknown address (phase 7), with the product texts; announced when the
+               product was on screen and was turned off in the app (9.85). -->
+          <div [attr.role]="gone() ? 'status' : null">
+            <app-not-found-content titleKey="product.notFound" textKey="product.notFoundText"></app-not-found-content>
+          </div>
         }
       }
       @default {

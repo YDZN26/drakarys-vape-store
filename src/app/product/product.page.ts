@@ -76,9 +76,19 @@ export class ProductPage implements ViewWillEnter {
   /** Id in the address bar while this page shows it (another page may be on top). */
   private addressId = this.selectedId();
 
-  readonly model = computed(() => modelOfProduct(this.store.models(), this.selectedId()));
+  /** Model shown on this page; if the variant chosen is turned off in the app, the model stays (9.85). */
+  private readonly shownModelKey = signal<string | null>(null);
+  readonly model = computed(() => {
+    const models = this.store.models();
+    const key = this.shownModelKey();
+    return modelOfProduct(models, this.selectedId()) ?? (key ? models.find(m => m.key === key) ?? null : null);
+  });
   readonly variants = computed(() => (this.model() ? variantsOf(this.model()!) : []));
   readonly selected = computed(() => this.variants().find(v => v.product.id === this.selectedId()) ?? null);
+  /** The variant that was chosen and is no longer sold (another one is chosen instead). */
+  readonly variantGone = signal<string | null>(null);
+  /** The product was on screen and was turned off in the app: "ya no está disponible", announced. */
+  readonly gone = computed(() => this.store.status() === 'ready' && !this.model() && this.shownModelKey() !== null);
   readonly hasVariants = computed(() => this.variants().some(v => v.name));
   readonly content = computed(() => (this.model() ? contentOf(this.model()!.name) : {}));
 
@@ -247,6 +257,24 @@ export class ProductPage implements ViewWillEnter {
         { canonical: product ? canonicalProductUrl(product.id, product.name) : undefined },
       );
     });
+    // The model shown is remembered; if its chosen variant is turned off, another one is chosen.
+    effect(() => {
+      const model = this.model();
+      if (!model) return;
+      untracked(() => {
+        if (this.shownModelKey() !== model.key) this.shownModelKey.set(model.key);
+        if (this.selected()) return;
+        const gone = this.lastSelectedName;
+        const next = this.variants().find(v => v.available) ?? this.variants()[0];
+        if (!next) return;
+        this.variantGone.set(gone);
+        this.selectedId.set(next.product.id);
+      });
+    });
+    effect(() => {
+      const variant = this.selected();
+      if (variant) this.lastSelectedName = this.variantLabel(variant);
+    });
     // The address always has the name of the variant shown (old ids, wrong names, other flavor).
     effect(() => {
       const product = this.selected()?.product;
@@ -265,6 +293,8 @@ export class ProductPage implements ViewWillEnter {
       });
     });
   }
+
+  private lastSelectedName: string | null = null;
 
   /** Counts the times the page is shown, so going back to it sets its title and canonical again. */
   private readonly entered = signal(0);
@@ -313,6 +343,7 @@ export class ProductPage implements ViewWillEnter {
   }
 
   choose(variant: VariantView): void {
+    this.variantGone.set(null);
     this.selectedId.set(variant.product.id);
     this.quantity.set(1);
     this.limitReached.set(false);

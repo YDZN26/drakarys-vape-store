@@ -7,7 +7,7 @@ import { CartLine } from '../core/cart/cart-storage';
 import { CartService } from '../core/cart/cart.service';
 import { ORDER_DETAILS_KEY } from '../core/cart/order-details';
 import { ORDER_OPENED_KEY } from '../core/cart/whatsapp-send';
-import { CatalogStatus, CatalogStore } from '../core/catalog-data/catalog-store.service';
+import { CatalogChange, CatalogStatus, CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { groupByModel } from '../core/catalog-data/model-grouping';
 import { buildModelViews } from '../core/catalog-data/model-view';
 import { Product } from '../core/models/product.model';
@@ -59,6 +59,8 @@ describe('CartPage (spec 09, phase 5)', () => {
   const promotions = signal<Promotion[]>(PROMOTIONS);
   const promotionsFailed = signal(false);
   const readAt = signal(NOW);
+  const lastChange = signal<CatalogChange | null>(null);
+  let changeId = 0;
   const lang = signal<SupportedLang>('es');
   let clock: number;
   let retry: jasmine.Spy;
@@ -93,6 +95,7 @@ describe('CartPage (spec 09, phase 5)', () => {
     promotions.set(PROMOTIONS);
     promotionsFailed.set(false);
     readAt.set(NOW);
+    lastChange.set(null);
     lang.set('es');
     clock = NOW + 5_000;
     sessionStorage.removeItem(ORDER_DETAILS_KEY);
@@ -154,6 +157,7 @@ describe('CartPage (spec 09, phase 5)', () => {
             productSegment: fakeProductSegment(products),
             promotionsFailed,
             readAt,
+            lastChange,
             catalogPricing,
             clock: () => clock,
             models: computed(() => buildModelViews(groupByModel(products()), { prices: null, kits: [] }, products())),
@@ -739,6 +743,82 @@ describe('CartPage (spec 09, phase 5)', () => {
       show([[36, 1]]);
       await page().sendOrder();
       expect(cart.holdWhileSending).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('changes made in the app while the cart is open (spec 09, 9.85)', () => {
+    /** What the live reading does: new data, and the change with what was shown before. */
+    const liveChange = (mutate: () => void) => {
+      const before = { products: products(), pricing: { prices: null, kits: [], promotions: promotions() }, promotionsFailed: promotionsFailed() };
+      mutate();
+      lastChange.set({ id: ++changeId, before });
+      fixture.detectChanges();
+    };
+
+    it('a new price: the total changes by itself and the existing notice says so', () => {
+      show([[37, 1]]);
+      expect(total()).toBe('Bs.\u00a0185');
+      liveChange(() => products.set(PRODUCTS.map(p => (p.id === 37 ? { ...p, price: 200 } : p))));
+      expect(total()).toBe('Bs.\u00a0200');
+      expect(page().priceNotice()).toEqual({ kind: 'priceChanged' });
+      expect(page().message()).toContain('*Total:* Bs. 200');
+      expect(el().querySelectorAll('[role="status"]').length).toBeGreaterThan(0);
+    });
+
+    it('a promotion the cart uses ends: its name and the new total', () => {
+      show([[36, 1], [37, 1]]);
+      liveChange(() => promotions.set(PROMOTIONS.filter(p => p.id !== 3)));
+      expect(page().priceNotice()).toEqual({ kind: 'expired', names: 'Life Pod Eco II Kit' });
+      expect(total()).toBe('Bs.\u00a0370');
+    });
+
+    it('a change that does not touch this cart shows nothing', () => {
+      show([[36, 1], [37, 1]]);
+      liveChange(() => products.set(PRODUCTS.map(p => (p.id === 579 ? { ...p, price: 999 } : p))));
+      expect(page().priceNotice()).toBeNull();
+      expect(page().notices()).toEqual([]);
+      expect(total()).toBe('Bs.\u00a0335');
+    });
+
+    it('the stock runs out: the existing notice, and it cannot be sent', () => {
+      show([[37, 1], [36, 1]]);
+      liveChange(() => products.set(PRODUCTS.map(p => (p.id === 37 ? { ...p, stock: 0 } : p))));
+      expect(page().hasSoldOut()).toBeTrue();
+      expect(page().canSend()).toBeFalse();
+    });
+
+    it('a stock below the quantity: lowered with the existing notice', () => {
+      show([[36, 3]]);
+      liveChange(() => products.set(PRODUCTS.map(p => (p.id === 36 ? { ...p, stock: 1 } : p))));
+      expect(cart.replace).toHaveBeenCalled();
+      expect(lines()).toEqual([{ productId: 36, quantity: 1 }]);
+      expect(page().notices().length).toBe(1);
+    });
+
+    it('a change during a send does not interrupt it: the send check compares once', async () => {
+      clock = NOW + 120_000;
+      const waiting = waitingWindow();
+      open.and.returnValue(waiting as unknown as Window);
+      let finish!: () => void;
+      retry.and.callFake(() => new Promise<void>(resolve => (finish = () => { readAt.set(clock); resolve(); })));
+      show([[37, 1]]);
+      const sending = page().sendOrder();
+      expect(page().sendState()).toBe('checking');
+      liveChange(() => products.set(PRODUCTS.map(p => (p.id === 37 ? { ...p, price: 200 } : p))));
+      expect(page().priceNotice()).toBeNull(); // nothing jumps in the middle
+      finish();
+      await sending;
+      fixture.detectChanges();
+      expect(cart.holdWhileSending).toHaveBeenCalledTimes(1);
+      expect(waiting.close).toHaveBeenCalled(); // the total changed: nothing is sent with the old one
+      expect(page().sendState()).toBe('changed');
+    });
+
+    it('a change from before the cart opened is not announced', () => {
+      lastChange.set({ id: 99, before: { products: [], pricing: { prices: null, kits: [] }, promotionsFailed: false } });
+      fixture = TestBed.createComponent(CartPage);
+      show([[37, 1]]);
+      expect(fixture.componentInstance.priceNotice()).toBeNull();
     });
   });
 

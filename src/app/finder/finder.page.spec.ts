@@ -1,7 +1,7 @@
 import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Location } from '@angular/common';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
@@ -19,6 +19,8 @@ import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testin
 class StubComponent {}
 
 describe('FinderPage', () => {
+  /** The data as the store has it; a test changes it as a live reading would (9.85). */
+  const data = signal(catalogOf());
   const status = signal<CatalogStatus>('ready');
   let harness: RouterTestingHarness;
   const el = (): HTMLElement => harness.routeNativeElement!;
@@ -26,6 +28,7 @@ describe('FinderPage', () => {
 
   async function open(url: string, products = PRODUCTS, promotions: Promotion[] = PROMOTIONS) {
     const catalog = catalogOf(products, promotions);
+    data.set(catalog);
     status.set('ready');
     TestBed.configureTestingModule({
       imports: [IonicModule.forRoot(), TranslateModule.forRoot()],
@@ -39,12 +42,12 @@ describe('FinderPage', () => {
           useValue: {
             status,
             promotionsFailed: signal(false),
-            products: signal(catalog.products),
-            productPath: fakeProductPath(() => catalog.products),
-            productSegment: fakeProductSegment(() => catalog.products),
-            models: computed(() => catalog.models),
-            catalogPricing: () => catalog.pricing,
-            priceItems: catalog.priceItems,
+            products: computed(() => data().products),
+            productPath: fakeProductPath(() => data().products),
+            productSegment: fakeProductSegment(() => data().products),
+            models: computed(() => data().models),
+            catalogPricing: () => data().pricing,
+            priceItems: (...items: Parameters<typeof catalog.priceItems>) => data().priceItems(...items),
             clock: () => NOW.getTime(),
             ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
             retry: jasmine.createSpy('retry').and.resolveTo(),
@@ -75,6 +78,15 @@ describe('FinderPage', () => {
     expect(hrefs).toContain('/product/maxbar-jupiter-by-vapengin-20000-puffs-grape-ice-sakura-grape-ice-147'); // Maxbar Jupiter 20000 with Promo Navideña (199)
     expect(hrefs).not.toContain('/product/kit-life-pod-eco-iii-blueberry-bubblegum-617'); // Kit Eco III is 405: next range
     expect(el().querySelector('.finder__note')?.textContent).toContain('finder.note.cartridge');
+  });
+
+  it('changes made in the app show by themselves: sold out leaves the options, a new price moves range (9.85)', async () => {
+    await open('/finder?use=cartridge&budget=de-150-a-300');
+    expect(links()).toContain('/product/waka-creator-pro-kit-15000-puffs-sandia-576');
+    data.set(catalogOf(PRODUCTS.map(p => (p.id === 576 ? { ...p, stock: 0 } : p)), PROMOTIONS));
+    harness.detectChanges();
+    expect(links()).not.toContain('/product/waka-creator-pro-kit-15000-puffs-sandia-576');
+    expect(TestBed.inject(Router).url).toBe('/finder?use=cartridge&budget=de-150-a-300'); // the choices stay
   });
 
   it('the middle range says "Bs. 150 a 300"; a card without a photo shows the brand inside', async () => {

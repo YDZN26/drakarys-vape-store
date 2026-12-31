@@ -4,7 +4,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { IonicModule } from '@ionic/angular';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { CartService } from '../core/cart/cart.service';
 import { CatalogStatus, CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { groupByModel } from '../core/catalog-data/model-grouping';
@@ -40,6 +40,9 @@ class ProductStubComponent {}
 
 describe('CatalogPage', () => {
   const status = signal<CatalogStatus>('ready');
+  /** The products as the store has them; a test changes them as a live reading would (9.85). */
+  const products = signal<Product[]>(PRODUCTS);
+  const categories = new BehaviorSubject([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 5, name: 'Base libre' }, { id: 24, name: 'Sales' }, { id: 98, name: 'Accesorios Únicos' }]);
   const promotionsFailed = signal(false);
   let store: Record<string, unknown> & { ensureFresh: jasmine.Spy; retry: jasmine.Spy };
   let harness: RouterTestingHarness;
@@ -56,12 +59,14 @@ describe('CatalogPage', () => {
   beforeEach(async () => {
     status.set('ready');
     promotionsFailed.set(false);
+    products.set(PRODUCTS);
+    categories.next([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 5, name: 'Base libre' }, { id: 24, name: 'Sales' }, { id: 98, name: 'Accesorios Únicos' }]);
     store = {
       status,
       promotionsFailed,
-      models: computed(() => buildModelViews(groupByModel(PRODUCTS), { prices: null, kits: [] }, PRODUCTS)),
-      productPath: fakeProductPath(() => PRODUCTS),
-      productSegment: fakeProductSegment(() => PRODUCTS),
+      models: computed(() => buildModelViews(groupByModel(products()), { prices: null, kits: [] }, products())),
+      productPath: fakeProductPath(() => products()),
+      productSegment: fakeProductSegment(() => products()),
       ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
       retry: jasmine.createSpy('retry').and.resolveTo(),
     };
@@ -75,7 +80,7 @@ describe('CatalogPage', () => {
         { provide: CatalogStore, useValue: store },
         {
           provide: CategoryService,
-          useValue: { getCategories: () => of([{ id: 2, name: 'Desechable' }, { id: 23, name: 'Cartuchos y baterías' }, { id: 5, name: 'Base libre' }, { id: 24, name: 'Sales' }, { id: 98, name: 'Accesorios Únicos' }]) },
+          useValue: { getCategories: () => categories },
         },
         { provide: CartService, useValue: { totalItemCount$: new BehaviorSubject(0) } },
         { provide: StoreHoursService, useValue: { open: signal(true) } },
@@ -382,4 +387,70 @@ describe('CatalogPage', () => {
     harness.routeDebugElement!.componentInstance.ionViewWillEnter();
     expect(store.ensureFresh).toHaveBeenCalled();
   });
+
+  describe('changes made in the app while the list is shown (spec 09, 9.85)', () => {
+    const cards = () => Array.from(el().querySelectorAll('app-model-card'));
+    const soldOut = () => cards().filter(c => c.querySelector('.card__tag--sold-out')).map(c => c.querySelector('.card__name')?.textContent?.trim());
+    const change = (edit: (p: Product) => Product) => {
+      products.set(products().map(edit));
+      harness.detectChanges();
+    };
+    const page = () => harness.routeDebugElement!.componentInstance as CatalogPage;
+
+    it('a model that sells out stays in its place with "Agotado por ahora" until a filter changes', async () => {
+      await open('/catalog/desechables');
+      const before = cards();
+      change(p => (p.id === 60 ? { ...p, stock: 0 } : p));
+      expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs', 'Black Sheep Dual 40000 Puffs', 'Gippro 600 Puffs']);
+      expect(soldOut()).toEqual(['Black Sheep Dual 40000 Puffs']);
+      expect(cards()).toEqual(before); // the same cards: nothing is drawn again
+      expect(page().freshShown().length).toBe(2); // the count is of what is available
+      await open('/catalog/desechables?sort=price-asc');
+      expect(cardNames()).toEqual(['Gippro 600 Puffs', 'Waka Pocket 6000 Puffs']);
+    });
+
+    it('a new product appears in its place; the ones on screen do not move', async () => {
+      await open('/catalog/desechables');
+      const before = cards();
+      products.set([...products(), product(90, 'Elfbar Ice King 40000 Puffs (Mint)', 2, 300)]);
+      harness.detectChanges();
+      expect(cardNames()).toContain('Elfbar Ice King 40000 Puffs');
+      expect(cardNames().filter(n => n !== 'Elfbar Ice King 40000 Puffs')).toEqual(['Waka Pocket 6000 Puffs', 'Black Sheep Dual 40000 Puffs', 'Gippro 600 Puffs']);
+      for (const card of before) expect(cards()).toContain(card);
+    });
+
+    it('price, photo and availability change by themselves; filters, order and address stay', async () => {
+      await open('/catalog/desechables?brand=waka&sort=price-asc');
+      change(p => (p.id === 21 ? { ...p, price: 190, imageUrl: 'https://example.test/new.webp' } : p));
+      expect(router.url).toBe('/catalog/desechables?brand=waka&sort=price-asc');
+      expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs']);
+      expect(el().querySelector('app-model-card img')?.getAttribute('src')).toBe('https://example.test/new.webp');
+      expect(el().querySelector('app-model-card .card__price')?.textContent).toContain('175'); // from the cheapest
+      change(p => (p.id === 22 ? { ...p, price: 150 } : p));
+      expect(el().querySelector('app-model-card .card__price')?.textContent).toContain('150');
+    });
+
+    it('a model moved to another category leaves this one', async () => {
+      await open('/catalog/desechables');
+      change(p => (p.id === 45 ? { ...p, categoryId: 23 } : p));
+      expect(cardNames()).toEqual(['Waka Pocket 6000 Puffs', 'Black Sheep Dual 40000 Puffs']);
+    });
+
+    it('a new category shows in the strip by itself', async () => {
+      await open('/catalog/desechables');
+      categories.next([...categories.value, { id: 99, name: 'Accesorios' }]);
+      harness.detectChanges();
+      expect(Array.from(el().querySelectorAll('.catalog-strip a')).map(a => a.getAttribute('href'))).toContain('/catalog/accesorios-99');
+    });
+
+    it('in a search, a model that sells out stays marked in its place', async () => {
+      await open('/catalog?search=waka');
+      const names = () => Array.from(el().querySelectorAll('app-search-results .results__name')).map(n => n.textContent?.trim());
+      expect(names()).toEqual(['Waka Pocket 6000 Puffs']);
+      change(p => (p.id === 21 || p.id === 22 ? { ...p, stock: 0 } : p));
+      expect(names()).toEqual(['Waka Pocket 6000 Puffs']);
+      expect(el().querySelector('app-search-results .results__badge')).not.toBeNull();
+    });
+  });
 });
+

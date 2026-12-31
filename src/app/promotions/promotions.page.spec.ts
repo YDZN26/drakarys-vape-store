@@ -29,6 +29,8 @@ const RELX: Promotion = {
 const RELX_PRODUCTS = [product(900, 'Batería Relx Infinity', 150), product(901, 'Cartucho Relx Pod 1500 Puffs (Mango)', 90)];
 
 describe('PromotionsPage', () => {
+  /** The data as the store has it; a test changes it as a live reading would (9.85). */
+  const data = signal(catalogOf());
   const status = signal<CatalogStatus>('ready');
   const promotionsFailed = signal(false);
   let harness: RouterTestingHarness;
@@ -37,6 +39,7 @@ describe('PromotionsPage', () => {
 
   async function open(products = PRODUCTS, promotions: Promotion[] = PROMOTIONS) {
     const catalog = catalogOf(products, promotions);
+    data.set(catalog);
     status.set('ready');
     promotionsFailed.set(false);
     TestBed.configureTestingModule({
@@ -51,12 +54,12 @@ describe('PromotionsPage', () => {
           useValue: {
             status,
             promotionsFailed,
-            products: signal(catalog.products),
-            productPath: fakeProductPath(() => catalog.products),
-            productSegment: fakeProductSegment(() => catalog.products),
-            models: computed(() => catalog.models),
-            catalogPricing: () => catalog.pricing,
-            priceItems: catalog.priceItems,
+            products: computed(() => data().products),
+            productPath: fakeProductPath(() => data().products),
+            productSegment: fakeProductSegment(() => data().products),
+            models: computed(() => data().models),
+            catalogPricing: () => data().pricing,
+            priceItems: (...items: Parameters<typeof catalog.priceItems>) => data().priceItems(...items),
             clock: () => NOW.getTime(),
             ensureFresh: jasmine.createSpy('ensureFresh').and.resolveTo(),
             retry: jasmine.createSpy('retry').and.resolveTo(),
@@ -93,6 +96,18 @@ describe('PromotionsPage', () => {
     expect(timed.length).toBe(1);
     expect(timed[0].querySelector('a')?.getAttribute('href')).toBe('/product/maxbar-jupiter-by-vapengin-20000-puffs-grape-ice-sakura-grape-ice-147');
     expect(timed[0].querySelector('.price-offer__tag')?.textContent).toContain('offer.until');
+  });
+
+  it('changes made in the app show by themselves: a promotion that ends leaves, a new price shows (9.85)', async () => {
+    await open([...PRODUCTS, ...RELX_PRODUCTS], [...PROMOTIONS, RELX]);
+    expect(texts('.kit-offer__name')).toContain('Kit Relx inventado');
+    data.set(catalogOf([...PRODUCTS, ...RELX_PRODUCTS], [...PROMOTIONS, { ...RELX, kitPrice: 180 }]));
+    harness.detectChanges();
+    const card = () => Array.from(el().querySelectorAll('app-kit-offer-card')).find(c => c.textContent?.includes('Kit Relx inventado'));
+    expect(card()?.querySelector('.price__now')?.textContent).toContain('180');
+    data.set(catalogOf(PRODUCTS, PROMOTIONS));
+    harness.detectChanges();
+    expect(card()).toBeUndefined();
   });
 
   it('without promotions: an empty message and no note', async () => {

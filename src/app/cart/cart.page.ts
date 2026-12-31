@@ -19,14 +19,14 @@ import {
   previewLines,
   withinTime,
 } from '../core/cart/whatsapp-send';
-import { CatalogStore } from '../core/catalog-data/catalog-store.service';
+import { CatalogChange, CatalogStore } from '../core/catalog-data/catalog-store.service';
 import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
 import { splitName } from '../core/catalog-data/model-grouping';
 import { brandOf } from '../core/config/product-attributes';
 import { whatsappUrl } from '../core/constants/store-info';
 import { HeaderComponent } from '../core/header/header.component';
 import { localizedProductName } from '../core/i18n/product-glossary';
-import { CartPricing } from '../core/pricing/pricing-engine';
+import { CartPricing, priceCart } from '../core/pricing/pricing-engine';
 import { LanguageService } from '../core/services/language.service';
 import { PageMetaService } from '../core/services/page-meta.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
@@ -195,6 +195,18 @@ export class CartPage implements ViewWillEnter, ViewDidLeave {
       untracked(() => {
         if (check.changed) this.cart.replace(check.lines);
         if (check.notices.length) this.notices.set(check.notices);
+      });
+    });
+    // A change made in the app while the cart is open (9.85): the total is already new; the
+    // notice says why, only when it changes the customer's total or ends a promotion they use.
+    effect(() => {
+      const change = this.store.lastChange();
+      if (!change || change.id <= this.handledChange) return;
+      untracked(() => {
+        this.handledChange = change.id;
+        // Its own readings (opening, sending) compare by themselves.
+        if (this.ownReads > 0 || this.sendState() === 'checking') return;
+        this.noticeFor(change.before);
       });
     });
     effect(() => saveDetails(this.session, this.details()));
@@ -550,6 +562,16 @@ export class CartPage implements ViewWillEnter, ViewDidLeave {
    * shown; otherwise the cart shows what changed (expired promotion, new total, stock).
    */
   private async readAgain(limitMs?: number): Promise<SendState | 'same'> {
+    this.ownReads++;
+    try {
+      return await this.compareAfterReading(limitMs);
+    } finally {
+      this.ownReads--;
+      this.handledChange = this.store.lastChange()?.id ?? 0;
+    }
+  }
+
+  private async compareAfterReading(limitMs?: number): Promise<SendState | 'same'> {
     const before = this.snapshot();
     const readAt = this.store.readAt();
     const work = this.store.retry();
@@ -566,6 +588,32 @@ export class CartPage implements ViewWillEnter, ViewDidLeave {
     else if (Math.abs(after.total - before.total) > 0.005 || after.failed !== before.failed) this.priceNotice.set({ kind: 'priceChanged' });
     const changed = check.changed || check.notices.length > 0 || expired.length > 0 || Math.abs(after.total - before.total) > 0.005 || after.failed !== before.failed;
     return changed ? 'changed' : 'same';
+  }
+
+  private ownReads = 0;
+  private handledChange = this.store.lastChange()?.id ?? 0;
+
+  /** The notice for a change read in the background: what this cart cost and used before. */
+  private noticeFor(before: CatalogChange['before']): void {
+    const lines = this.items()
+      .filter(i => !i.soldOut)
+      .map(i => ({ id: i.product.id, quantity: i.line.quantity }));
+    const products = new Map(before.products.map(p => [p.id, p]));
+    const items = lines
+      .filter(l => products.has(l.id))
+      .map(l => ({ productId: l.id, listPrice: products.get(l.id)!.price, quantity: l.quantity }));
+    const old = priceCart(items, before.promotionsFailed ? [] : before.pricing.promotions ?? []);
+    const used = new Set<number>();
+    old.kits.forEach(k => used.add(k.promotionId));
+    old.lines.forEach(l => l.pricePromotionId !== null && used.add(l.pricePromotionId));
+    const now = new Set((this.store.catalogPricing().promotions ?? []).map(p => p.id));
+    const names = new Map((before.pricing.promotions ?? []).map(p => [p.id, p.name]));
+    const expired = this.store.promotionsFailed() ? [] : Array.from(used).filter(id => !now.has(id));
+    if (expired.length) {
+      this.priceNotice.set({ kind: 'expired', names: expired.map(id => names.get(id) ?? '').filter(Boolean).join(', ') });
+    } else if (items.length === lines.length && Math.abs(old.total - this.pricing().total) > 0.005) {
+      this.priceNotice.set({ kind: 'priceChanged' });
+    }
   }
 
   /** Total and the promotions it uses, to compare after reading again. */

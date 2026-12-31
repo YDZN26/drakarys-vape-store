@@ -121,6 +121,19 @@ describe('SearchPanelComponent', () => {
     expect(navigate).toHaveBeenCalledWith('/product/gippro-600-puffs-grape-1');
   });
 
+  it('suggestions change by themselves with a change made in the app; the text typed stays (9.85)', () => {
+    panel.open();
+    render();
+    typeText('mint');
+    render();
+    expect(el().querySelector('.search-item__info')?.textContent?.trim()).toBe('Mint');
+    products.set([...CATALOG.map(p => (p.id === 3 ? { ...p, name: 'Gippro 600 Puffs (Mint Ice)' } : p)), product(4, 'Gippro 600 Puffs (Mint)', 45)]);
+    render();
+    expect(names()[0]).toBe('Gippro 600 Puffs');
+    expect(el().querySelector('.search-item__info')?.textContent?.trim()).toBe('Mint Ice, Mint');
+    expect((el().querySelector('input') as HTMLInputElement).value).toBe('mint');
+  });
+
   it('a chip searches right away; "uva" finds "Grape" (both languages)', () => {
     panel.open();
     render();

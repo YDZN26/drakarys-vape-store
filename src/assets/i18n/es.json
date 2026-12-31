@@ -231,6 +231,7 @@
     },
     "allSoldOut": "Este producto está agotado por ahora. Pregúntanos cuándo llega.",
     "variantSoldOut": "{{name}} está agotado. Elige otra opción o pregúntanos cuándo llega.",
+    "variantGone": "{{name}} ya no está disponible. Te mostramos otra opción.",
     "batteryInCart": "Ya tienes la batería en tu carrito.",
     "togetherPay": "Juntos pagas {{total}}",
     "andSave": "y ahorras {{savings}}",

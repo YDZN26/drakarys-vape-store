@@ -41,16 +41,23 @@ export class PricingService {
     products: readonly { productId: number; listPrice: number }[],
     now: () => Date = () => new Date(),
   ): Observable<CatalogPricing> {
-    return this.promotions.getPromotions().pipe(
-      map(promotions => {
-        const at = now();
-        return {
-          prices: new Map(products.map(p => [p.productId, basePriceOf(p.productId, p.listPrice, promotions, at)])),
-          kits: promotions.filter(p => p.kind === 'kit' && isDeal(p) && !hasEnded(p, at)).sort((a, b) => a.id - b.id),
-          combos: promotions.filter(p => p.kind === 'combo' && isDeal(p) && !hasEnded(p, at)).sort((a, b) => a.id - b.id),
-          promotions,
-        };
-      }),
-    );
+    return this.promotions.getPromotions().pipe(map(promotions => catalogPricingOf(products, promotions, now())));
   }
+}
+
+/**
+ * Prices of the catalog with promotions already read: also used when only the products
+ * changed, so products and prices are applied together (spec 09, 9.85).
+ */
+export function catalogPricingOf(
+  products: readonly { productId: number; listPrice: number }[],
+  promotions: Promotion[],
+  at: Date,
+): CatalogPricing {
+  return {
+    prices: new Map(products.map(p => [p.productId, basePriceOf(p.productId, p.listPrice, promotions, at)])),
+    kits: promotions.filter(p => p.kind === 'kit' && isDeal(p) && !hasEnded(p, at)).sort((a, b) => a.id - b.id),
+    combos: promotions.filter(p => p.kind === 'combo' && isDeal(p) && !hasEnded(p, at)).sort((a, b) => a.id - b.id),
+    promotions,
+  };
 }

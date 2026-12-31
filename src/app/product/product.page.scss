@@ -653,3 +653,16 @@ ion-content {
 .product__compare {
   font-weight: 600;
 }
+
+// A variant turned off in the app while shown (9.85); the region stays so the screen reader hears it.
+.product__live:empty {
+  display: none;
+}
+
+.product__gone {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--dk-notice);
+  font-size: 15px;
+}
