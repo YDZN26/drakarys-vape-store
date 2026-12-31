@@ -16,6 +16,7 @@ import { Promotion } from '../core/pricing/promotion.model';
 import { LanguageService, SupportedLang } from '../core/services/language.service';
 import { CartPage } from './cart.page';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
 
 const product = (id: number, name: string, price: number, stock = 5): Product => ({
@@ -169,7 +170,7 @@ describe('CartPage (spec 09, phase 5)', () => {
       ],
     });
     // Header, footer, store hours and Ionic stay inert: the test checks the cart itself.
-    TestBed.overrideComponent(CartPage, { set: { imports: [RouterLink, TranslatePipe, ProductLinkPipe], schemas: [CUSTOM_ELEMENTS_SCHEMA] } });
+    TestBed.overrideComponent(CartPage, { set: { imports: [RouterLink, TranslatePipe, ProductLinkPipe, PhotoComponent, PhotoFallbackDirective], schemas: [CUSTOM_ELEMENTS_SCHEMA] } });
     fixture = TestBed.createComponent(CartPage);
   });
 
@@ -207,10 +208,15 @@ describe('CartPage (spec 09, phase 5)', () => {
     it('a photo that fails to load also shows the brand box', () => {
       products.set(PRODUCTS.map(p => (p.id === 36 ? { ...p, imageUrl: 'https://example.invalid/x.webp' } : p)));
       show([[36, 1]]);
-      expect(el().querySelector('.cart-line__photo img')).not.toBeNull();
-      page().photoFailed(36);
+      const img = () => el().querySelector<HTMLImageElement>('.cart-line__photo img')!;
+      expect(img()).not.toBeNull();
+      // It is asked for once more; when that fails too, the brand box stays.
+      img().dispatchEvent(new Event('error'));
       fixture.detectChanges();
-      expect(el().querySelector('.cart-line__photo img')).toBeNull();
+      expect(img().getAttribute('src')).toContain('retry=');
+      img().dispatchEvent(new Event('error'));
+      fixture.detectChanges();
+      expect(el().querySelector('.cart-line__img')?.classList).toContain('photo--failed');
       expect(text('.cart-line__no-photo')).toBe('Life Pod');
       products.set(PRODUCTS);
     });

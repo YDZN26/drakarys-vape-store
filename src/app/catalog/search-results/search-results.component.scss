@@ -77,8 +77,9 @@
 }
 
 .results__img {
-  object-fit: contain;
-  mix-blend-mode: multiply;
+  --photo-radius: var(--dk-radius);
+  --photo-isolation: auto;
+  --photo-fade: 0s;
 }
 
 .results__no-photo {

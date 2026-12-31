@@ -9,9 +9,10 @@ import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { GUIDES } from './guides';
 
 /** "Guías y novedades" (spec 09, 4.9; mockups BlogWeb / BlogMovil): the published guides. */
+import { PhotoComponent } from '../shared/ui/photo/photo.component';
 @Component({
   selector: 'app-guides',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent],
+  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, PhotoComponent],
   templateUrl: './guides.page.html',
   styleUrls: ['./guides.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

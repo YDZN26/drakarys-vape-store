@@ -92,8 +92,9 @@ input[type='radio'] {
   flex: none;
   width: 48px;
   height: 48px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
+  --photo-radius: 6px;
+  --photo-isolation: auto;
+  --photo-fade: 0s;
 }
 
 .finder__use-name {
@@ -192,12 +193,13 @@ input[type='radio'] {
   color: var(--dk-text);
   text-decoration: none;
 
-  img,
-  .finder__no-photo {
+  .finder__option-photo {
     flex: none;
     width: 56px;
     height: 56px;
-    object-fit: contain;
+    --photo-radius: var(--dk-radius);
+    --photo-isolation: auto;
+    --photo-fade: 0s;
   }
 
   .finder__no-photo {

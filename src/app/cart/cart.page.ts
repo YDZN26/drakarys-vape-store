@@ -71,9 +71,10 @@ function sessionStore(doc: Document): Storage | null {
  * Prices, kits and stock come from CatalogStore and the pricing engine (phase 4); the
  * order goes by WhatsApp in Spanish, opened from a button and never emptied on its own.
  */
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 @Component({
   selector: 'app-cart',
-  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, StoreClosedNoticeComponent],
+  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, StoreClosedNoticeComponent, PhotoComponent, PhotoFallbackDirective],
   templateUrl: 'cart.page.html',
   styleUrls: ['cart.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -176,13 +177,6 @@ export class CartPage implements ViewWillEnter, ViewDidLeave {
   readonly orderOpened = signal(this.session?.getItem(ORDER_OPENED_KEY) === '1');
   /** "No tenemos más unidades disponibles por ahora" under that product. */
   readonly limitReached = signal<number | null>(null);
-  /** Products whose photo failed to load: they show the brand box instead. */
-  readonly failedPhotos = signal<ReadonlySet<number>>(new Set());
-
-  photoFailed(id: number): void {
-    this.failedPhotos.update(set => new Set(set).add(id));
-  }
-
   private lastOpenedAt = -Infinity;
   readonly canSend = computed(() => this.items().length > 0 && !this.hasSoldOut() && this.sendState() !== 'checking');
 

@@ -22,11 +22,10 @@
           @let v = selected()!;
           <main class="product">
             <div class="product__media">
-              @if (v.product.imageUrl) {
-                <img class="product__photo" [src]="v.product.imageUrl" [alt]="v.product.name | productName" />
-              } @else {
-                <div class="product__no-photo" aria-hidden="true">{{ m.name | productName }}</div>
-              }
+              <!-- Another flavor keeps the photo on screen until its own has loaded. -->
+              <app-photo class="product__photo" [src]="v.product.imageUrl" [alt]="v.product.name | productName" [eager]="true" [priority]="true">
+                <span appPhotoFallback class="product__no-photo">{{ m.name | productName }}</span>
+              </app-photo>
             </div>
 
             <div class="product__info">

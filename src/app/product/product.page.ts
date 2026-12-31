@@ -19,6 +19,7 @@ import { BasePrice } from '../core/pricing/pricing-engine';
 import { PageMetaService } from '../core/services/page-meta.service';
 import { canonicalProductUrl, productIdFromAddress, productPath } from '../core/catalog-data/product-address';
 import { LanguageService } from '../core/services/language.service';
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { NotFoundContentComponent } from '../not-found/not-found-content.component';
@@ -55,7 +56,7 @@ type AddChoice = 'alone' | 'battery' | 'sealedKit';
  */
 @Component({
   selector: 'app-product',
-  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent, NotFoundContentComponent],
+  imports: [ProductLinkPipe, IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, ProductNamePipe, PriceComponent, NotFoundContentComponent, PhotoComponent, PhotoFallbackDirective],
   templateUrl: './product.page.html',
   styleUrls: ['./product.page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

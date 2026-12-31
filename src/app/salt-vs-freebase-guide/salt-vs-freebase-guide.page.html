@@ -9,7 +9,7 @@
         <p>{{ 'guides.salesVsFreebase.intro' | translate }}</p>
 
         <figure class="guide__image">
-          <img src="assets/images/king-crest.webp" width="1200" height="670" [attr.alt]="'guides.salesVsFreebase.heroImgAlt' | translate" />
+          <app-photo class="guide__photo" src="assets/images/king-crest.webp" [alt]="'guides.salesVsFreebase.heroImgAlt' | translate" [name]="'common.salesVsFreebaseTitle' | translate" [eager]="true" />
         </figure>
 
         <aside class="guide__aside">{{ 'guides.common.disclaimer' | translate }}</aside>

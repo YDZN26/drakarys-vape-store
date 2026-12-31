@@ -9,9 +9,10 @@ import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { GuideEndComponent } from '../guides/guide-end.component';
 
 /** "Sales o base libre": the published text with the new article design. */
+import { PhotoComponent } from '../shared/ui/photo/photo.component';
 @Component({
   selector: 'app-salt-vs-freebase-guide',
-  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, GuideEndComponent],
+  imports: [IonicModule, RouterLink, TranslatePipe, HeaderComponent, SiteFooterComponent, BottomNavComponent, GuideEndComponent, PhotoComponent],
   templateUrl: './salt-vs-freebase-guide.page.html',
   styleUrls: ['../guides/guide-article.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

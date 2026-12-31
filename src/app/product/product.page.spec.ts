@@ -21,6 +21,7 @@ import { NotFoundContentComponent } from '../not-found/not-found-content.compone
 import { ProductPage } from './product.page';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 import { fakeProductPath, fakeProductSegment } from '../core/catalog-data/testing/fake-product-path';
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 
 const p = (id: number, name: string, price: number, stock = 5, categoryId = 23): Product => ({
   id, name, price, stock, isActive: true, categoryId, description: null, imageUrl: null, images: [],
@@ -133,7 +134,7 @@ describe('ProductPage', () => {
     });
     // Header, footer and Ionic stay inert here: the test checks the page itself.
     TestBed.overrideComponent(ProductPage, {
-      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, ProductLinkPipe, PriceComponent, NotFoundContentComponent], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
+      set: { imports: [RouterLink, TranslatePipe, ProductNamePipe, ProductLinkPipe, PriceComponent, NotFoundContentComponent, PhotoComponent, PhotoFallbackDirective], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
     });
   });
 
@@ -298,7 +299,7 @@ describe('ProductPage', () => {
       fixture.componentInstance.quantity.set(2);
       change(p => (p.id === 39 ? { ...p, price: 190, imageUrl: 'https://example.test/eco.webp' } : p));
       expect(textOf('.product__price')).toContain('190');
-      expect(el().querySelector<HTMLImageElement>('.product__photo')?.getAttribute('src')).toBe('https://example.test/eco.webp');
+      expect(el().querySelector<HTMLImageElement>('.product__photo img')?.getAttribute('src')).toBe('https://example.test/eco.webp');
       expect(fixture.componentInstance.quantity()).toBe(2);
     });
 

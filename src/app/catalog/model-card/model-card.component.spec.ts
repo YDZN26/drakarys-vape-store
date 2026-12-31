@@ -56,7 +56,7 @@ describe('ModelCardComponent', () => {
     render(view());
     expect(el().querySelector('.card__no-photo-name')?.textContent).toBe('Waka Pocket 6000 Puffs');
     expect(el().querySelector('.card__no-photo-puffs')?.textContent).toBe('6.000 puffs');
-    expect(el().querySelector('.card__no-photo')?.getAttribute('aria-hidden')).toBe('true');
+    expect(el().querySelector('.card__no-photo')?.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(el().querySelector('.card__info')?.textContent).toBe('6.000 puffs, 3 sabores');
     expect(el().querySelector('a')?.getAttribute('href')).toBe('/product/21');
   });
@@ -65,9 +65,13 @@ describe('ModelCardComponent', () => {
     render(view({ photo: 'broken.png' }));
     const img = el().querySelector('img') as HTMLImageElement;
     expect(img.getAttribute('loading')).toBe('lazy');
+    // Asked for once more; when that fails too, the color card stays.
     img.dispatchEvent(new Event('error'));
     fixture.detectChanges();
-    expect(el().querySelector('img')).toBeNull();
+    expect(img.getAttribute('src')).toContain('broken.png?retry=');
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(el().querySelector('app-photo')?.classList).toContain('photo--failed');
     expect(el().querySelector('.card__no-photo')).not.toBeNull();
   });
 

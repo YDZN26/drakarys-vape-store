@@ -10,7 +10,7 @@
         <p>{{ 'guides.primerVape.intro.paragraph2' | translate }}</p>
 
         <figure class="guide__image">
-          <img src="assets/images/vape-display-collection.jpg" width="960" height="540" [attr.alt]="'common.vapeCollectionImgAlt' | translate" />
+          <app-photo class="guide__photo" src="assets/images/vape-display-collection.jpg" [alt]="'common.vapeCollectionImgAlt' | translate" [name]="'guides.primerVape.title' | translate" [eager]="true" />
         </figure>
 
         <aside class="guide__aside">{{ 'guides.common.disclaimer' | translate }}</aside>

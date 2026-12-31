@@ -6,6 +6,7 @@ import { KitOffer } from '../core/catalog-data/promotion-list';
 import { localizedProductName } from '../core/i18n/product-glossary';
 import { Product } from '../core/models/product.model';
 import { LanguageService } from '../core/services/language.service';
+import { PhotoComponent } from '../shared/ui/photo/photo.component';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { ProductLinkPipe, ProductRefPipe } from '../core/pipes/product-link.pipe';
 
@@ -20,14 +21,14 @@ function photoOf(product: Product): string | null {
  */
 @Component({
   selector: 'app-kit-offer-card',
-  imports: [ProductLinkPipe, ProductRefPipe, RouterLink, TranslatePipe, PriceComponent],
+  imports: [ProductLinkPipe, ProductRefPipe, RouterLink, TranslatePipe, PriceComponent, PhotoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let k = offer();
     <article class="kit-offer" [class.kit-offer--yellow]="yellow()" [attr.aria-labelledby]="'kit-' + k.promotion.id">
       <div class="kit-offer__photos" aria-hidden="true">
         @for (photo of photos(); track $index) {
-          <img [src]="photo" alt="" width="120" height="150" loading="lazy" decoding="async" />
+          <app-photo class="kit-offer__photo" [src]="photo" />
         }
       </div>
       <div class="kit-offer__text">

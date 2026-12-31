@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogTextService } from '../core/catalog-data/catalog-text.service';
 import { PriceOffer } from '../core/catalog-data/promotion-list';
 import { ProductNamePipe } from '../core/pipes/product-name.pipe';
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
@@ -12,16 +13,14 @@ import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
  */
 @Component({
   selector: 'app-price-offer-card',
-  imports: [ProductLinkPipe, RouterLink, ProductNamePipe, PriceComponent],
+  imports: [ProductLinkPipe, RouterLink, ProductNamePipe, PriceComponent, PhotoComponent, PhotoFallbackDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let o = offer();
     <a class="price-offer" [routerLink]="o.product.id | productLink">
-      @if (photo() && !photoFailed()) {
-        <span class="price-offer__photo"><img [src]="photo()" alt="" width="160" height="160" loading="lazy" decoding="async" (error)="photoFailed.set(true)" /></span>
-      } @else {
-        <span class="price-offer__no-photo" aria-hidden="true">{{ o.model.name | productName }}</span>
-      }
+      <app-photo class="price-offer__photo" [src]="photo()">
+        <span appPhotoFallback class="price-offer__no-photo">{{ o.model.name | productName }}</span>
+      </app-photo>
       @if (o.offer; as timed) {
         <span class="price-offer__tag">{{ text.offerUntil(timed) }}</span>
       } @else {
@@ -40,7 +39,6 @@ import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 export class PriceOfferCardComponent {
   readonly text = inject(CatalogTextService);
   readonly offer = input.required<PriceOffer>();
-  readonly photoFailed = signal(false);
   readonly photo = computed(() => {
     const o = this.offer();
     return o.product.imageUrl || o.product.images?.find(Boolean) || o.model.photo;

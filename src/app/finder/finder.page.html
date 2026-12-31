@@ -14,7 +14,7 @@
               <label class="finder__use" [class.finder__use--on]="choice().use === use">
                 <input type="radio" name="finder-use" [value]="use" [checked]="choice().use === use" (change)="choose({ use })" />
                 @if (photoOf(use); as photo) {
-                  <img class="finder__use-photo" [src]="photo" alt="" width="48" height="48" loading="lazy" decoding="async" />
+                  <app-photo class="finder__use-photo" [src]="photo" />
                 }
                 <span>
                   <strong class="finder__use-name">{{ 'finder.use.' + use + '.name' | translate }}</strong>
@@ -57,12 +57,10 @@
                 @for (o of shown(); track o.productId) {
                   <li>
                     <a class="finder__option" [routerLink]="o.productId | productLink" [queryParams]="o.batteryId ? { battery: o.batteryId | productRef } : null">
-                      @if (o.model.photo) {
-                        <img [src]="o.model.photo" alt="" width="56" height="56" loading="lazy" decoding="async" />
-                      } @else {
-                        <!-- Without a photo: the brand inside, so the box is never empty. -->
-                        <span class="finder__no-photo" aria-hidden="true">{{ noPhotoLabel(o.model) }}</span>
-                      }
+                      <!-- Without a photo, or if it never loads: the brand inside, so the box is never empty. -->
+                      <app-photo class="finder__option-photo" [src]="o.model.photo">
+                        <span appPhotoFallback class="finder__no-photo">{{ noPhotoLabel(o.model) }}</span>
+                      </app-photo>
                       <span class="finder__option-text">
                         <strong>
                           @if (o.batteryId) {

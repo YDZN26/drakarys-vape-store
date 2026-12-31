@@ -21,17 +21,13 @@
           </div>
           <div class="home-cover__photos" aria-hidden="true">
             @for (photo of coverPhotos(); track photo; let i = $index) {
-              <img
-                [src]="photo"
-                alt=""
-                width="200"
-                height="260"
-                decoding="async"
-                [attr.fetchpriority]="i < 2 ? 'high' : null"
-                [style.--i]="i"
-              />
+              <app-photo class="home-cover__photo" [src]="photo" [eager]="true" [priority]="i < 2" [mark]="false" [style.--i]="i" (shown)="coverShown.set(true)" />
             } @empty {
               <span class="home-cover__no-photo">{{ c.model.name | productName }}</span>
+            }
+            <!-- One watermark for the whole group, once a photo is in. -->
+            @if (coverShown() && coverPhotos().length) {
+              <span class="dk-watermark home-cover__mark"></span>
             }
           </div>
         } @else if (store.status() === 'error') {
@@ -58,7 +54,7 @@
       <section class="home-strip" aria-labelledby="home-strip-title">
         <a class="home-strip__card" [routerLink]="one ? (one.product | productLink) : '/promotions'">
           @if (stripPhoto(); as photo) {
-            <img class="home-strip__photo" [src]="photo" alt="" width="96" height="96" loading="lazy" decoding="async" />
+            <app-photo class="home-strip__photo" [src]="photo" [eager]="true" />
           }
           <span class="home-strip__text">
             <span class="home-strip__label" id="home-strip-title">{{ 'home.strip.title' | translate }}</span>
@@ -110,15 +106,10 @@
           @for (card of categoryCards(); track card.category.id) {
             <li>
               <a class="home-category" [routerLink]="card.category | categoryLink">
-                <!-- The color card is always there: the photo covers it only once it has loaded. -->
-                <span class="home-category__no-photo" aria-hidden="true">
-                  {{ card.category.name | categoryName: card.category.id }}
-                  @if (card.photo) {
-                    <span class="home-category__photo" [class.home-category__photo--ready]="loadedPhotos().has(card.photo)">
-                      <img [src]="card.photo" alt="" width="120" height="120" loading="lazy" decoding="async" (load)="photoLoaded(card.photo)" />
-                    </span>
-                  }
-                </span>
+                <!-- The color card shows until the photo has loaded, and stays if it never does. -->
+                <app-photo class="home-category__photo" [src]="card.photo">
+                  <span appPhotoFallback class="home-category__no-photo">{{ card.category.name | categoryName: card.category.id }}</span>
+                </app-photo>
                 <span class="home-category__text">
                   <strong class="home-category__name">{{ card.category.name | categoryName: card.category.id }}</strong>
                   @if (card.helpKey) {
@@ -158,10 +149,10 @@
                 <a class="home-lifepod__card" [routerLink]="col.cartridge!.productId | productLink">
                   <span class="home-lifepod__photos" aria-hidden="true">
                     @if (col.battery!.photo; as photo) {
-                      <img [src]="photo" alt="" width="90" height="110" loading="lazy" decoding="async" />
+                      <app-photo class="home-lifepod__photo home-lifepod__photo--battery" [src]="photo" />
                     }
                     @if (col.cartridge!.photo; as photo) {
-                      <img [src]="photo" alt="" width="60" height="110" loading="lazy" decoding="async" />
+                      <app-photo class="home-lifepod__photo home-lifepod__photo--cartridge" [src]="photo" />
                     }
                   </span>
                   <span class="home-lifepod__text">
@@ -179,7 +170,7 @@
               <li class="home-lifepod__kit-item">
                 <a class="home-lifepod__card home-lifepod__card--kit" [routerLink]="kit.productId | productLink">
                   @if (kit.photo; as photo) {
-                    <span class="home-lifepod__photos" aria-hidden="true"><img [src]="photo" alt="" width="150" height="110" loading="lazy" decoding="async" /></span>
+                    <span class="home-lifepod__photos" aria-hidden="true"><app-photo class="home-lifepod__photo home-lifepod__photo--kit" [src]="photo" /></span>
                   }
                   <span class="home-lifepod__text">
                     <strong class="dk-title home-lifepod__name">{{ 'home.sealedKit.title' | translate }}</strong>

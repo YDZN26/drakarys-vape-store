@@ -24,17 +24,20 @@
   display: flex;
   align-items: flex-end;
   gap: 6px;
+}
 
-  img {
-    width: 64px;
-    height: 96px;
-    object-fit: contain;
-    mix-blend-mode: multiply;
+// The photos' white blends with the card's color.
+.kit-offer__photo {
+  flex: none;
+  width: 64px;
+  height: 96px;
+  --photo-isolation: auto;
+  --photo-fade: 0s;
+  --photo-radius: var(--dk-radius);
 
-    @media (min-width: 1024px) {
-      width: 84px;
-      height: 120px;
-    }
+  @media (min-width: 1024px) {
+    width: 84px;
+    height: 120px;
   }
 }
 
@@ -84,17 +87,20 @@
   display: flex;
   align-items: flex-end;
   gap: 6px;
+}
 
-  img {
-    width: 64px;
-    height: 96px;
-    object-fit: contain;
-    mix-blend-mode: multiply;
+// The photos' white blends with the card's color.
+.combo-offer__photo {
+  flex: none;
+  width: 64px;
+  height: 96px;
+  --photo-isolation: auto;
+  --photo-fade: 0s;
+  --photo-radius: var(--dk-radius);
 
-    @media (min-width: 1024px) {
-      width: 84px;
-      height: 120px;
-    }
+  @media (min-width: 1024px) {
+    width: 84px;
+    height: 120px;
   }
 }
 
@@ -181,26 +187,17 @@
   }
 }
 
-.price-offer__photo,
-.price-offer__no-photo {
+.price-offer__photo {
   aspect-ratio: 1;
-  border-radius: var(--dk-radius);
+  --photo-radius: var(--dk-radius);
+  --photo-bg: #ffffff;
+  --photo-pad: 9%;
+}
+
+.price-offer__no-photo {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.price-offer__photo {
-  background: #ffffff;
-
-  img {
-    width: 82%;
-    height: 82%;
-    object-fit: contain;
-  }
-}
-
-.price-offer__no-photo {
   padding: 12px;
   background: var(--dk-no-photo);
   color: #ffffff;
@@ -241,8 +238,8 @@
 }
 
 // On yellow the blend would tint the product: white tiles instead.
-.kit-offer--yellow .kit-offer__photos img {
-  mix-blend-mode: normal;
-  background: #ffffff;
-  border-radius: var(--dk-radius);
+.kit-offer--yellow .kit-offer__photo {
+  --photo-bg: #ffffff;
+  --photo-isolation: isolate;
+  --photo-fade: 0.2s;
 }

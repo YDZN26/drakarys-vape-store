@@ -42,9 +42,10 @@ export function cleanForWhatsApp(text: string): string {
  * model, with the same rules as the results page: no request per key, so a slow
  * answer can never replace the current one.
  */
+import { PhotoComponent, PhotoFallbackDirective } from '../../shared/ui/photo/photo.component';
 @Component({
   selector: 'app-search-panel',
-  imports: [ProductLinkPipe, TranslatePipe, PriceComponent, ProductNamePipe],
+  imports: [ProductLinkPipe, TranslatePipe, PriceComponent, ProductNamePipe, PhotoComponent, PhotoFallbackDirective],
   templateUrl: './search-panel.component.html',
   styleUrls: ['./search-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

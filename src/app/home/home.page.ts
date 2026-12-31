@@ -19,6 +19,7 @@ import { PageMetaService } from '../core/services/page-meta.service';
 import { SiteFooterComponent } from '../core/site-footer/site-footer.component';
 import { lifePodColumns } from '../life-pod/life-pod-view';
 import { KitOfferCardComponent } from '../promotions/kit-offer-card.component';
+import { PhotoComponent, PhotoFallbackDirective } from '../shared/ui/photo/photo.component';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { formatBs } from '../shared/ui/price/format-bs';
 import { DISPOSABLE_CATEGORY_ID } from '../finder/finder-view';
@@ -45,6 +46,8 @@ const COVER_PHOTOS = 5;
     ModelCardComponent,
     KitOfferCardComponent,
     PriceComponent,
+    PhotoComponent,
+    PhotoFallbackDirective,
     CategoryNamePipe,
     ProductNamePipe,
   ],
@@ -81,12 +84,8 @@ export class HomePage implements ViewWillEnter {
     return first ? first.product.imageUrl || first.product.images?.find(Boolean) || first.model.photo : null;
   });
   /** Each category with its own photo, none from the section just before (cover and strip). */
-  /** Category photos that finished loading: until then (or if one fails) the color card shows. */
-  readonly loadedPhotos = signal<ReadonlySet<string>>(new Set());
-
-  photoLoaded(src: string): void {
-    this.loadedPhotos.update(set => new Set(set).add(src));
-  }
+  /** A cover photo is on screen: the group's watermark can show. */
+  readonly coverShown = signal(false);
 
   readonly categoryCards = computed(() => categoryCards(this.categories(), this.models(), [...this.coverPhotos(), this.stripPhoto()]));
   readonly lifePod = computed(() => {

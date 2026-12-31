@@ -13,9 +13,10 @@ import { ProductLinkPipe } from '../../core/pipes/product-link.pipe';
 /** Results shown at first and with every "Ver más modelos" (mockups ResultadosWeb / ResultadosMovil). */
 export const RESULTS_PAGE = 9;
 
+import { PhotoComponent, PhotoFallbackDirective } from '../../shared/ui/photo/photo.component';
 @Component({
   selector: 'app-search-results',
-  imports: [ProductLinkPipe, RouterLink, TranslatePipe, ProductNamePipe, PriceComponent],
+  imports: [ProductLinkPipe, RouterLink, TranslatePipe, ProductNamePipe, PriceComponent, PhotoComponent, PhotoFallbackDirective],
   templateUrl: './search-results.component.html',
   styleUrls: ['./search-results.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

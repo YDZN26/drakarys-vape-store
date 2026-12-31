@@ -115,41 +115,54 @@ button:focus-visible {
 
 // The flavors of the cover model, side by side and cut at the bottom like the mockup.
 .home-cover__photos {
+  position: relative;
+  // As wide as the cartridges, so the one watermark is measured on them.
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
   display: flex;
   justify-content: center;
   align-items: flex-end;
   // As tall as the photos: while loading, the empty box keeps their place.
   min-height: 180px;
 
-  img {
-    width: 96px;
-    height: 180px;
-    object-fit: cover;
-    object-position: center;
-    margin: 0 -14px;
-    mix-blend-mode: multiply;
-  }
-
   @media (min-width: 1024px) {
     align-self: flex-end;
     min-height: 290px;
-
-    img {
-      width: 190px;
-      height: 290px;
-      margin: 0 -30px;
-    }
   }
 
   // Photos are 1000 px tall: still sharp at this size.
   @media (min-width: 1440px) {
     min-height: clamp(290px, 20vw, 400px);
+  }
+}
 
-    img {
-      width: clamp(190px, 13vw, 260px);
-      height: clamp(290px, 20vw, 400px);
-      margin: 0 calc(-1 * clamp(30px, 2vw, 40px));
-    }
+// The photos' white blends with the cover's color (no frame of their own).
+.home-cover__photo {
+  flex: none;
+  width: 96px;
+  height: 180px;
+  margin: 0 -14px;
+  overflow: visible;
+  --photo-fit: cover;
+  --photo-isolation: auto;
+  --photo-fade: 0s;
+
+  // A flavor whose photo never shows leaves no gap.
+  &.photo--failed {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    width: 190px;
+    height: 290px;
+    margin: 0 -30px;
+  }
+
+  @media (min-width: 1440px) {
+    width: clamp(190px, 13vw, 260px);
+    height: clamp(290px, 20vw, 400px);
+    margin: 0 calc(-1 * clamp(30px, 2vw, 40px));
   }
 }
 
@@ -245,8 +258,8 @@ button:focus-visible {
   flex: none;
   width: 64px;
   height: 64px;
-  object-fit: contain;
-  mix-blend-mode: multiply;
+  --photo-radius: 6px;
+  --photo-bg: #ffffff;
 }
 
 .home-strip__text {
@@ -389,7 +402,7 @@ button:focus-visible {
   align-items: center;
   gap: 14px;
 
-  .home-category__no-photo {
+  .home-category__photo {
     flex: none;
     width: min(42%, 180px);
     margin-bottom: 0;
@@ -409,7 +422,7 @@ button:focus-visible {
   align-items: stretch;
   gap: 2px;
 
-  .home-category__no-photo {
+  .home-category__photo {
     width: auto;
     margin-bottom: 8px;
   }
@@ -489,39 +502,18 @@ button:focus-visible {
   }
 }
 
-.home-category__photo,
-.home-category__no-photo {
+.home-category__photo {
   aspect-ratio: 1;
   margin-bottom: 8px;
-  border-radius: var(--dk-radius);
+  --photo-radius: var(--dk-radius);
+  --photo-bg: #ffffff;
+  --photo-pad: 10%;
+}
+
+.home-category__no-photo {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-// Lies over the color card; shown only once its photo has loaded (never a white box).
-.home-category__photo {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  background: #ffffff;
-  opacity: 0;
-  transition: opacity 0.2s;
-
-  &--ready {
-    opacity: 1;
-  }
-
-  img {
-    width: 80%;
-    height: 80%;
-    object-fit: contain;
-  }
-}
-
-.home-category__no-photo {
-  position: relative;
-  overflow: hidden;
   padding: 10px;
   background: var(--dk-no-photo);
   color: #ffffff;
@@ -624,21 +616,23 @@ button:focus-visible {
   align-items: flex-end;
   gap: 4px;
 
-  img {
-    height: 84px;
-    width: auto;
-    max-width: 90px;
-    object-fit: contain;
-    mix-blend-mode: multiply;
-  }
-
   @media (min-width: 1024px) {
     align-self: center;
+  }
+}
 
-    img {
-      height: 110px;
-      max-width: 120px;
-    }
+// Square photos whose white blends with the card.
+.home-lifepod__photo {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  --photo-isolation: auto;
+  --photo-fade: 0s;
+  --photo-radius: var(--dk-radius);
+
+  @media (min-width: 1024px) {
+    width: 110px;
+    height: 110px;
   }
 }
 
@@ -867,8 +861,8 @@ button:focus-visible {
   list-style: none;
 }
 
-.home-lifepod__card--kit .home-lifepod__photos img {
-  mix-blend-mode: normal;
-  background: #ffffff;
-  border-radius: var(--dk-radius);
+.home-lifepod__photo--kit {
+  --photo-bg: #ffffff;
+  --photo-isolation: isolate;
+  --photo-fade: 0.2s;
 }

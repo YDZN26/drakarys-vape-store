@@ -8,6 +8,7 @@ import { localizedProductName } from '../core/i18n/product-glossary';
 import { Product } from '../core/models/product.model';
 import { boliviaDate } from '../core/pricing/bolivia-date';
 import { LanguageService } from '../core/services/language.service';
+import { PhotoComponent } from '../shared/ui/photo/photo.component';
 import { PriceComponent } from '../shared/ui/price/price.component';
 import { ProductLinkPipe } from '../core/pipes/product-link.pipe';
 
@@ -25,14 +26,14 @@ const MODELS_LISTED = 3;
  */
 @Component({
   selector: 'app-combo-offer-card',
-  imports: [ProductLinkPipe, RouterLink, TranslatePipe, PriceComponent],
+  imports: [ProductLinkPipe, RouterLink, TranslatePipe, PriceComponent, PhotoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let c = offer();
     <article class="combo-offer" [attr.aria-labelledby]="'combo-' + c.promotion.id">
       <div class="combo-offer__photos" aria-hidden="true">
         @for (photo of photos(); track $index) {
-          <img [src]="photo" alt="" width="120" height="150" loading="lazy" decoding="async" />
+          <app-photo class="combo-offer__photo" [src]="photo" />
         }
       </div>
       <div class="combo-offer__text">

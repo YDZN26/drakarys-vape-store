@@ -35,6 +35,10 @@
   --dk-radius-card: 10px;
   --dk-radius-pill: 22px;
   --dk-tap: 44px;               // minimum touch target
+  // Watermark over product and guide photos (spec 09, 9.86): the only place its
+  // opacity and size are set. Size is a share of the photo (its shorter side).
+  --dk-mark-opacity: 0.15;
+  --dk-mark-size: 0.55;
   // Page width, the only place it is set (spec 09, 9.78): the content is at most
   // 1760 px wide; --dk-max-width adds the side margins, so header, menu, content and
   // footer line up at every width.

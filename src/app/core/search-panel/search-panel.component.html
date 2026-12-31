@@ -58,11 +58,9 @@
                 @for (hit of s.hits; track hit.model.key) {
                   <li>
                     <a class="search-item" [href]="hit.productId | productLink" (click)="open(hit, $event)">
-                      @if (hit.model.photo) {
-                        <img class="search-item__img" [src]="hit.model.photo" alt="" loading="lazy" />
-                      } @else {
-                        <span class="search-item__no-photo" aria-hidden="true">{{ initials(hit.model.name) }}</span>
-                      }
+                      <app-photo class="search-item__img" [src]="hit.model.photo">
+                        <span appPhotoFallback class="search-item__no-photo">{{ initials(hit.model.name) }}</span>
+                      </app-photo>
                       <span class="search-item__text">
                         <span class="search-item__name">{{ hit.model.name | productName }}</span>
                         @if (line(hit); as info) {
